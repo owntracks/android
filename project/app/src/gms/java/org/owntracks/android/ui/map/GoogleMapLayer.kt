@@ -16,6 +16,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -23,10 +24,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.LocationSource
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.CameraMoveStartedReason
 import com.google.maps.android.compose.Circle
@@ -85,6 +88,19 @@ fun GoogleMapLayer(
       viewModel.mapCenter.collect {
         cameraPositionState.position =
             CameraPosition.Builder(cameraPositionState.position).target(it.toGMSLatLng()).build()
+      }
+    }
+  }
+  // Everyone on the map, when asked
+  val fitPadding = with(LocalDensity.current) { FitTarget.PADDING.roundToPx() }
+  LaunchedEffect(cameraPositionState, fitPadding) {
+    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+      viewModel.fitTarget.collect { target ->
+        // There's no camera to move before there's a map. Each move is its own job, because a move
+        // that's interrupted cancels the job it's in.
+        if (cameraPositionState.projection != null) {
+          launch { cameraPositionState.animate(target.toCameraUpdate(fitPadding)) }
+        }
       }
     }
   }
@@ -232,6 +248,20 @@ private fun MapLocationZoomLevelAndRotation.toCameraPosition(rotation: Boolean):
         .zoom(convertStandardZoomToGoogleZoom(zoom).toFloat())
         .bearing(if (rotation) convertBetweenStandardRotationAndBearing(this.rotation) else 0f)
         .build()
+
+private fun FitTarget.toCameraUpdate(padding: Int): CameraUpdate =
+    when (this) {
+      is FitTarget.Point ->
+          CameraUpdateFactory.newLatLngZoom(
+              latLng.toGMSLatLng(),
+              convertStandardZoomToGoogleZoom(FitTarget.POINT_ZOOM).toFloat(),
+          )
+      is FitTarget.Bounds ->
+          CameraUpdateFactory.newLatLngBounds(
+              LatLngBounds(southWest.toGMSLatLng(), northEast.toGMSLatLng()),
+              padding,
+          )
+    }
 
 private fun MapLayerStyle.toMapType(): MapType =
     when (this) {

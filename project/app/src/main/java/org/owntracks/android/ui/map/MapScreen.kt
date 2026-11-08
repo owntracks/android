@@ -99,6 +99,7 @@ object MapTestTags {
   const val CONTACT_LOCATION = "mapContactLocation"
   const val MY_LOCATION = "mapMyLocation"
   const val MAP_LAYERS = "mapLayers"
+  const val SHOW_EVERYONE = "mapShowEveryone"
   const val MONITORING_MODE = "mapMonitoringMode"
   const val REPORT = "mapReport"
 }
@@ -143,6 +144,9 @@ interface MapActions {
   fun onReport()
 
   fun onMyLocation()
+
+  /** Bring every contact, and this device, into view. */
+  fun onShowEveryone()
 
   fun onMonitoringModeSelected(mode: MonitoringMode)
 
@@ -313,20 +317,35 @@ fun MapScreen(
               ),
           )
         }
-        SmallFloatingActionButton(
-            onClick = { choosingLayer = true },
-            containerColor = colorResource(R.color.fabMyLocationBackground),
-            contentColor = colorResource(R.color.fabMyLocationForegroundInActiveTint),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier =
                 Modifier.align(Alignment.TopEnd)
                     .padding(16.dp)
-                    .padding(end = systemBars.calculateEndPadding(layoutDirection))
-                    .testTag(MapTestTags.MAP_LAYERS),
+                    .padding(end = systemBars.calculateEndPadding(layoutDirection)),
         ) {
-          Icon(
-              painterResource(R.drawable.ic_baseline_layers_24),
-              contentDescription = stringResource(R.string.mapLayerDialogTitle),
-          )
+          SmallFloatingActionButton(
+              onClick = { choosingLayer = true },
+              containerColor = colorResource(R.color.fabMyLocationBackground),
+              contentColor = colorResource(R.color.fabMyLocationForegroundInActiveTint),
+              modifier = Modifier.testTag(MapTestTags.MAP_LAYERS),
+          ) {
+            Icon(
+                painterResource(R.drawable.ic_baseline_layers_24),
+                contentDescription = stringResource(R.string.mapLayerDialogTitle),
+            )
+          }
+          SmallFloatingActionButton(
+              onClick = actions::onShowEveryone,
+              containerColor = colorResource(R.color.fabMyLocationBackground),
+              contentColor = colorResource(R.color.fabMyLocationForegroundInActiveTint),
+              modifier = Modifier.testTag(MapTestTags.SHOW_EVERYONE),
+          ) {
+            Icon(
+                painterResource(R.drawable.ic_baseline_zoom_out_map_24),
+                contentDescription = stringResource(R.string.fitAllButtonLabel),
+            )
+          }
         }
         FloatingActionButton(
             onClick = actions::onMyLocation,

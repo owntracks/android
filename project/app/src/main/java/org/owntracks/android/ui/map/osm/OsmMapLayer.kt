@@ -57,6 +57,7 @@ fun OsmMapLayer(
   LaunchedEffect(map) {
     lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
       launch { viewModel.mapCenter.collect(map::moveTo) }
+      launch { viewModel.fitTarget.collect(map::fit) }
       launch { viewModel.contactMarkers.collect(map::showContacts) }
       launch { viewModel.regions.collect(map::showRegions) }
     }
