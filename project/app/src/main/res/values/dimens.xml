@@ -17,4 +17,7 @@
     <!-- Stroke width of the ring drawn around the currently-selected option in the
          map layer and monitoring mode bottom sheet pickers -->
     <dimen name="bottom_sheet_selected_option_ring_width">4dp</dimen>
+    <!-- Space kept around the points when the map is fitted to show everyone, so contact markers
+         (which are drawn centred on their location) stay clear of the edges and the FABs. -->
+    <dimen name="map_fit_padding">72dp</dimen>
 </resources>
