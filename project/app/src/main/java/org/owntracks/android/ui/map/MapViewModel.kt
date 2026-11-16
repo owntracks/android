@@ -593,4 +593,5 @@ internal fun Contact.toSheetDetails() =
         velocity = velocity,
         trackerId = trackerId,
         face = face,
+        activity = activity,
     )

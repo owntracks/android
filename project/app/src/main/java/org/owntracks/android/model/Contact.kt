@@ -26,6 +26,7 @@ class Contact(id: String) {
     ALTITUDE,
     VELOCITY,
     BATTERY,
+    ACTIVITY,
     GEOCODED_LOCATION,
     INREGIONS,
     IN_REGIONS_DISPLAY,
@@ -100,6 +101,7 @@ class Contact(id: String) {
     velocity = messageLocation.velocity
     battery = messageLocation.battery
     inregions = messageLocation.inregions ?: emptyList()
+    latestActivity = ContactActivity.from(messageLocation.motionActivities)
     return true
   }
 
@@ -137,6 +139,21 @@ class Contact(id: String) {
       field = value
       changed(Property.BATTERY)
     }
+
+  // From the most recent location message
+  private var latestActivity: ContactActivity? = null
+    set(value) {
+      field = value
+      changed(Property.ACTIVITY)
+    }
+
+  /** How the contact is moving, or null if that's unknown or their location is too old. */
+  val activity: ContactActivity?
+    get() = activityAt(System.currentTimeMillis() / 1000)
+
+  fun activityAt(nowSeconds: Long): ContactActivity? = latestActivity?.takeUnless {
+    ContactActivity.isStale(locationTimestamp, nowSeconds)
+  }
 
   var geocodedLocation: String? = null
     private set(value) {
