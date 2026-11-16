@@ -307,6 +307,8 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesRepublishOnReconnect">"Publish location on MQTT connect"</string>
     <string name="preferencesRepublishOnReconnectSummary">"Publish the last known location and current extended data immediately on connecting to MQTT"</string>
     <string name="preferencesReverseGeocodeProvider">"Reverse Geocode Provider"</string>
+    <string name="preferencesSendMotionActivity">"Send activity"</string>
+    <string name="preferencesSendMotionActivitySummary">"Include whether you are in a vehicle, cycling, running, walking or stationary in location reports"</string>
     <string name="preferencesServer">"Connection"</string>
     <string name="preferencesSet">"Set"</string>
     <string name="preferencesShowWaypointsOnMap">"Show Waypoints"</string>

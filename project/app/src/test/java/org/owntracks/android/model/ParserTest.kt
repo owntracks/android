@@ -198,6 +198,39 @@ class ParserTest {
   }
 
   @Test
+  fun `Parser serializes the motion activity as an array`() {
+    val parser = Parser(null)
+    val input =
+        MessageLocation(MessageCreatedAtNow(FakeFixedClock())).apply {
+          timestamp = 123456789
+          motionActivities = listOf("automotive")
+        }
+    val jsonElement = json.parseToJsonElement(parser.toUnencryptedJsonPretty(input)).jsonObject
+    assertEquals(1, jsonElement["motionactivities"]?.jsonArray?.size)
+    assertEquals(
+        "automotive",
+        jsonElement["motionactivities"]?.jsonArray?.get(0)?.jsonPrimitive?.content,
+    )
+  }
+
+  @Test
+  fun `Parser omits the motion activity when it isn't known`() {
+    val parser = Parser(null)
+    val jsonElement =
+        json.parseToJsonElement(parser.toUnencryptedJsonPretty(messageLocation)).jsonObject
+    assertFalse(jsonElement.containsKey("motionactivities"))
+  }
+
+  @Test
+  fun `a location message with several motion activities from iOS can be parsed`() {
+    val parser = Parser(encryptionProvider)
+    val input =
+        """{"_type":"location","tid":"ip","tst":1700000000,"lat":50.0,"lon":10.0,"motionactivities":["cycling","walking"]}"""
+    val message = parser.fromJson(input) as MessageLocation
+    assertEquals(listOf("cycling", "walking"), message.motionActivities)
+  }
+
+  @Test
   fun `Parser can serialize a location message`() {
     val parser = Parser(encryptionProvider)
     val input = extendedMessageLocation

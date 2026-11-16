@@ -56,6 +56,7 @@ val PREFERENCE_KEY_LABELS: Map<String, Int> =
         "regionTransitionDwellSeconds" to R.string.preferencesRegionTransitionDwellSeconds,
         "remoteConfiguration" to R.string.preferencesRemoteConfiguration,
         "reverseGeocodeProvider" to R.string.preferencesReverseGeocodeProvider,
+        "sendMotionActivity" to R.string.preferencesSendMotionActivity,
         "showRegionsOnMap" to R.string.preferencesShowWaypointsOnMap,
         "sub" to R.string.preferencesSub,
         "subQos" to R.string.preferencesSubQos,
