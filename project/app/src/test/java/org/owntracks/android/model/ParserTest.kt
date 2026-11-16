@@ -231,6 +231,15 @@ class ParserTest {
   }
 
   @Test
+  fun `a location message from the Life360 bridge can be parsed, ignoring its own fields`() {
+    val parser = Parser(encryptionProvider)
+    val input =
+        """{"_type":"location","lat":50.0,"lon":10.0,"tst":1700000200,"tid":"BE","t":"p","acc":12,"batt":40,"bs":1,"conn":"m","vel":29,"l360_driving":true,"l360_moving":true,"l360_activity":"vehicle","motionactivities":["automotive"]}"""
+    val message = parser.fromJson(input) as MessageLocation
+    assertEquals(listOf("automotive"), message.motionActivities)
+  }
+
+  @Test
   fun `Parser can serialize a location message`() {
     val parser = Parser(encryptionProvider)
     val input = extendedMessageLocation

@@ -45,7 +45,13 @@
     <string name="CONNECTED">"Connected"</string>
     <string name="CONNECTING">"Connecting"</string>
     <string name="contact_image">"Contact Image"</string>
+    <string name="contactActivityCycling">"Cycling"</string>
+    <string name="contactActivityInVehicle">"In a vehicle"</string>
+    <string name="contactActivityNotMoving">"Not moving"</string>
+    <string name="contactActivityRunning">"Running"</string>
+    <string name="contactActivityWalking">"Walking"</string>
     <string name="contactDetailsAccuracy">"Accuracy"</string>
+    <string name="contactDetailsActivity">"Activity"</string>
     <string name="contactDetailsAccuracyValue">"%,d m"</string>
     <string name="contactDetailsAltitude">"Altitude"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
