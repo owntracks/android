@@ -1,12 +1,16 @@
 package org.owntracks.android.ui.preferences
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -20,12 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.owntracks.android.R
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.Preferences.Companion.EXPERIMENTAL_FEATURES
 import org.owntracks.android.support.RequirementsChecker
+import timber.log.Timber
 
 @Composable
 fun MapPreferences(preferences: Preferences, modifier: Modifier = Modifier) {
@@ -45,8 +51,17 @@ fun MapPreferences(preferences: Preferences, modifier: Modifier = Modifier) {
   }
 }
 
+/**
+ * What to send, and when.
+ *
+ * @param motionActivityRecognitionAvailable whether the device can tell how it's moving
+ */
 @Composable
-fun ReportingPreferences(preferences: Preferences, modifier: Modifier = Modifier) {
+fun ReportingPreferences(
+    preferences: Preferences,
+    motionActivityRecognitionAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
   PreferenceColumn(modifier) {
     SwitchPreference(
         preferences,
@@ -54,6 +69,7 @@ fun ReportingPreferences(preferences: Preferences, modifier: Modifier = Modifier
         R.string.preferencesPubExtendedData,
         R.string.preferencesPubExtendedDataSummary,
     )
+    if (motionActivityRecognitionAvailable) SendMotionActivityPreference(preferences)
     SwitchPreference(
         preferences,
         Preferences::publishLocationOnConnect,
@@ -61,6 +77,37 @@ fun ReportingPreferences(preferences: Preferences, modifier: Modifier = Modifier
         R.string.preferencesRepublishOnReconnectSummary,
     )
   }
+}
+
+/** Sending the motion activity is only switched on once the permission it needs is granted. */
+@Composable
+private fun SendMotionActivityPreference(preferences: Preferences) {
+  val context = LocalContext.current
+  val sendMotionActivity by rememberPreference(preferences, Preferences::sendMotionActivity)
+  val permissionRequest =
+      rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        Timber.d("Activity recognition permission granted: $granted")
+        if (granted) preferences.sendMotionActivity = true
+      }
+  SwitchPreference(
+      title = stringResource(R.string.preferencesSendMotionActivity),
+      summary = stringResource(R.string.preferencesSendMotionActivitySummary),
+      checked = sendMotionActivity,
+      onCheckedChange = { on ->
+        if (
+            on &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACTIVITY_RECOGNITION,
+                ) != PackageManager.PERMISSION_GRANTED
+        ) {
+          permissionRequest.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+        } else {
+          preferences.sendMotionActivity = on
+        }
+      },
+  )
 }
 
 /**

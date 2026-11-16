@@ -68,6 +68,8 @@ class PreferencesDependencies(
     /** Whether there's an endpoint to reconnect to. */
     val isEndpointReady: () -> Boolean,
     val reconnect: suspend () -> Result<Unit>,
+    /** Whether the device can tell how it's moving. */
+    val motionActivityRecognitionAvailable: Boolean,
 )
 
 /**
@@ -158,7 +160,12 @@ fun PreferencesScreen(
                     )
                 PreferenceScreen.CONNECTION -> ConnectionPreferences(preferences, screenModifier)
                 PreferenceScreen.MAP -> MapPreferences(preferences, screenModifier)
-                PreferenceScreen.REPORTING -> ReportingPreferences(preferences, screenModifier)
+                PreferenceScreen.REPORTING ->
+                    ReportingPreferences(
+                        preferences,
+                        dependencies.motionActivityRecognitionAvailable,
+                        screenModifier,
+                    )
                 PreferenceScreen.NOTIFICATIONS ->
                     NotificationPreferences(
                         preferences,

@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.owntracks.android.data.repos.LocationRepo
+import org.owntracks.android.data.repos.MotionActivityRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.di.ApplicationScope
@@ -94,6 +95,7 @@ constructor(
     private val messageProcessor: MessageProcessor,
     private val preferences: Preferences,
     private val locationRepo: LocationRepo,
+    private val motionActivityRepo: MotionActivityRepo,
     private val waypointsRepo: WaypointsRepo,
     private val deviceMetricsProvider: DeviceMetricsProvider,
     private val wifiInfoProvider: WifiInfoProvider,
@@ -291,6 +293,7 @@ constructor(
               this.trigger = trigger
               trackerId = preferences.tid.toString()
               inregions = calculateInRegions(loadedWaypoints)
+              motionActivities = motionActivityRepo.currentActivity.value?.let { listOf(it.value) }
             }
     Timber.v("Actually publishing location $location triggered by $trigger as message=$message")
     messageProcessor.queueMessageForSending(message)
