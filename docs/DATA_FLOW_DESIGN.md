@@ -608,6 +608,7 @@ classDiagram
         +BatteryStatus batteryStatus
         +ReportType trigger
         +List~String~ inregions
+        +List~String~ motionActivities
         +String trackerId
         +String ssid
         +String bssid
