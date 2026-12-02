@@ -3,20 +3,27 @@ package org.owntracks.android.services
 import android.content.Context
 import android.location.Location
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.InMemoryWaypointsRepo
+import org.owntracks.android.geocoding.GeocoderProvider
+import org.owntracks.android.location.LatLng
+import org.owntracks.android.model.BatteryStatus
 import org.owntracks.android.model.messages.MessageBase
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.net.WifiInfoProvider
@@ -73,6 +80,7 @@ class LocationProcessorTest {
             InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
             mock<DeviceMetricsProvider>(),
             mock<WifiInfoProvider>(),
+            mock<GeocoderProvider>(),
             this,
             Dispatchers.Unconfined,
             SimpleIdlingResource("publishResponseMessageIdlingResource", false),
@@ -110,6 +118,8 @@ class LocationProcessorTest {
   private fun TestScope.buildLocationProcessor(
       messageProcessor: MessageProcessor,
       discardThresholdSeconds: Int,
+      extendedData: Boolean = false,
+      geocoderProvider: GeocoderProvider = mock(),
   ): LocationProcessor {
     val preferences =
         mock<Preferences> {
@@ -119,14 +129,19 @@ class LocationProcessorTest {
           on { fusedRegionDetection } doReturn false
           on { monitoring } doReturn MonitoringMode.Significant
           on { tid } doReturn StringMaxTwoAlphaNumericChars("AB")
+          on { this.extendedData } doReturn extendedData
         }
     return LocationProcessor(
         messageProcessor,
         preferences,
         LocationRepo(),
         InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
-        mock<DeviceMetricsProvider>(),
+        mock<DeviceMetricsProvider> {
+          on { batteryStatus } doReturn BatteryStatus.UNKNOWN
+          on { connectionType } doReturn MessageLocation.ConnectionType.WIFI
+        },
         mock<WifiInfoProvider>(),
+        geocoderProvider,
         this,
         Dispatchers.Unconfined,
         SimpleIdlingResource("publishResponseMessageIdlingResource", false),
@@ -190,5 +205,59 @@ class LocationProcessorTest {
     locationProcessor.onLocationChanged(gpsLocation, MessageLocation.ReportType.DEFAULT)
 
     verify(messageProcessor, times(2)).queueMessageForSending(any())
+  }
+
+  private val locationAtKnownAddress =
+      mock<Location> {
+        on { time } doReturn 1_000_000L
+        on { provider } doReturn "gps"
+        on { accuracy } doReturn 5f
+        on { latitude } doReturn 51.5
+        on { longitude } doReturn -0.1
+      }
+
+  private suspend fun TestScope.publishedLocation(
+      extendedData: Boolean,
+      geocoderProvider: GeocoderProvider,
+  ): MessageLocation {
+    val messageProcessor = mock<MessageProcessor>()
+    buildLocationProcessor(messageProcessor, 0, extendedData, geocoderProvider)
+        .onLocationChanged(locationAtKnownAddress, MessageLocation.ReportType.DEFAULT)
+    val captor = argumentCaptor<MessageBase>()
+    verify(messageProcessor).queueMessageForSending(captor.capture())
+    return captor.firstValue as MessageLocation
+  }
+
+  @Test
+  fun `given extended data, the address of the published fix itself is sent`() = runTest {
+    val geocoderProvider =
+        mock<GeocoderProvider> { on { resolve(LatLng(51.5, -0.1)) } doReturn "1 Main St" }
+
+    assertEquals("1 Main St", publishedLocation(true, geocoderProvider).address)
+  }
+
+  @Test
+  fun `given a geocoder slower than the timeout, the address falls back to lat lon`() = runTest {
+    val geocoderProvider =
+        mock<GeocoderProvider> {
+          on { resolve(any<LatLng>()) } doSuspendableAnswer
+              {
+                delay(60_000)
+                "too late"
+              }
+        }
+
+    assertEquals(
+        LatLng(51.5, -0.1).toDisplayString(),
+        publishedLocation(true, geocoderProvider).address,
+    )
+  }
+
+  @Test
+  fun `given extended data is off, no address is sent and no geocode is done`() = runTest {
+    val geocoderProvider = mock<GeocoderProvider>()
+
+    assertNull(publishedLocation(false, geocoderProvider).address)
+    verify(geocoderProvider, never()).resolve(any<LatLng>())
   }
 }

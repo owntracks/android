@@ -11,14 +11,19 @@ import javax.inject.Singleton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.di.ApplicationScope
 import org.owntracks.android.di.CoroutineScopes
+import org.owntracks.android.geocoding.GeocoderProvider
+import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.geofencing.Geofence
+import org.owntracks.android.location.toLatLng
 import org.owntracks.android.model.messages.AddMessageStatus
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageLocation.Companion.fromLocation
@@ -87,6 +92,7 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     private val deviceMetricsProvider: DeviceMetricsProvider,
     private val wifiInfoProvider: WifiInfoProvider,
+    private val geocoderProvider: GeocoderProvider,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     @param:Named("publishResponseMessageIdlingResource")
@@ -252,6 +258,7 @@ constructor(
                 conn = deviceMetricsProvider.connectionType.value
                 monitoringMode = preferences.monitoring
                 source = location.provider
+                address = resolveAddress(location.toLatLng())
               }
             } else {
               fromLocation(location, Build.VERSION.SDK_INT)
@@ -268,6 +275,17 @@ constructor(
     }
     return Result.success(Unit)
   }
+
+  /**
+   * Resolved for this fix before publishing: the geocode BackgroundService runs after a publish
+   * would describe the previous fix. The geocoders cache by position, so that later lookup is a
+   * cache hit. The lookup blocks and can't be cancelled, so it runs in its own job and only the
+   * wait is bounded; a slow lookup still completes and warms the cache.
+   */
+  private suspend fun resolveAddress(latLng: LatLng): String =
+      withTimeoutOrNull(ADDRESS_RESOLVE_TIMEOUT_MILLIS) {
+        scope.async { geocoderProvider.resolve(latLng) }.await()
+      } ?: latLng.toDisplayString()
 
   private val responseMessageTypes =
       listOf(
@@ -413,5 +431,9 @@ constructor(
       )
       publishResponseMessageIdlingResource.setIdleState(true)
     }
+  }
+
+  companion object {
+    private const val ADDRESS_RESOLVE_TIMEOUT_MILLIS = 5_000L
   }
 }
