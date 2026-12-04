@@ -49,7 +49,7 @@ class HttpMessageProcessorEndpoint(
     @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : MessageProcessorEndpoint(messageProcessor), Preferences.OnPreferenceChangeListener {
   override val modeId: ConnectionMode = ConnectionMode.HTTP
-  internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
+  @Volatile internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
 
   override fun activate() {
     Timber.v("HTTP Activate")
@@ -205,6 +205,15 @@ class HttpMessageProcessorEndpoint(
       return
     }
     Timber.v("HTTP preferences changed: [${properties.joinToString(",")}]")
+    /*
+    Device ID is stored in the cached HttpConfiguration and sent as X-Limit-D. The payload topic
+    is built from live preferences at send time, and deviceId is not one of the preferences that
+    reload this endpoint. Without refreshing the cache, the header keeps the previous device id
+    until the process restarts. The HTTP client itself does not depend on device id.
+     */
+    if (properties.contains(Preferences::deviceId.name)) {
+      refreshCachedConfiguration()
+    }
     /* In HTTP mode, the *only* preference we care about wanting to trigger an immediate reprocessing
      * of the outgoing message queue is the password. The other properties that might change the
      * likelihood of message sends succeeding (e.g. URL, username etc.) will actually trigger a
@@ -224,6 +233,15 @@ class HttpMessageProcessorEndpoint(
         }
         messageProcessor.notifyOutgoingMessageQueue()
       }
+    }
+  }
+
+  private fun refreshCachedConfiguration() {
+    val current = httpClientAndConfiguration ?: return
+    try {
+      httpClientAndConfiguration = current.copy(configuration = getEndpointConfiguration())
+    } catch (e: ConfigurationIncompleteException) {
+      Timber.d(e, "Configuration is incomplete, not updating cached HTTP device id yet")
     }
   }
 
