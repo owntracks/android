@@ -26,7 +26,6 @@ data class LogEntry(
   companion object {
     private val longDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ROOT)
     private val shortDateFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.ROOT)
-    private val stackFrameRegex = Regex("^at${Typography.nbsp}.*\$", RegexOption.MULTILINE)
   }
 
   /**
@@ -41,13 +40,6 @@ data class LogEntry(
   override fun toString(): String =
       "${shortDateFormat.format(time)} $priorityChar $tag\n" +
           message.trimEnd().replace("\tat ", "at${Typography.nbsp}")
-
-  /**
-   * Returns the ranges of [toString] that hold stack trace frames, so that we can indent those
-   *
-   * @return the [IntRange] of each frame
-   */
-  fun stackFrames(): List<IntRange> = stackFrameRegex.findAll(toString()).map { it.range }.toList()
 
   /**
    * Long date format string, for exporting to files / shares
