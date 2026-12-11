@@ -46,7 +46,6 @@ import java.io.FileInputStream
 import java.io.FileWriter
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
-import junit.framework.AssertionFailedError
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -272,14 +271,6 @@ private fun InputStream.readAllAsString(): String {
 
 fun Random.string(length: Int) =
     IntRange(1, length).map { this.nextInt(65, 90).toChar() }.joinToString("")
-
-fun doIfViewNotVisible(@IdRes id: Int, doThat: () -> Unit) {
-  try {
-    onView(withId(id)).check(matches(ViewMatchers.isDisplayed()))
-  } catch (_: AssertionFailedError) {
-    doThat()
-  }
-}
 
 /**
  * Gets the text of a view
