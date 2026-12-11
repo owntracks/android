@@ -3,6 +3,7 @@ package org.owntracks.android.mqtt
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context.NOTIFICATION_SERVICE
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -19,6 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -45,6 +47,7 @@ import timber.log.Timber
 @RunWith(AndroidJUnit4::class)
 class MQTTTransitionEventTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Before
   fun clearLocalData() {
@@ -211,7 +214,7 @@ class MQTTTransitionEventTests :
 
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
-    addWaypoint(
+    composeRule.addWaypoint(
         waypointDescription,
         waypointLatitude.toString(),
         waypointLongitude.toString(),
