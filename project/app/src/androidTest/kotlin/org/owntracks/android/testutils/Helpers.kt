@@ -449,12 +449,3 @@ fun waitUntilViewContains(
   }
   throw lastError ?: AssertionError("Timed out waiting for view $viewId to contain '$text'")
 }
-
-fun addWaypoint(description: String, latitude: String, longitude: String, radius: String) {
-  clickOn(R.id.add)
-  writeTo(R.id.description, description)
-  writeTo(R.id.latitude, latitude)
-  writeTo(R.id.longitude, longitude)
-  writeTo(R.id.radius, radius)
-  clickOn(R.id.save)
-}
