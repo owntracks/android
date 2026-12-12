@@ -33,16 +33,18 @@ class AsyncPingSender(private val scope: CoroutineScope) : MqttPingSender {
 
   override fun schedule(delayInMilliseconds: Long) {
     Timber.v("MQTT keepalive scheduled in ${delayInMilliseconds.milliseconds}")
-    keepaliveJob =
-        scope.launch {
-          delay(delayInMilliseconds)
-          Timber.v("Sending keepalive")
-          try {
-            comms.checkForActivity()?.waitForCompletion()
-                ?: Timber.d("MQTT keepalive token was null")
-          } catch (e: Exception) {
-            Timber.w(e, "Unable to send MQTT ping")
-          }
-        }
+    // Paho schedules from inside checkForActivity, so this can cancel the job it's running in.
+    // That's safe: nothing after that call in the job suspends. Without this, every extra schedule
+    // starts a chain of its own.
+    keepaliveJob?.cancel()
+    keepaliveJob = scope.launch {
+      delay(delayInMilliseconds)
+      Timber.v("Sending keepalive")
+      try {
+        comms.checkForActivity()?.waitForCompletion() ?: Timber.d("MQTT keepalive token was null")
+      } catch (e: Exception) {
+        Timber.w(e, "Unable to send MQTT ping")
+      }
+    }
   }
 }

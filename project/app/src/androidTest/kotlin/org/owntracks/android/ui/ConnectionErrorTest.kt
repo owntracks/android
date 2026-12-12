@@ -17,6 +17,7 @@ import io.github.davidepianca98.socket.tls.TLSSettings
 import java.net.ConnectException
 import java.net.InetSocketAddress
 import java.net.Socket
+import javax.inject.Inject
 import kotlin.concurrent.thread
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -27,21 +28,23 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Test
 import org.owntracks.android.R
+import org.owntracks.android.model.messages.MessageStatus
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.ConnectionMode
+import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitUntilViewContains
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import org.owntracks.android.ui.status.StatusActivity
-
 import timber.log.Timber
 
 @OptIn(ExperimentalEncodingApi::class)
 @MediumTest
 @HiltAndroidTest
 class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = true) {
+  @Inject lateinit var messageProcessor: MessageProcessor
 
   @Test
   fun given_a_config_with_http_mode_and_invalid_url_when_viewing_the_connecting_status_then_a_config_incomplete_message_is_shown() {
@@ -56,10 +59,13 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "not a url"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            })
+            }
+        )
     setupActivity(config)
     assertContains(
-        R.id.connectedStatusMessage, R.string.statusEndpointStateMessageMalformedHostPort)
+        R.id.connectedStatusMessage,
+        R.string.statusEndpointStateMessageMalformedHostPort,
+    )
   }
 
   @Test
@@ -70,7 +76,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this.remove(Preferences::host.name) })
+              getConfig(port, username, password).apply { this.remove(Preferences::host.name) }
+          )
       setupActivity(config)
       assertContains(R.id.connectedStatusMessage, R.string.statusEndpointStateMessageMissingHost)
     }
@@ -89,10 +96,17 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "https://unknown/"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            })
+            }
+        )
     setupActivity(config)
+    // HTTP holds no connection: nothing touches the network (or DNS) until there's a message to
+    // send.
+    messageProcessor.queueMessageForSending(MessageStatus())
     waitUntilViewContains(
-        R.id.connectedStatusMessage, R.string.statusEndpointStateMessageUnknownHost, 15.seconds)
+        R.id.connectedStatusMessage,
+        R.string.statusEndpointStateMessageUnknownHost,
+        30.seconds,
+    )
   }
 
   @Test
@@ -103,12 +117,14 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply {
-                this[Preferences::host.name] = "unknown"
-              })
+              getConfig(port, username, password).apply { this[Preferences::host.name] = "unknown" }
+          )
       setupActivity(config)
       waitUntilViewContains(
-          R.id.connectedStatusMessage, R.string.statusEndpointStateMessageUnknownHost, 15.seconds)
+          R.id.connectedStatusMessage,
+          R.string.statusEndpointStateMessageUnknownHost,
+          15.seconds,
+      )
     }
   }
 
@@ -120,11 +136,14 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 })
+              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 }
+          )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
       assertContains(
-          R.id.connectedStatusMessage, R.string.statusEndpointStateMessageConnectionRefused)
+          R.id.connectedStatusMessage,
+          R.string.statusEndpointStateMessageConnectionRefused,
+      )
     }
   }
 
@@ -138,7 +157,10 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
       val config = encodeConfig(getConfig(port, username, password))
       setupActivity(config)
       waitUntilViewContains(
-          R.id.connectedStatusMessage, R.string.statusEndpointStateMessageEOFError, 15.seconds)
+          R.id.connectedStatusMessage,
+          R.string.statusEndpointStateMessageEOFError,
+          15.seconds,
+      )
     }
   }
 
@@ -151,12 +173,14 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password, tlsSettings).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::tls.name] = true })
+              getConfig(port, username, password).apply { this[Preferences::tls.name] = true }
+          )
       setupActivity(config)
       waitUntilViewContains(
           R.id.connectedStatusMessage,
           R.string.statusEndpointStateMessageTLSEndpointCANotTrustedError,
-          15.seconds)
+          15.seconds,
+      )
     }
   }
 
@@ -168,18 +192,21 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::ws.name] = true })
+              getConfig(port, username, password).apply { this[Preferences::ws.name] = true }
+          )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
       assertContains(
           R.id.connectedStatusMessage,
-          R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets)
+          R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets,
+      )
     }
   }
 
   private fun setupActivity(config: String) {
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext)
+            InstrumentationRegistry.getInstrumentation().targetContext
+        )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
         .commit()
@@ -189,7 +216,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            })
+            }
+        )
     waitUntilActivityVisible(LoadActivity::class.java)
     ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use { clickOn(R.id.applyButton) }
     waitUntilActivityVisible()
@@ -202,7 +230,7 @@ private fun getBroker(
     mqttPort: Int,
     username: String,
     password: String,
-    tlsSettings: TLSSettings? = null
+    tlsSettings: TLSSettings? = null,
 ) =
     Broker(
         host = "127.0.0.1",
@@ -211,14 +239,14 @@ private fun getBroker(
         authentication =
             object : Authentication {
               override fun authenticate(
-                clientId: String,
-                givenUsername: String?,
-                givenPassword: UByteArray?
+                  clientId: String,
+                  givenUsername: String?,
+                  givenPassword: UByteArray?,
               ): Boolean {
                 return givenUsername == username &&
                     givenPassword.contentEquals(password.toByteArray().toUByteArray())
               }
-            }
+            },
     )
 
 @ExperimentalEncodingApi
@@ -249,7 +277,13 @@ private fun getTLSSettings(connectionErrorTest: ConnectionErrorTest): TLSSetting
           .resolve("rootCA.p12")
           .absolutePath
   return TLSSettings(
-      keyStoreFilePath = keyStorePath, keyStorePassword = "aaaa", requireClientCertificate = true)
+      keyStoreFilePath = keyStorePath,
+      keyStorePassword = "aaaa",
+      // Must stay false. Requiring one makes the server list every system CA in its
+      // CertificateRequest, which on API 27 overflows KMQTT's TLS send buffer. KMQTT then loses the
+      // reply, so the handshake hangs instead of failing on the untrusted CA.
+      requireClientCertificate = false,
+  )
 }
 
 @Suppress("SameParameterValue")
@@ -264,7 +298,8 @@ private fun getConfig(mqttPort: Int, username: String, password: String): Mutabl
         "tls" to false,
         "keepalive" to 5,
         "connectionTimeoutSeconds" to 1,
-        "reverseGeocodeProvider" to "None")
+        "reverseGeocodeProvider" to "None",
+    )
 
 private fun Broker.use(block: () -> Unit) {
   var shouldBeRunning = true

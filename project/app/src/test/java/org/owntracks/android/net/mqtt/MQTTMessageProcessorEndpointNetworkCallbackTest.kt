@@ -18,6 +18,7 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.owntracks.android.data.EndpointState
+import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.model.Parser
 import org.owntracks.android.services.worker.Scheduler
@@ -46,7 +47,8 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
       CoroutineScope(
           SupervisorJob() +
               testDispatcher +
-              CoroutineExceptionHandler { _, _ -> /* swallow expected reconnect failures */ })
+              CoroutineExceptionHandler { _, _ -> /* swallow expected reconnect failures */ }
+      )
 
   private val endpointStateRepo = EndpointStateRepo()
 
@@ -72,7 +74,8 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
             scope = testScope,
             ioDispatcher = testDispatcher,
             applicationContext = mockContext,
-            mqttConnectionIdlingResource = SimpleIdlingResource("test", true))
+            mqttConnectionIdlingResource = SimpleIdlingResource("test", true),
+        )
   }
 
   // ── justRegistered bootstrap ───────────────────────────────────────────────
@@ -94,14 +97,14 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
     // Reconnect is handled by activate() for the initial callback; onAvailable must not
     // double-trigger it on first registration.
     val network: Network = mock {}
-    endpointStateRepo.endpointState.value = EndpointState.DISCONNECTED
+    endpointStateRepo.endpointState.value = EndpointStatus(EndpointState.DISCONNECTED)
     val cb = endpoint.networkChangeCallback
     cb.reset()
 
     cb.onAvailable(network)
 
     // State must not have changed (no reconnect was launched)
-    assertEquals(EndpointState.DISCONNECTED, endpointStateRepo.endpointState.value)
+    assertEquals(EndpointState.DISCONNECTED, endpointStateRepo.endpointState.value.state)
   }
 
   // ── network switch (WiFi → mobile): the primary bug scenario ──────────────
@@ -115,7 +118,7 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
     val cb = endpoint.networkChangeCallback
     cb.reset()
     cb.onAvailable(wifiNetwork) // bootstrap: records wifi, clears justRegistered
-    endpointStateRepo.endpointState.value = EndpointState.CONNECTED
+    endpointStateRepo.endpointState.value = EndpointStatus(EndpointState.CONNECTED)
 
     cb.onAvailable(mobileNetwork)
 
@@ -129,7 +132,7 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
     val cb = endpoint.networkChangeCallback
     cb.reset()
     cb.onAvailable(network) // bootstrap: records network, clears justRegistered
-    endpointStateRepo.endpointState.value = EndpointState.CONNECTED
+    endpointStateRepo.endpointState.value = EndpointStatus(EndpointState.CONNECTED)
 
     cb.onAvailable(network)
 
@@ -145,7 +148,7 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
     val cb = endpoint.networkChangeCallback
     cb.reset()
     cb.onAvailable(oldNetwork) // bootstrap: records oldNetwork, clears justRegistered
-    endpointStateRepo.endpointState.value = EndpointState.DISCONNECTED
+    endpointStateRepo.endpointState.value = EndpointStatus(EndpointState.DISCONNECTED)
 
     cb.onAvailable(newNetwork)
 
@@ -158,7 +161,7 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
     val cb = endpoint.networkChangeCallback
     cb.reset()
     cb.onAvailable(network) // bootstrap: records network, clears justRegistered
-    endpointStateRepo.endpointState.value = EndpointState.DISCONNECTED
+    endpointStateRepo.endpointState.value = EndpointStatus(EndpointState.DISCONNECTED)
 
     cb.onAvailable(network)
 
@@ -182,7 +185,8 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
         NetworkTrackingCallback(
             endpointState = { state },
             reconnectFunction = { reconnects++ },
-            disconnectFunction = {})
+            disconnectFunction = {},
+        )
     cb.onAvailable(network) // bootstrap: records network, clears justRegistered
     reconnects = 0
 
@@ -205,8 +209,11 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
             EndpointState.IDLE,
             EndpointState.DISCONNECTED,
             EndpointState.ERROR,
-            EndpointState.ERROR_CONFIGURATION)
-        .forEach { assertEquals("state $it should reconnect", 1, reconnectsOnRepeatOnAvailable(it)) }
+            EndpointState.ERROR_CONFIGURATION,
+        )
+        .forEach {
+          assertEquals("state $it should reconnect", 1, reconnectsOnRepeatOnAvailable(it))
+        }
   }
 
   @Test

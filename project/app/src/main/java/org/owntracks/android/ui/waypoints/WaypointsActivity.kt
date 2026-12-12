@@ -34,6 +34,7 @@ import org.owntracks.android.ui.mixins.AppBarInsetHandler
 import org.owntracks.android.ui.mixins.NotificationsPermissionRequested
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import org.owntracks.android.ui.waypoint.WaypointActivity
+import org.owntracks.android.ui.waypoint.WaypointViewModel
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -83,7 +84,8 @@ class WaypointsActivity :
         emptyView = placeholder
         viewTreeObserver.addOnGlobalLayoutListener {
           Timber.d(
-              "WaypointsActivity: RecyclerView layout took ${recyclerViewStartLayoutInstant!!.elapsedNow()} and has ${recyclerViewAdapter.itemCount} items")
+              "WaypointsActivity: RecyclerView layout took ${recyclerViewStartLayoutInstant!!.elapsedNow()} and has ${recyclerViewAdapter.itemCount} items"
+          )
           waypointsRecyclerViewIdlingResource.set(recyclerViewAdapter.itemCount)
         }
       }
@@ -135,7 +137,9 @@ class WaypointsActivity :
   }
 
   override fun onClick(thing: WaypointModel, view: View, longClick: Boolean): ClickHasBeenHandled {
-    startActivity(Intent(this, WaypointActivity::class.java).putExtra("waypointId", thing.id))
+    startActivity(
+        Intent(this, WaypointActivity::class.java).putExtra(WaypointViewModel.WAYPOINT_ID, thing.id)
+    )
     return true
   }
 }

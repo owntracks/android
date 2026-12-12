@@ -6,6 +6,7 @@ import android.content.ServiceConnection
 import dagger.Lazy
 import java.io.File
 import java.security.KeyStore
+import java.util.Collections
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -14,10 +15,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -25,16 +28,17 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.owntracks.android.data.repos.AsyncDeQueue
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
-import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageBase
-import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.services.worker.Scheduler
 import org.owntracks.android.test.IdlingResourceWithData
@@ -51,8 +55,15 @@ import org.owntracks.android.test.ThresholdIdlingResourceInterface
  * until the app was force-stopped (see issue #2294).
  *
  * The loop itself is private, so these tests observe it through the queue: a live loop parks in
- * [AsyncDeQueue.awaitMessage] waiting for work, so reaching that call is the signal that the loop is
- * running.
+ * [AsyncDeQueue.awaitMessage] waiting for work, so reaching that call is the signal that the loop
+ * is running.
+ *
+ * Every detector must be armed *before* the action that's expected to trigger it, never after:
+ * `awaitMessage` is called once per loop start and then parks forever on an empty channel, so a
+ * detector armed too late can miss a loop that reaches it first on its own dispatcher thread —
+ * nothing will ever call `awaitMessage` again to satisfy a detector that showed up afterwards. This
+ * bit the setup steps in several tests here, not just the assertion under test, because a lost race
+ * in setup still fails the test — just with a less obvious message.
  */
 class MessageProcessorTest {
 
@@ -121,30 +132,51 @@ class MessageProcessorTest {
   fun setUp() {
     queue = LoopDetectingQueue()
     applicationContext = mock<Context> { on { filesDir } doReturn File("/tmp") }
-    messageProcessor =
-        MessageProcessor(
-            applicationContext = applicationContext,
-            contactsRepo = mock {},
-            preferences = mock { on { mode } doReturn ConnectionMode.HTTP },
-            waypointsRepo = mock {},
-            parser = mock<Parser> {},
-            scheduler = mock<Scheduler> {},
-            endpointStateRepo = EndpointStateRepo(),
-            outgoingQueueIdlingResource =
-                mock<ThresholdIdlingResourceInterface> { on { isIdleNow } doReturn true },
-            importConfigurationIdlingResource = SimpleIdlingResource("import", true),
-            messageReceivedIdlingResource = mock<IdlingResourceWithData<MessageBase>> {},
-            caKeyStore = KeyStore.getInstance(KeyStore.getDefaultType()).also { it.load(null) },
-            locationProcessorLazy = mock<Lazy<LocationProcessor>> {},
-            ioDispatcher = testDispatcher,
-            scope = testScope,
-            mqttConnectionIdlingResource = SimpleIdlingResource("mqtt", true),
-            outgoingQueue = queue)
+    messageProcessor = buildMessageProcessor()
   }
 
+  private fun buildMessageProcessor(contactsRepo: ContactsRepo = mock {}) =
+      MessageProcessor(
+          applicationContext = applicationContext,
+          contactsRepo = contactsRepo,
+          preferences = mock { on { mode } doReturn ConnectionMode.HTTP },
+          waypointsRepo = mock {},
+          parser = mock<Parser> {},
+          scheduler = mock<Scheduler> {},
+          endpointStateRepo = EndpointStateRepo(),
+          outgoingQueueIdlingResource =
+              mock<ThresholdIdlingResourceInterface> { on { isIdleNow } doReturn true },
+          importConfigurationIdlingResource = SimpleIdlingResource("import", true),
+          messageReceivedIdlingResource = mock<IdlingResourceWithData<MessageBase>> {},
+          caKeyStore = KeyStore.getInstance(KeyStore.getDefaultType()).also { it.load(null) },
+          locationProcessorLazy = mock<Lazy<LocationProcessor>> {},
+          ioDispatcher = testDispatcher,
+          scope = testScope,
+          mqttConnectionIdlingResource = SimpleIdlingResource("mqtt", true),
+          outgoingQueue = queue,
+      )
+
   /** Fails the test if no sender loop reaches [AsyncDeQueue.awaitMessage] in time. */
-  private fun assertLoopRunning(detector: CompletableDeferred<Unit>, message: String) = runBlocking {
-    assertNotNull(message, withTimeoutOrNull(TIMEOUT) { detector.await() })
+  private fun assertLoopRunning(detector: CompletableDeferred<Unit>, message: String) =
+      runBlocking {
+        assertNotNull(message, withTimeoutOrNull(TIMEOUT) { detector.await() })
+      }
+
+  /**
+   * Gets a sender loop running with nothing left in flight, for tests about what happens to it
+   * next.
+   *
+   * Deliberately not [MessageProcessor.initialize], which returns before its background coroutine
+   * has finished. That coroutine starts the loop part way through [MessageProcessor.reconnect] and
+   * tries to start it again at the very end, so stopping the loop as soon as it's seen running can
+   * let that second start land after the stop, bringing back a loop the test thinks is dead.
+   * [MessageProcessor.initializeAndReconnect] does the same work but only returns once it's done,
+   * and leaves the processor initialized, so a later `initialize()` still takes the re-arming path.
+   */
+  private fun startLoopAndSettle() {
+    val detector = queue.armLoopDetector()
+    runBlocking { messageProcessor.initializeAndReconnect() }
+    assertLoopRunning(detector, "sender loop should be running after initializeAndReconnect")
   }
 
   @Test
@@ -158,8 +190,7 @@ class MessageProcessorTest {
 
   @Test
   fun `stopSendingMessages stops the outbound sender loop`() {
-    messageProcessor.initialize()
-    assertLoopRunning(queue.armLoopDetector(), "sender loop should be running after initialize")
+    startLoopAndSettle()
 
     messageProcessor.stopSendingMessages()
 
@@ -167,7 +198,9 @@ class MessageProcessorTest {
     val detector = queue.armLoopDetector()
     runBlocking {
       assertNull(
-          "sender loop should be stopped", withTimeoutOrNull(SETTLE) { detector.await() })
+          "sender loop should be stopped",
+          withTimeoutOrNull(SETTLE) { detector.await() },
+      )
     }
   }
 
@@ -178,8 +211,7 @@ class MessageProcessorTest {
    */
   @Test
   fun `initialize re-arms the sender loop after the background service is destroyed and recreated`() {
-    messageProcessor.initialize() // service starts
-    assertLoopRunning(queue.armLoopDetector(), "sender loop should be running after initialize")
+    startLoopAndSettle() // service starts
 
     messageProcessor.stopSendingMessages() // BackgroundService.onDestroy
 
@@ -192,8 +224,7 @@ class MessageProcessorTest {
   /** Whatever triggered the reconnect, the queue still needs something alive to drain it. */
   @Test
   fun `reconnect re-arms the sender loop`() {
-    messageProcessor.initialize()
-    assertLoopRunning(queue.armLoopDetector(), "sender loop should be running after initialize")
+    startLoopAndSettle()
 
     messageProcessor.stopSendingMessages()
 
@@ -209,8 +240,9 @@ class MessageProcessorTest {
    */
   @Test
   fun `repeated initialize calls do not start a second loop`() {
+    val startDetector = queue.armLoopDetector()
     messageProcessor.initialize()
-    assertLoopRunning(queue.armLoopDetector(), "sender loop should be running after initialize")
+    assertLoopRunning(startDetector, "sender loop should be running after initialize")
 
     // Already-running loop is parked in awaitMessage; a second loop would have to call it again.
     val detector = queue.armLoopDetector()
@@ -220,7 +252,8 @@ class MessageProcessorTest {
     runBlocking {
       assertNull(
           "a second sender loop should not have been started",
-          withTimeoutOrNull(SETTLE) { detector.await() })
+          withTimeoutOrNull(SETTLE) { detector.await() },
+      )
     }
   }
 
@@ -231,18 +264,19 @@ class MessageProcessorTest {
    */
   @Test
   fun `checkConnection reports healthy for an endpoint with no persistent connection`() {
+    val startDetector = queue.armLoopDetector()
     messageProcessor.initialize() // preferences.mode is HTTP
-    assertLoopRunning(queue.armLoopDetector(), "sender loop should be running after initialize")
+    assertLoopRunning(startDetector, "sender loop should be running after initialize")
 
     runBlocking { assertTrue(messageProcessor.checkConnection()) }
   }
 
   /**
    * The regression behind connections that stayed dead for hours: a worker runs in whatever process
-   * WorkManager started for it, which for a reconnect after a process death is a brand new one where
-   * nothing has loaded an endpoint. Asking [MessageProcessor.isEndpointReady] there answers "no" —
-   * not because the configuration is incomplete, but because nothing has built anything yet — so
-   * every attempt rescheduled itself and none ever connected.
+   * WorkManager started for it, which for a reconnect after a process death is a brand new one
+   * where nothing has loaded an endpoint. Asking [MessageProcessor.isEndpointReady] there answers
+   * "no" — not because the configuration is incomplete, but because nothing has built anything yet
+   * — so every attempt rescheduled itself and none ever connected.
    */
   @Test
   fun `initializeAndReconnect loads an endpoint in a process that has never initialized`() {
@@ -251,7 +285,9 @@ class MessageProcessorTest {
     runBlocking { messageProcessor.initializeAndReconnect() }
 
     assertLoopRunning(
-        detector, "a worker's reconnect should have loaded the endpoint and armed the sender loop")
+        detector,
+        "a worker's reconnect should have loaded the endpoint and armed the sender loop",
+    )
   }
 
   /**
@@ -279,5 +315,32 @@ class MessageProcessorTest {
     private val TIMEOUT = 10.seconds
     /** Time given to a loop that should *not* start, to prove it doesn't. */
     private val SETTLE = 500.milliseconds
+  }
+
+  @Test
+  fun `incoming messages are processed in the order they arrived`() {
+    val processed = Collections.synchronizedList(mutableListOf<String>())
+    val contactsRepo =
+        mock<ContactsRepo> {
+          // Slow enough that, processed concurrently, the transition would overtake the location.
+          onBlocking { update(any(), any<MessageLocation>()) } doSuspendableAnswer
+              {
+                delay(200)
+                processed.add("location")
+                Unit
+              }
+          onBlocking { update(any(), any<MessageTransition>()) } doSuspendableAnswer
+              {
+                processed.add("transition")
+                Unit
+              }
+        }
+    val messageProcessor = buildMessageProcessor(contactsRepo)
+
+    messageProcessor.processIncomingMessage(MessageLocation().apply { topic = "owntracks/a/b" })
+    messageProcessor.processIncomingMessage(MessageTransition().apply { topic = "owntracks/a/b" })
+
+    runBlocking { withTimeoutOrNull(TIMEOUT) { while (processed.size < 2) delay(10) } }
+    assertEquals(listOf("location", "transition"), processed.toList())
   }
 }

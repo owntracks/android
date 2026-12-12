@@ -21,6 +21,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.conscrypt.Conscrypt
 import org.owntracks.android.BuildConfig
 import org.owntracks.android.data.EndpointState
+import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.di.ApplicationScope
 import org.owntracks.android.di.CoroutineScopes
@@ -38,17 +39,17 @@ import org.owntracks.android.support.interfaces.ConfigurationIncompleteException
 import timber.log.Timber
 
 class HttpMessageProcessorEndpoint(
-  messageProcessor: MessageProcessor,
-  private val parser: Parser,
-  private val preferences: Preferences,
-  private val applicationContext: Context,
-  private val endpointStateRepo: EndpointStateRepo,
-  private val caKeyStore: KeyStore,
-  @param:ApplicationScope private val scope: CoroutineScope,
-  @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    messageProcessor: MessageProcessor,
+    private val parser: Parser,
+    private val preferences: Preferences,
+    private val applicationContext: Context,
+    private val endpointStateRepo: EndpointStateRepo,
+    private val caKeyStore: KeyStore,
+    @param:ApplicationScope private val scope: CoroutineScope,
+    @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : MessageProcessorEndpoint(messageProcessor), Preferences.OnPreferenceChangeListener {
   override val modeId: ConnectionMode = ConnectionMode.HTTP
-  internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
+  @Volatile internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
 
   override fun activate() {
     Timber.v("HTTP Activate")
@@ -57,13 +58,13 @@ class HttpMessageProcessorEndpoint(
       httpClientAndConfiguration = setClientAndConfiguration(applicationContext, preferences)
     } catch (e: ConfigurationIncompleteException) {
       Timber.e(e)
-      scope.launch { endpointStateRepo.setState(EndpointState.ERROR_CONFIGURATION.withError(e)) }
+      scope.launch { setEndpointState(EndpointState.ERROR_CONFIGURATION.withError(e)) }
     }
   }
 
   private fun createHttpClient(
       socketFactory: SocketFactory,
-      hostnameVerifier: HostnameVerifier?
+      hostnameVerifier: HostnameVerifier?,
   ): OkHttpClient =
       OkHttpClient.Builder()
           .followRedirects(true)
@@ -117,14 +118,14 @@ class HttpMessageProcessorEndpoint(
     message.setTopicVisible()
 
     httpClientAndConfiguration!!.run {
-      endpointStateRepo.setState(EndpointState.CONNECTING)
+      setEndpointState(EndpointState.CONNECTING)
       return try {
         client.newCall(getRequest(configuration, message)).execute().use { response ->
           Timber.d("HTTP response received: $response")
           if (!response.isSuccessful) {
             val httpException = Exception("HTTP request failed. Status: ${response.code}")
             Timber.e("HTTP request failed. Status: ${response.code}")
-            endpointStateRepo.setState(
+            setEndpointState(
                 EndpointState.ERROR.withMessage(
                     String.format(Locale.ROOT, "HTTP code %d", response.code),
                 ),
@@ -139,7 +140,7 @@ class HttpMessageProcessorEndpoint(
               val result = parser.fromJson(responseStream)
               // TODO apply i18n here
               scope.launch {
-                endpointStateRepo.setState(
+                setEndpointState(
                     EndpointState.IDLE.withMessage(
                         String.format(
                             Locale.ROOT,
@@ -154,10 +155,13 @@ class HttpMessageProcessorEndpoint(
               return Result.success(Unit)
             } catch (e: IOException) {
               Timber.w(e, "HTTP response body could not be parsed, ignoring")
-              endpointStateRepo.setState(
+              setEndpointState(
                   EndpointState.IDLE.withMessage(
                       String.format(
-                          Locale.ROOT, "Response %d (response not parseable)", response.code),
+                          Locale.ROOT,
+                          "Response %d (response not parseable)",
+                          response.code,
+                      ),
                   ),
               )
               return Result.success(Unit)
@@ -165,7 +169,7 @@ class HttpMessageProcessorEndpoint(
           }
         }
       } catch (e: Exception) {
-        endpointStateRepo.setState(EndpointState.ERROR.withError(e))
+        setEndpointState(EndpointState.ERROR.withError(e))
         Timber.d(e, "Execute call failed")
         // Sometimes we get an exception just on the execute() call
         Result.failure(OutgoingMessageSendingException(e))
@@ -173,7 +177,26 @@ class HttpMessageProcessorEndpoint(
     }
   }
 
+  /*
+  Set when this endpoint is replaced. It may still be winding down (an MQTT disconnect finishes
+  asynchronously) or get late callbacks, and none of that should overwrite the state of the endpoint
+  that replaced it.
+   */
+  @Volatile private var deactivated = false
+
+  private suspend fun setEndpointState(status: EndpointStatus) {
+    if (deactivated) {
+      Timber.v("Ignoring endpoint state $status from a deactivated endpoint")
+      return
+    }
+    endpointStateRepo.setState(status)
+  }
+
+  private suspend fun setEndpointState(state: EndpointState) =
+      setEndpointState(EndpointStatus(state))
+
   override fun deactivate() {
+    deactivated = true
     preferences.unregisterOnPreferenceChangedListener(this)
   }
 
@@ -182,6 +205,15 @@ class HttpMessageProcessorEndpoint(
       return
     }
     Timber.v("HTTP preferences changed: [${properties.joinToString(",")}]")
+    /*
+    Device ID is stored in the cached HttpConfiguration and sent as X-Limit-D. The payload topic
+    is built from live preferences at send time, and deviceId is not one of the preferences that
+    reload this endpoint. Without refreshing the cache, the header keeps the previous device id
+    until the process restarts. The HTTP client itself does not depend on device id.
+     */
+    if (properties.contains(Preferences::deviceId.name)) {
+      refreshCachedConfiguration()
+    }
     /* In HTTP mode, the *only* preference we care about wanting to trigger an immediate reprocessing
      * of the outgoing message queue is the password. The other properties that might change the
      * likelihood of message sends succeeding (e.g. URL, username etc.) will actually trigger a
@@ -204,9 +236,18 @@ class HttpMessageProcessorEndpoint(
     }
   }
 
+  private fun refreshCachedConfiguration() {
+    val current = httpClientAndConfiguration ?: return
+    try {
+      httpClientAndConfiguration = current.copy(configuration = getEndpointConfiguration())
+    } catch (e: ConfigurationIncompleteException) {
+      Timber.d(e, "Configuration is incomplete, not updating cached HTTP device id yet")
+    }
+  }
+
   private fun setClientAndConfiguration(
       context: Context,
-      preferences: Preferences
+      preferences: Preferences,
   ): HttpClientAndConfiguration {
     Timber.v("Creating new HTTP client and configuration")
     val httpConfiguration = getEndpointConfiguration()
@@ -257,7 +298,7 @@ class HttpMessageProcessorEndpoint(
 
   data class HttpClientAndConfiguration(
       val client: OkHttpClient,
-      val configuration: HttpConfiguration
+      val configuration: HttpConfiguration,
   )
 
   companion object {

@@ -19,7 +19,7 @@ constructor(
     @Assisted workerParams: WorkerParameters,
     private val messageProcessor: MessageProcessor,
     private val scheduler: Scheduler,
-    private val endpointStateRepo: EndpointStateRepo
+    private val endpointStateRepo: EndpointStateRepo,
 ) : CoroutineWorker(context, workerParams) {
   /**
    * Always reports [Result.success], because whether another attempt is needed is not WorkManager's
@@ -44,8 +44,9 @@ constructor(
     the watchdog's policy: the two ask the same question, "is this connection actually fine",
     just prompted by different triggers.
      */
-    val state = endpointStateRepo.endpointState.value
-    val connectionCheckPassed = state == EndpointState.CONNECTED && messageProcessor.checkConnection()
+    val state = endpointStateRepo.endpointState.value.state
+    val connectionCheckPassed =
+        state == EndpointState.CONNECTED && messageProcessor.checkConnection()
     if (!MQTTConnectionWatchdogWorker.shouldReconnect(state, connectionCheckPassed)) {
       Timber.d("Connection already healthy, nothing to do")
       return Result.success()

@@ -20,7 +20,6 @@ import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.spy
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.preferences.InMemoryPreferencesStore
 import org.owntracks.android.preferences.Preferences
@@ -46,7 +45,8 @@ class TestGeocoderProvider {
                 notificationManager,
                 this,
                 UnconfinedTestDispatcher(),
-                OkHttpClient())
+                OkHttpClient(),
+            )
         val result = provider.resolve(LatLng(50.0, 0.0))
         advanceUntilIdle()
         assertEquals("50.0000, 0.0000", result)
@@ -66,8 +66,9 @@ class TestGeocoderProvider {
                 notificationManager,
                 this,
                 UnconfinedTestDispatcher(),
-                OkHttpClient())
-        val backgroundService: BackgroundService = spy {}
+                OkHttpClient(),
+            )
+        val backgroundService: BackgroundService = mock {}
         val latLng = LatLng(50.0, 0.0)
         provider.resolve(latLng, backgroundService)
         advanceUntilIdle()
@@ -101,7 +102,8 @@ class TestGeocoderProvider {
                 notificationManager,
                 this,
                 UnconfinedTestDispatcher(),
-                mockHttpClient)
+                mockHttpClient,
+            )
         val result = provider.resolve(LatLng(50.0, 0.0))
         advanceUntilIdle()
         assertEquals("Friedrich-Ebert-Straße 7, 48153 Münster, Germany", result)

@@ -5,6 +5,7 @@ import android.location.Location
 import android.os.Build
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
@@ -28,7 +29,6 @@ import org.owntracks.android.model.BatteryStatus
 import org.owntracks.android.net.WifiInfoProvider
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
-import kotlin.time.ExperimentalTime
 
 /** Accepts both integer and float JSON values for Int fields (some clients send `0.0`). */
 object LenientIntSerializer : JsonTransformingSerializer<Int>(Int.serializer()) {
@@ -41,12 +41,12 @@ object LenientIntSerializer : JsonTransformingSerializer<Int>(Int.serializer()) 
 
   fun parseIntLenient(element: JsonElement?): Int =
       when (element) {
-          null -> {
-            0
-          }
-          is JsonPrimitive if element.doubleOrNull != null -> {
-            element.doubleOrNull!!.toInt()
-          }
+        null -> {
+          0
+        }
+        is JsonPrimitive if element.doubleOrNull != null -> {
+          element.doubleOrNull!!.toInt()
+        }
 
         else -> {
           element.jsonPrimitive.intOrNull ?: 0
@@ -88,9 +88,15 @@ open class MessageLocation(
 
   @SerialName("vac") @Serializable(with = LenientIntSerializer::class) var verticalAccuracy = 0
 
-  @SerialName("lat") var latitude: Double = 0.0
+  // Always written out, even at their 0.0 defaults: a fix on the equator or the prime meridian is
+  // a real coordinate, and a location message without both fails validation when read back.
+  @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.ALWAYS)
+  @SerialName("lat")
+  var latitude: Double = 0.0
 
-  @SerialName("lon") var longitude: Double = 0.0
+  @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.ALWAYS)
+  @SerialName("lon")
+  var longitude: Double = 0.0
 
   @SerialName("alt") @Serializable(with = LenientIntSerializer::class) var altitude = 0
 
@@ -135,9 +141,9 @@ open class MessageLocation(
         MessageLocation().apply {
           latitude = location.latitude
           longitude = location.longitude
-          altitude = location.altitude.roundToInt()
-          accuracy = location.accuracy.roundToInt()
-          bearing = location.bearing.roundToInt()
+          altitude = location.altitude.roundToIntOrZero()
+          accuracy = location.accuracy.roundToIntOrZero()
+          bearing = location.bearing.roundToIntOrZero()
           timestamp = TimeUnit.MILLISECONDS.toSeconds(location.time)
           // Convert m/s to km/h
           velocity = if (location.hasSpeed()) ((location.speed * 3.6).toInt()) else 0
@@ -153,7 +159,7 @@ open class MessageLocation(
   enum class ConnectionType(val value: String) {
     WIFI("w"),
     MOBILE("m"),
-    OFFLINE("o")
+    OFFLINE("o"),
   }
 
   @Serializable(with = ReportType.ReportTypeSerializer::class)
@@ -203,3 +209,12 @@ fun MessageLocation.addWifi(wifiInfoProvider: @NotNull WifiInfoProvider) {
     ssid = wifiInfoProvider.getSSID()
   }
 }
+
+/**
+ * Rounds to the nearest Int, or 0 if NaN. Some providers report a fix with a NaN field (e.g.
+ * altitude on Sailfish's Android layer, #2368), and [roundToInt] throws on NaN.
+ */
+internal fun Double.roundToIntOrZero(): Int = if (isNaN()) 0 else roundToInt()
+
+/** @see Double.roundToIntOrZero */
+internal fun Float.roundToIntOrZero(): Int = if (isNaN()) 0 else roundToInt()

@@ -21,6 +21,8 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
+import org.owntracks.android.data.EndpointState
+import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.model.EncryptionProvider
 import org.owntracks.android.model.Parser
@@ -28,6 +30,7 @@ import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.preferences.types.MqttQos
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.support.interfaces.ConfigurationIncompleteException
@@ -95,7 +98,8 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            StandardTestDispatcher())
+            StandardTestDispatcher(),
+        )
     val configuration = httpMessageProcessorEndpoint.getEndpointConfiguration()
     configuration.validate()
     val request = httpMessageProcessorEndpoint.getRequest(configuration, messageLocation)
@@ -120,13 +124,60 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            StandardTestDispatcher())
+            StandardTestDispatcher(),
+        )
     val configuration = httpMessageProcessorEndpoint.getEndpointConfiguration()
     configuration.validate()
     val request = httpMessageProcessorEndpoint.getRequest(configuration, messageLocation)
     assertNotNull(request)
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_USERNAME), "username")
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_DEVICE), "device")
+  }
+
+  @Test
+  fun `Given HTTP mode, when deviceId changes, then X-Limit-D uses the new id`() = runTest {
+    val serverUrl = mockWebServer.url("/owntracks/test").toString()
+    `when`(testPreferences.mode).thenReturn(ConnectionMode.HTTP)
+    `when`(testPreferences.url).thenReturn(serverUrl)
+    `when`(testPreferences.username).thenReturn("pawel")
+    `when`(testPreferences.password).thenReturn("")
+    `when`(testPreferences.deviceId).thenReturn("pixel7a")
+    `when`(testPreferences.pubTopicLocations).thenReturn("owntracks/pawel/pixel7a")
+    val endpoint =
+        HttpMessageProcessorEndpoint(
+            messageProcessor,
+            parser,
+            testPreferences,
+            application,
+            endpointStateRepo,
+            mock {},
+            this,
+            StandardTestDispatcher(testScheduler),
+        )
+    // Activation cached the previous device id. The topic preference already reflects the new
+    // one, which is the mismatch Recorder sees until the cache is refreshed.
+    endpoint.httpClientAndConfiguration =
+        HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+            OkHttpClient(),
+            HttpConfiguration(serverUrl, "pawel", "", "lynx"),
+        )
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val beforeChange = mockWebServer.takeRequest()
+    assertEquals("lynx", beforeChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertTrue(
+        beforeChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""),
+    )
+
+    endpoint.onPreferenceChanged(setOf(Preferences::deviceId.name))
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val afterChange = mockWebServer.takeRequest()
+    assertEquals("pixel7a", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertEquals("pawel", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_USERNAME))
+    assertTrue(afterChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""))
   }
 
   @Test
@@ -142,14 +193,16 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            StandardTestDispatcher())
+            StandardTestDispatcher(),
+        )
     val configuration = httpMessageProcessorEndpoint.getEndpointConfiguration()
     configuration.validate()
     val request = httpMessageProcessorEndpoint.getRequest(configuration, messageLocation)
     assertNotNull(request)
     assertEquals(
         "Basic dXNlcm5hbWU6cGFzc3dvcmQ=",
-        request.header(HttpMessageProcessorEndpoint.HEADER_AUTHORIZATION))
+        request.header(HttpMessageProcessorEndpoint.HEADER_AUTHORIZATION),
+    )
     assertEquals("username", request.header(HttpMessageProcessorEndpoint.HEADER_USERNAME))
   }
 
@@ -170,18 +223,22 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            StandardTestDispatcher())
+            StandardTestDispatcher(),
+        )
     val configuration = httpMessageProcessorEndpoint.getEndpointConfiguration()
     configuration.validate()
     val request = httpMessageProcessorEndpoint.getRequest(configuration, messageLocation)
     assertNotNull(request)
     assertEquals(
         "Basic dXNlcm5hbWVfdXJsOnBhc3N3b3JkX3VybA==",
-        request.header(HttpMessageProcessorEndpoint.HEADER_AUTHORIZATION))
+        request.header(HttpMessageProcessorEndpoint.HEADER_AUTHORIZATION),
+    )
     assertEquals("username_url", request.header(HttpMessageProcessorEndpoint.HEADER_USERNAME))
     assertEquals("device_preferences", request.header(HttpMessageProcessorEndpoint.HEADER_DEVICE))
     assertEquals(
-        "http://username_url:password_url@example.com/owntracks/test", request.url.toString())
+        "http://username_url:password_url@example.com/owntracks/test",
+        request.url.toString(),
+    )
   }
 
   @Test
@@ -195,7 +252,8 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            StandardTestDispatcher())
+            StandardTestDispatcher(),
+        )
     val configuration = httpMessageProcessorEndpoint.getEndpointConfiguration()
     configuration.validate()
     val request = httpMessageProcessorEndpoint.getRequest(configuration, messageLocation)
@@ -217,7 +275,8 @@ class HttpMessageProcessorEndpointTest {
               endpointStateRepo,
               mock {},
               this,
-              StandardTestDispatcher())
+              StandardTestDispatcher(),
+          )
       httpMessageProcessorEndpoint.getEndpointConfiguration()
     }
   }
@@ -234,7 +293,8 @@ class HttpMessageProcessorEndpointTest {
                 endpointStateRepo,
                 mock {},
                 this,
-                StandardTestDispatcher())
+                StandardTestDispatcher(),
+            )
         val messageCard = MessageCard().apply { trackerId = "testTrackerId" }
         httpMessageProcessorEndpoint.onMessageReceived(messageCard)
         assertEquals("owntracks/http/testTrackerId", messageCard.getContactId())
@@ -252,7 +312,8 @@ class HttpMessageProcessorEndpointTest {
                 endpointStateRepo,
                 mock {},
                 this,
-                StandardTestDispatcher())
+                StandardTestDispatcher(),
+            )
         val messageLocation = MessageLocation().apply { trackerId = "testTrackerId" }
         httpMessageProcessorEndpoint.onMessageReceived(messageLocation)
         assertEquals("owntracks/http/testTrackerId", messageLocation.getContactId())
@@ -270,7 +331,8 @@ class HttpMessageProcessorEndpointTest {
                 endpointStateRepo,
                 mock {},
                 this,
-                StandardTestDispatcher())
+                StandardTestDispatcher(),
+            )
         val messageCmd = MessageCmd()
         httpMessageProcessorEndpoint.onMessageReceived(messageCmd)
         assertEquals("NOKEY", messageCmd.getContactId())
@@ -290,7 +352,8 @@ class HttpMessageProcessorEndpointTest {
                 endpointStateRepo,
                 mock {},
                 this,
-                dispatcher)
+                dispatcher,
+            )
         endpoint.httpClientAndConfiguration =
             HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
                 OkHttpClient(),
@@ -314,7 +377,8 @@ class HttpMessageProcessorEndpointTest {
             endpointStateRepo,
             mock {},
             this,
-            dispatcher)
+            dispatcher,
+        )
     endpoint.httpClientAndConfiguration =
         HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
             OkHttpClient(),
@@ -323,5 +387,33 @@ class HttpMessageProcessorEndpointTest {
     val result = endpoint.sendMessage(messageLocation)
     assertTrue(result.isSuccess)
     verify(messageProcessor, never()).onMessageDeliveryFailed(messageLocation)
+  }
+
+  @Test
+  fun `A deactivated endpoint does not overwrite the endpoint state`() = runTest {
+    mockWebServer.enqueue(MockResponse().setResponseCode(500))
+    val endpoint =
+        HttpMessageProcessorEndpoint(
+            messageProcessor,
+            parser,
+            testPreferences,
+            application,
+            endpointStateRepo,
+            mock {},
+            this,
+            StandardTestDispatcher(testScheduler),
+        )
+    endpoint.httpClientAndConfiguration =
+        HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+            OkHttpClient(),
+            HttpConfiguration(mockWebServer.url("/owntracks/test").toString(), "", "", ""),
+        )
+    endpoint.deactivate()
+    endpointStateRepo.setState(EndpointState.INITIAL)
+
+    // A send already in flight when the endpoint was replaced, failing afterwards
+    endpoint.sendMessage(messageLocation)
+
+    assertEquals(EndpointStatus(EndpointState.INITIAL), endpointStateRepo.endpointState.value)
   }
 }

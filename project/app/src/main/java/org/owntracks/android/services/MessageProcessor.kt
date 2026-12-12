@@ -20,6 +20,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -62,26 +63,26 @@ import timber.log.Timber
 class MessageProcessor
 @Inject
 constructor(
-  @param:ApplicationContext private val applicationContext: Context,
-  private val contactsRepo: ContactsRepo,
-  private val preferences: Preferences,
-  private val waypointsRepo: WaypointsRepo,
-  private val parser: Parser,
-  private val scheduler: Scheduler,
-  private val endpointStateRepo: EndpointStateRepo,
-  @param:Named("outgoingQueueIdlingResource")
+    @param:ApplicationContext private val applicationContext: Context,
+    private val contactsRepo: ContactsRepo,
+    private val preferences: Preferences,
+    private val waypointsRepo: WaypointsRepo,
+    private val parser: Parser,
+    private val scheduler: Scheduler,
+    private val endpointStateRepo: EndpointStateRepo,
+    @param:Named("outgoingQueueIdlingResource")
     private val outgoingQueueIdlingResource: ThresholdIdlingResourceInterface,
-  @param:Named("importConfigurationIdlingResource")
+    @param:Named("importConfigurationIdlingResource")
     private val importConfigurationIdlingResource: SimpleIdlingResource,
-  @param:Named("messageReceivedIdlingResource")
+    @param:Named("messageReceivedIdlingResource")
     private val messageReceivedIdlingResource: IdlingResourceWithData<MessageBase>,
-  @param:Named("CAKeyStore") private val caKeyStore: KeyStore,
-  private val locationProcessorLazy: Lazy<LocationProcessor>,
-  @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-  @param:ApplicationScope private val scope: CoroutineScope,
-  @param:Named("mqttConnectionIdlingResource")
+    @param:Named("CAKeyStore") private val caKeyStore: KeyStore,
+    private val locationProcessorLazy: Lazy<LocationProcessor>,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:ApplicationScope private val scope: CoroutineScope,
+    @param:Named("mqttConnectionIdlingResource")
     private val mqttConnectionIdlingResource: SimpleIdlingResource,
-  private val outgoingQueue: AsyncDeQueue
+    private val outgoingQueue: AsyncDeQueue,
 ) : Preferences.OnPreferenceChangeListener {
   private var messageProcessorEndpoint: MessageProcessorEndpoint? = null
   private val queueInitJob: Job =
@@ -144,12 +145,12 @@ constructor(
   /**
    * Makes this process capable of holding a connection, then connects.
    *
-   * For workers, which is the one place that cannot assume any of that has happened yet: WorkManager
-   * starts the process to run a job, so a reconnect job can be the very first thing to run in it,
-   * with nothing bound to the background service and no endpoint built. Both are normally the work
-   * of [initialize], which only the background service calls, so a worker that skips this connects
-   * nowhere and — having never bound anything — is in a process the system is free to kill the
-   * moment the job returns.
+   * For workers, which is the one place that cannot assume any of that has happened yet:
+   * WorkManager starts the process to run a job, so a reconnect job can be the very first thing to
+   * run in it, with nothing bound to the background service and no endpoint built. Both are
+   * normally the work of [initialize], which only the background service calls, so a worker that
+   * skips this connects nowhere and — having never bound anything — is in a process the system is
+   * free to kill the moment the job returns.
    *
    * Everything it does is idempotent, so the common case of a process that is already up and merely
    * disconnected costs nothing beyond the reconnect itself.
@@ -178,12 +179,15 @@ constructor(
         true
       }
 
-  /** Binds the background service into this process and waits for the outgoing queue to be usable. */
+  /**
+   * Binds the background service into this process and waits for the outgoing queue to be usable.
+   */
   private suspend fun bindToBackgroundService() {
     applicationContext.bindService(
         Intent(applicationContext, BackgroundService::class.java),
         serviceConnection,
-        Context.BIND_AUTO_CREATE)
+        Context.BIND_AUTO_CREATE,
+    )
     endpointStateRepo.setState(EndpointState.INITIAL)
     queueInitJob.join()
   }
@@ -259,6 +263,8 @@ constructor(
     runBlocking { queueInitJob.join() }
     Timber.d("Reloading outgoing message processor")
     messageProcessorEndpoint?.deactivate().also { Timber.d("Destroying previous endpoint") }
+    // Whatever the previous endpoint last reported (an error, say) is no longer about this one.
+    runBlocking { endpointStateRepo.setState(EndpointState.INITIAL) }
     messageProcessorEndpoint = getEndpoint(preferences.mode)
 
     // Activation is launched separately from the sender loop. The loop coping with an endpoint that
@@ -299,7 +305,8 @@ constructor(
               scope,
               ioDispatcher,
               applicationContext,
-              mqttConnectionIdlingResource)
+              mqttConnectionIdlingResource,
+          )
       ConnectionMode.HTTP ->
           HttpMessageProcessorEndpoint(
               this,
@@ -309,7 +316,8 @@ constructor(
               endpointStateRepo,
               caKeyStore,
               scope,
-              ioDispatcher)
+              ioDispatcher,
+          )
     }
   }
 
@@ -346,14 +354,6 @@ constructor(
 
   // Should be on the background thread here, because we block
   private suspend fun sendAvailableMessages() {
-    /*
-    Whether a loop is alive is tracked by dequeueAndSenderJob in startSendingMessages, which is the
-    only thing that launches this — that, not the mutex, is the liveness check. The previous
-    `if (mutex.isLocked) return` was both TOCTOU-racy and the wrong question: a loop that lost the
-    race silently gave up and was never restarted. The mutex now only serialises the handover, so a
-    replacement loop cannot start consuming the queue before a cancelled one has finished
-    unwinding.
-     */
     outboundMessageQueueMutex.withLock {
       // The loop can be started before the queue has finished loading off disk.
       queueInitJob.join()
@@ -368,8 +368,10 @@ constructor(
             val message: MessageBase = outgoingQueue.awaitMessage()
             Timber.d("Taken message off queue: $message")
             // reset the retry logic if the last message succeeded
-            if (lastMessageStatus is LastMessageStatus.Success ||
-                lastMessageStatus is LastMessageStatus.PermanentFailure) {
+            if (
+                lastMessageStatus is LastMessageStatus.Success ||
+                    lastMessageStatus is LastMessageStatus.PermanentFailure
+            ) {
               retriesToGo = message.numberOfRetries
               retryWait = SEND_FAILURE_BACKOFF_INITIAL_WAIT
             } else {
@@ -384,7 +386,9 @@ constructor(
                   resendDelayWait(SEND_FAILURE_NOT_READY_WAIT)
                   lastMessageStatus =
                       LastMessageStatus.RetryableFailure(
-                          message.numberOfRetries, SEND_FAILURE_BACKOFF_INITIAL_WAIT)
+                          message.numberOfRetries,
+                          SEND_FAILURE_BACKOFF_INITIAL_WAIT,
+                      )
                 } else {
                   it.sendMessage(message).exceptionOrNull()?.run {
                     when (this) {
@@ -394,7 +398,9 @@ constructor(
                         resendDelayWait(SEND_FAILURE_NOT_READY_WAIT)
                         lastMessageStatus =
                             LastMessageStatus.RetryableFailure(
-                                message.numberOfRetries, SEND_FAILURE_BACKOFF_INITIAL_WAIT)
+                                message.numberOfRetries,
+                                SEND_FAILURE_BACKOFF_INITIAL_WAIT,
+                            )
                       }
 
                       is MessageProcessorEndpoint.OutgoingMessageSendingException,
@@ -420,7 +426,8 @@ constructor(
                                   retriesToGo - 1,
                                   (retryWait * 2).coerceAtMost(SEND_FAILURE_BACKOFF_MAX_WAIT).also {
                                     Timber.v("Increasing failure retry wait to $it")
-                                  })
+                                  },
+                              )
                             }
                       }
 
@@ -445,8 +452,10 @@ constructor(
               lastMessageStatus = LastMessageStatus.PermanentFailure
             }
 
-            if (lastMessageStatus is LastMessageStatus.Success ||
-                lastMessageStatus is LastMessageStatus.PermanentFailure) {
+            if (
+                lastMessageStatus is LastMessageStatus.Success ||
+                    lastMessageStatus is LastMessageStatus.PermanentFailure
+            ) {
               try {
                 if (!outgoingQueueIdlingResource.isIdleNow) {
                   Timber.v("Decrementing outgoingQueueIdlingResource")
@@ -472,12 +481,15 @@ constructor(
   /**
    * Launches a delay job, and then blocks waiting for it to either finish or be cancelled
    *
+   * IO, not the shared Default pool: the loop waits on this job's join, and a starved Default pool
+   * would stall all publishing.
+   *
    * @param waitFor how long to wait for
    * @return whether the wait job was cancelled
    */
   private suspend fun resendDelayWait(waitFor: Duration): Boolean =
       scope
-          .launch {
+          .launch(ioDispatcher) {
             Timber.d("Waiting for $waitFor before retrying send")
             delay(waitFor)
           }
@@ -525,13 +537,15 @@ constructor(
   fun onMessageDeliveryFailed(message: MessageBase) {
     scope.launch {
       Timber.e(
-          "Message delivery failed. queueLength: ${outgoingQueue.size() + 1}, message=$message")
+          "Message delivery failed. queueLength: ${outgoingQueue.size() + 1}, message=$message"
+      )
     }
   }
 
   fun processIncomingMessage(message: MessageBase) {
     Timber.d(
-        "Received incoming message: ${message.javaClass.simpleName} on ${message.topic} with id=${message.messageId}")
+        "Received incoming message: ${message.javaClass.simpleName} on ${message.topic} with id=${message.messageId}"
+    )
     when (message) {
       is MessageClear -> {
         processIncomingMessage(message)
@@ -555,8 +569,36 @@ constructor(
     }
   }
 
-  private fun processIncomingMessage(message: MessageClear) {
+  /*
+  Incoming messages are processed one at a time, in the order they arrived. Each used to be launched
+  as its own coroutine on a multi-threaded scope, so two arriving together could be processed in
+  either order - e.g. a contact's transition processed before the location that precedes it, so the
+  event notification is titled before the contact has its name.
+   */
+  private val incomingMessageHandlers = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+
+  private val incomingMessageConsumer by lazy {
     scope.launch {
+      for (handler in incomingMessageHandlers) {
+        try {
+          handler()
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          // Don't let one bad message stop every later one from being processed.
+          Timber.e(e, "Error processing incoming message")
+        }
+      }
+    }
+  }
+
+  private fun processInOrder(handler: suspend () -> Unit) {
+    incomingMessageConsumer.start()
+    incomingMessageHandlers.trySend(handler)
+  }
+
+  private fun processIncomingMessage(message: MessageClear) {
+    processInOrder {
       Timber.d("Received clear message for ${message.getContactId()}")
       contactsRepo.remove(message.getContactId())
       messageReceivedIdlingResource.remove(message)
@@ -565,19 +607,23 @@ constructor(
 
   private fun processIncomingMessage(message: MessageLocation) {
     // do not use TimeUnit.DAYS.toMillis to avoid long/double conversion issues...
-    if (preferences.ignoreStaleLocations > 0 &&
-        System.currentTimeMillis() - message.timestamp * 1000 >
-            preferences.ignoreStaleLocations.toDouble().days.inWholeMilliseconds) {
+    if (
+        preferences.ignoreStaleLocations > 0 &&
+            System.currentTimeMillis() - message.timestamp * 1000 >
+                preferences.ignoreStaleLocations.toDouble().days.inWholeMilliseconds
+    ) {
       Timber.d("discarding stale location from ${message.getContactId()} at ${message.timestamp}")
       messageReceivedIdlingResource.remove(message)
     } else {
-      scope.launch {
+      processInOrder {
         if (message.topic == preferences.pubTopicLocations) {
           Timber.d(
-              "Received our own location update ${message.latitude},${message.longitude} at ${message.timestamp}")
+              "Received our own location update ${message.latitude},${message.longitude} at ${message.timestamp}"
+          )
         } else {
           Timber.d(
-              "Contact ${message.getContactId()} moved to ${message.latitude},${message.longitude} at ${message.timestamp}")
+              "Contact ${message.getContactId()} moved to ${message.latitude},${message.longitude} at ${message.timestamp}"
+          )
         }
         contactsRepo.update(message.getContactId(), message)
         /*
@@ -592,15 +638,18 @@ constructor(
   }
 
   private fun processIncomingMessage(message: MessageTransition) {
-    if (preferences.ignoreStaleLocations > 0 &&
-        System.currentTimeMillis() - message.timestamp * 1000 >
-            preferences.ignoreStaleLocations.toDouble().days.inWholeMilliseconds) {
+    if (
+        preferences.ignoreStaleLocations > 0 &&
+            System.currentTimeMillis() - message.timestamp * 1000 >
+                preferences.ignoreStaleLocations.toDouble().days.inWholeMilliseconds
+    ) {
       Timber.d("discarding stale transition from $message.topic at $message.timestamp")
       messageReceivedIdlingResource.remove(message)
     } else {
-      scope.launch {
+      processInOrder {
         Timber.d(
-            "Contact ${message.getContactId()} transitioned waypoint ${message.description} (${message.event}) at ${message.timestamp}")
+            "Contact ${message.getContactId()} transitioned waypoint ${message.description} (${message.event}) at ${message.timestamp}"
+        )
         contactsRepo.update(message.getContactId(), message)
         service?.sendEventNotification(message)
         messageReceivedIdlingResource.remove(message)
@@ -609,7 +658,7 @@ constructor(
   }
 
   private fun processIncomingMessage(message: MessageCard) {
-    scope.launch {
+    processInOrder {
       Timber.d("Received card message from ${message.topic}")
       contactsRepo.update(message.getContactId(), message)
       messageReceivedIdlingResource.remove(message)
@@ -620,10 +669,12 @@ constructor(
     if (!preferences.cmd) {
       Timber.w("remote commands are disabled")
       messageReceivedIdlingResource.remove(message)
-    } else if (message.modeId !== ConnectionMode.HTTP &&
-        preferences.receivedCommandsTopic != message.topic &&
-        preferences.subTopic ==
-            DEFAULT_SUB_TOPIC // If we're not using the default subtopic, we receive commands from
+    } else if (
+        message.modeId !== ConnectionMode.HTTP &&
+            preferences.receivedCommandsTopic != message.topic &&
+            preferences.subTopic ==
+                DEFAULT_SUB_TOPIC // If we're not using the default subtopic, we receive commands
+    // from
     // anywhere
     ) {
       Timber.e("cmd message received on wrong topic")
@@ -632,7 +683,7 @@ constructor(
       Timber.e("Invalid action message received")
       messageReceivedIdlingResource.remove(message)
     } else {
-      scope.launch {
+      processInOrder {
         when (message.action) {
           CommandAction.REPORT_LOCATION -> {
             service?.requestOnDemandLocationUpdate(MessageLocation.ReportType.RESPONSE)
@@ -643,7 +694,8 @@ constructor(
           CommandAction.SET_CONFIGURATION -> {
             if (!preferences.remoteConfiguration) {
               Timber.w(
-                  "Received a remote configuration command but remote config setting is disabled")
+                  "Received a remote configuration command but remote config setting is disabled"
+              )
             } else {
               if (message.configuration != null) {
                 preferences.importConfiguration(message.configuration!!)
@@ -675,7 +727,10 @@ constructor(
 
   fun stopSendingMessages() {
     Timber.d("Interrupting background sending thread")
-    dequeueAndSenderJob?.cancel()
+    dequeueAndSenderJob?.also { job ->
+      job.cancel()
+      runBlocking { job.join() }
+    }
   }
 
   override fun onPreferenceChanged(properties: Set<String>) {

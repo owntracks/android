@@ -45,7 +45,8 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
   override fun MessageBase.sendFromBroker(broker: Broker, topicName: String, retain: Boolean) {
     val actualTopic = topicName + this@sendFromBroker.baseTopicSuffix
     Timber.i(
-        "Publishing ${this::class.java.simpleName} message to $actualTopic with retain=$retain")
+        "Publishing ${this::class.java.simpleName} message to $actualTopic with retain=$retain"
+    )
     this.toJsonBytes(Parser(null)).run {
       broker.publish(retain, actualTopic, Qos.AT_MOST_ONCE, MQTT5Properties(), toUByteArray()).run {
         Timber.d("MQTT Publish result to $actualTopic is $this")
@@ -94,7 +95,7 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
                 override fun authenticate(
                     clientId: String,
                     username: String?,
-                    password: UByteArray?
+                    password: UByteArray?,
                 ): Boolean {
                   return username == mqttUsername &&
                       password.contentEquals(mqttTestPassword.toByteArray().toUByteArray())
@@ -106,7 +107,7 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
                     clientId: String,
                     username: String?,
                     password: UByteArray?,
-                    packet: MQTTPacket
+                    packet: MQTTPacket,
                 ) {
                   synchronized(mqttPacketsReceived) {
                     val packetString = String(packet.toByteArray().toByteArray())
@@ -119,7 +120,8 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
                     }
                   }
                 }
-              })
+              },
+      )
 
   override fun stopBroker() {
     if (::brokerThread.isInitialized) {
@@ -135,7 +137,11 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
   }
 
   @OptIn(ExperimentalEncodingApi::class)
-  override fun configureMQTTConnectionToLocal(idlingResource: IdlingResource, password: String) {
+  override fun configureMQTTConnectionToLocal(
+      idlingResource: IdlingResource,
+      password: String,
+      keepalive: Int,
+  ) {
     val config =
         Base64.encode(
             // language=JSON
@@ -151,15 +157,17 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
                 "mqttProtocolLevel": 4,
                 "username": "$mqttUsername",
                 "tls": false,
-                "keepalive": 5,
+                "keepalive": $keepalive,
                 "connectionTimeoutSeconds": 2,
                 "reverseGeocodeProvider": "None"
             }
             """
                 .trimIndent()
-                .toByteArray())
+                .toByteArray()
+        )
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext)
+            InstrumentationRegistry.getInstrumentation().targetContext
+        )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
         .commit()
@@ -169,7 +177,8 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            })
+            }
+        )
     // Wait for the save button to become visible before clicking.
     // The save button is hidden until LoadActivity parses the config (ImportStatus.SUCCESS),
     // which triggers an async invalidateOptionsMenu() → onPrepareOptionsMenu(). Without
@@ -178,7 +187,10 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
   }
 
   // This will use the right password, so we should test for success
-  override fun configureMQTTConnectionToLocalWithGeneratedPassword(idlingResource: IdlingResource) {
-    configureMQTTConnectionToLocal(idlingResource, mqttTestPassword)
+  override fun configureMQTTConnectionToLocalWithGeneratedPassword(
+      idlingResource: IdlingResource,
+      keepalive: Int,
+  ) {
+    configureMQTTConnectionToLocal(idlingResource, mqttTestPassword, keepalive)
   }
 }
