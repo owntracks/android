@@ -1,5 +1,6 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -24,6 +25,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -54,6 +56,7 @@ import org.owntracks.android.ui.map.MapActivity
 @RunWith(AndroidJUnit4::class)
 class MQTTMessagePublishTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Inject
   @Named("contactsActivityIdlingResource")
@@ -133,8 +136,8 @@ class MQTTMessagePublishTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.0", "1.0", "20")
-    addWaypoint("test waypoint 2", "20.123456789", "1.234567", "20.987")
+    composeRule.addWaypoint("test waypoint", "51.0", "1.0", "20")
+    composeRule.addWaypoint("test waypoint 2", "20.123456789", "1.234567", "20.987")
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
 

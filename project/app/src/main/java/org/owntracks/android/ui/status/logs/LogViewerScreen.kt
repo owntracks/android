@@ -49,7 +49,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +84,7 @@ import java.util.Date
 import org.owntracks.android.R
 import org.owntracks.android.logging.LogEntry
 import org.owntracks.android.ui.theme.OwnTracksTheme
+import org.owntracks.android.ui.theme.ownTracksTopAppBarColors
 
 /** Colours for each log level's tag. */
 data class LogPalette(
@@ -297,7 +297,7 @@ private fun LogViewerTopBar(
         IconButton(onClick = onNavigateUp) {
           Icon(
               Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = stringResource(R.string.logViewerNavigateUp),
+              contentDescription = stringResource(R.string.navigateUp),
           )
         }
       },
@@ -332,13 +332,7 @@ private fun LogViewerTopBar(
           }
         }
       },
-      colors =
-          TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              titleContentColor = MaterialTheme.colorScheme.onPrimary,
-              navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-              actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
-          ),
+      colors = ownTracksTopAppBarColors(),
   )
 }
 
