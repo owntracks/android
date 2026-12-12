@@ -59,7 +59,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "not a url"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            }
+            },
         )
     setupActivity(config)
     assertContains(
@@ -76,7 +76,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this.remove(Preferences::host.name) }
+              getConfig(port, username, password).apply { this.remove(Preferences::host.name) },
           )
       setupActivity(config)
       assertContains(R.id.connectedStatusMessage, R.string.statusEndpointStateMessageMissingHost)
@@ -96,7 +96,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "https://unknown/"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            }
+            },
         )
     setupActivity(config)
     // HTTP holds no connection: nothing touches the network (or DNS) until there's a message to
@@ -117,7 +117,9 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::host.name] = "unknown" }
+              getConfig(port, username, password).apply {
+                this[Preferences::host.name] = "unknown"
+              },
           )
       setupActivity(config)
       waitUntilViewContains(
@@ -136,7 +138,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 }
+              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 },
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
@@ -173,7 +175,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password, tlsSettings).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::tls.name] = true }
+              getConfig(port, username, password).apply { this[Preferences::tls.name] = true },
           )
       setupActivity(config)
       waitUntilViewContains(
@@ -192,7 +194,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::ws.name] = true }
+              getConfig(port, username, password).apply { this[Preferences::ws.name] = true },
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
@@ -205,7 +207,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
 
   private fun setupActivity(config: String) {
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext
+            InstrumentationRegistry.getInstrumentation().targetContext,
         )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
@@ -216,7 +218,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
+            },
         )
     waitUntilActivityVisible(LoadActivity::class.java)
     ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use { clickOn(R.id.applyButton) }

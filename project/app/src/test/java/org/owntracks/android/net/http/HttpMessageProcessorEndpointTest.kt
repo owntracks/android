@@ -30,6 +30,7 @@ import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.preferences.types.MqttQos
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.support.interfaces.ConfigurationIncompleteException
@@ -131,6 +132,52 @@ class HttpMessageProcessorEndpointTest {
     assertNotNull(request)
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_USERNAME), "username")
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_DEVICE), "device")
+  }
+
+  @Test
+  fun `Given HTTP mode, when deviceId changes, then X-Limit-D uses the new id`() = runTest {
+    val serverUrl = mockWebServer.url("/owntracks/test").toString()
+    `when`(testPreferences.mode).thenReturn(ConnectionMode.HTTP)
+    `when`(testPreferences.url).thenReturn(serverUrl)
+    `when`(testPreferences.username).thenReturn("pawel")
+    `when`(testPreferences.password).thenReturn("")
+    `when`(testPreferences.deviceId).thenReturn("pixel7a")
+    `when`(testPreferences.pubTopicLocations).thenReturn("owntracks/pawel/pixel7a")
+    val endpoint =
+        HttpMessageProcessorEndpoint(
+            messageProcessor,
+            parser,
+            testPreferences,
+            application,
+            endpointStateRepo,
+            mock {},
+            this,
+            StandardTestDispatcher(testScheduler),
+        )
+    // Activation cached the previous device id. The topic preference already reflects the new
+    // one, which is the mismatch Recorder sees until the cache is refreshed.
+    endpoint.httpClientAndConfiguration =
+        HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+            OkHttpClient(),
+            HttpConfiguration(serverUrl, "pawel", "", "lynx"),
+        )
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val beforeChange = mockWebServer.takeRequest()
+    assertEquals("lynx", beforeChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertTrue(
+        beforeChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""),
+    )
+
+    endpoint.onPreferenceChanged(setOf(Preferences::deviceId.name))
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val afterChange = mockWebServer.takeRequest()
+    assertEquals("pixel7a", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertEquals("pawel", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_USERNAME))
+    assertTrue(afterChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""))
   }
 
   @Test

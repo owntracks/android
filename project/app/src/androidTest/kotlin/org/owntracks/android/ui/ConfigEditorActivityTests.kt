@@ -160,7 +160,7 @@ class ConfigEditorActivityTests : TestWithAnActivity<EditorActivity>(startActivi
         allOf(
             hasAction(Intent.ACTION_CREATE_DOCUMENT),
             hasExtra(Intent.EXTRA_TITLE, "config.otrc"),
-        )
+        ),
     )
   }
 }

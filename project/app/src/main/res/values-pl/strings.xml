@@ -145,7 +145,6 @@ Aby to umożliwić, włącz lokalizację w ustawieniach urządzenia."</string>
     <string name="preferencesCategoryAdvancedEncryption">"Szyfrowanie"</string>
     <string name="preferencesCategoryAdvancedLocator">"Lokalizator"</string>
     <string name="preferencesCategoryAdvancedMisc">"Różne"</string>
-    <string name="preferencesCategoryAdvancedServices">"Usługi"</string>
     <string name="preferencesCategoryNotificationBackground">"Powiadomienia w tle"</string>
     <string name="preferencesCategoryNotificationErrors">"Błędy i problemy"</string>
     <string name="preferencesCategoryNotificationOngoing">"Bieżące powiadomienie"</string>

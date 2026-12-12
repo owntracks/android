@@ -481,12 +481,15 @@ constructor(
   /**
    * Launches a delay job, and then blocks waiting for it to either finish or be cancelled
    *
+   * IO, not the shared Default pool: the loop waits on this job's join, and a starved Default pool
+   * would stall all publishing.
+   *
    * @param waitFor how long to wait for
    * @return whether the wait job was cancelled
    */
   private suspend fun resendDelayWait(waitFor: Duration): Boolean =
       scope
-          .launch {
+          .launch(ioDispatcher) {
             Timber.d("Waiting for $waitFor before retrying send")
             delay(waitFor)
           }
@@ -534,14 +537,14 @@ constructor(
   fun onMessageDeliveryFailed(message: MessageBase) {
     scope.launch {
       Timber.e(
-          "Message delivery failed. queueLength: ${outgoingQueue.size() + 1}, message=$message"
+          "Message delivery failed. queueLength: ${outgoingQueue.size() + 1}, message=$message",
       )
     }
   }
 
   fun processIncomingMessage(message: MessageBase) {
     Timber.d(
-        "Received incoming message: ${message.javaClass.simpleName} on ${message.topic} with id=${message.messageId}"
+        "Received incoming message: ${message.javaClass.simpleName} on ${message.topic} with id=${message.messageId}",
     )
     when (message) {
       is MessageClear -> {
@@ -615,11 +618,11 @@ constructor(
       processInOrder {
         if (message.topic == preferences.pubTopicLocations) {
           Timber.d(
-              "Received our own location update ${message.latitude},${message.longitude} at ${message.timestamp}"
+              "Received our own location update ${message.latitude},${message.longitude} at ${message.timestamp}",
           )
         } else {
           Timber.d(
-              "Contact ${message.getContactId()} moved to ${message.latitude},${message.longitude} at ${message.timestamp}"
+              "Contact ${message.getContactId()} moved to ${message.latitude},${message.longitude} at ${message.timestamp}",
           )
         }
         contactsRepo.update(message.getContactId(), message)
@@ -645,7 +648,7 @@ constructor(
     } else {
       processInOrder {
         Timber.d(
-            "Contact ${message.getContactId()} transitioned waypoint ${message.description} (${message.event}) at ${message.timestamp}"
+            "Contact ${message.getContactId()} transitioned waypoint ${message.description} (${message.event}) at ${message.timestamp}",
         )
         contactsRepo.update(message.getContactId(), message)
         service?.sendEventNotification(message)
@@ -691,7 +694,7 @@ constructor(
           CommandAction.SET_CONFIGURATION -> {
             if (!preferences.remoteConfiguration) {
               Timber.w(
-                  "Received a remote configuration command but remote config setting is disabled"
+                  "Received a remote configuration command but remote config setting is disabled",
               )
             } else {
               if (message.configuration != null) {

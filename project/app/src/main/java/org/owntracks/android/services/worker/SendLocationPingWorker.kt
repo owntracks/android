@@ -56,7 +56,7 @@ constructor(
       mutex.withLock {
         if (
             preferences.experimentalFeatures.contains(
-                Preferences.EXPERIMENTAL_FEATURE_LOCATION_PING_USES_HIGH_ACCURACY_LOCATION_REQUEST
+                Preferences.EXPERIMENTAL_FEATURE_LOCATION_PING_USES_HIGH_ACCURACY_LOCATION_REQUEST,
             )
         ) {
           backgroundService?.requestOnDemandLocationUpdate(MessageLocation.ReportType.PING)

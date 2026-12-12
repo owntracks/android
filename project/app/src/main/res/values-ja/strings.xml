@@ -136,7 +136,6 @@ OpenCageのプライバシーポリシーは、&lt;a href=\"https://opencagedata
     <string name="preferencesCategoryAdvancedEncryption">"暗号化"</string>
     <string name="preferencesCategoryAdvancedLocator">"位置情報取得"</string>
     <string name="preferencesCategoryAdvancedMisc">"その他"</string>
-    <string name="preferencesCategoryAdvancedServices">"サービス"</string>
     <string name="preferencesCategoryConnectionCredentials">"認証情報"</string>
     <string name="preferencesCategoryConnectionEndpoint">"エンドポイント"</string>
     <string name="preferencesCategoryConnectionIdentification">"識別子"</string>

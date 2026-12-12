@@ -401,7 +401,7 @@ class MapActivity :
                 .scheme("geo")
                 .authority("")
                 .appendPath(
-                    "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}"
+                    "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}",
                 )
         viewModel.zoomLevel?.let { builder.appendQueryParameter("z", it.roundToInt().toString()) }
         builder.appendQueryParameter(
@@ -613,7 +613,7 @@ class MapActivity :
    *   immediately if a prompt to enable to raised, even if the user says "yes" to the prompt.
    */
   private fun checkAndRequestLocationPermissions(
-      explicitUserAction: Boolean
+      explicitUserAction: Boolean,
   ): CheckPermissionsResult {
     Timber.d("Checking and requesting location permissions")
     return if (!requirementsChecker.hasLocationPermissions()) {
@@ -811,7 +811,7 @@ class MapActivity :
   }
 
   private fun updateMapLayoutForInsets(
-      bottomSheetState: Int = bottomSheetBehavior?.state ?: BottomSheetBehavior.STATE_HIDDEN
+      bottomSheetState: Int = bottomSheetBehavior?.state ?: BottomSheetBehavior.STATE_HIDDEN,
   ) {
     val fabMargin = resources.getDimensionPixelSize(R.dimen.fab_margin)
 

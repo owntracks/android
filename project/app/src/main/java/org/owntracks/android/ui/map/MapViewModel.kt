@@ -326,7 +326,7 @@ constructor(
           MessageCmd().apply {
             topic = it.id + preferences.commandTopicSuffix
             action = CommandAction.REPORT_LOCATION
-          }
+          },
       )
       mutableLocationRequestContactCommandFlow.tryEmit(it)
     }
@@ -402,7 +402,7 @@ constructor(
    * @param mapLocationZoomLevelAndRotation the current map location, zoom and rotation values
    */
   fun setMapLocationFromMapMoveEvent(
-      mapLocationZoomLevelAndRotation: MapLocationZoomLevelAndRotation
+      mapLocationZoomLevelAndRotation: MapLocationZoomLevelAndRotation,
   ) {
     locationRepo.mapViewWindowLocationAndZoom = mapLocationZoomLevelAndRotation
   }

@@ -1,5 +1,6 @@
 package org.owntracks.android.ui.map
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -10,6 +11,7 @@ import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assert
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Rule
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.testutils.TestWithAnActivity
@@ -25,6 +27,7 @@ import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 @HiltAndroidTest
 // @JustThisTestPlease
 class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Test
   fun monitoring_mode_button_shows_dialog_and_allows_us_to_select_quiet_mode() {
@@ -130,7 +133,7 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     openDrawer()
     clickOnDrawerAndWait(R.string.title_activity_waypoints)
 
-    addWaypoint("testwaypoint", "51.0", "0", "250")
+    composeRule.addWaypoint("testwaypoint", "51.0", "0", "250")
 
     openDrawer()
 

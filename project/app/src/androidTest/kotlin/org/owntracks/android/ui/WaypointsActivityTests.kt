@@ -1,17 +1,13 @@
 package org.owntracks.android.ui
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.hasErrorText
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
-import com.adevinta.android.barista.assertion.BaristaEnabledAssertions.assertDisabled
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
-import com.adevinta.android.barista.interaction.BaristaEditTextInteractions.writeTo
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -20,13 +16,17 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
+import org.owntracks.android.testutils.WaypointEditor
+import org.owntracks.android.testutils.addWaypoint
 import org.owntracks.android.testutils.getText
 import org.owntracks.android.testutils.grantNotificationAndForegroundPermissions
+import org.owntracks.android.ui.waypoint.WaypointTestTags
 import org.owntracks.android.ui.waypoints.WaypointsActivity
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -34,6 +34,9 @@ import org.owntracks.android.ui.waypoints.WaypointsActivity
 @HiltAndroidTest
 class WaypointsActivityTests :
     TestWithAnActivity<WaypointsActivity>(), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
+
+  private val editor by lazy { WaypointEditor(composeRule) }
 
   @Before
   fun grantPermissions() {
@@ -54,22 +57,21 @@ class WaypointsActivityTests :
       expectedLatitude: Double = latitude,
       expectedLongitude: Double = longitude,
   ) {
-    clickOn(R.id.add)
-    writeTo(R.id.description, waypointName)
-    writeTo(R.id.latitude, latitude.toString())
-    writeTo(R.id.longitude, longitude.toString())
-    writeTo(R.id.radius, radius.toString())
-
-    clickOn(R.id.save)
+    composeRule.addWaypoint(
+        waypointName,
+        latitude.toString(),
+        longitude.toString(),
+        radius.toString(),
+    )
 
     assertDisplayed(waypointName)
 
     clickOn(waypointName)
 
-    assertContains(R.id.description, waypointName)
-    assertContains(R.id.latitude, expectedLatitude.toString())
-    assertContains(R.id.longitude, expectedLongitude.toString())
-    assertContains(R.id.radius, radius.toString())
+    editor.assertField(WaypointTestTags.DESCRIPTION, waypointName)
+    editor.assertField(WaypointTestTags.LATITUDE, expectedLatitude.toString())
+    editor.assertField(WaypointTestTags.LONGITUDE, expectedLongitude.toString())
+    editor.assertField(WaypointTestTags.RADIUS, radius.toString())
   }
 
   @Test
@@ -122,25 +124,17 @@ class WaypointsActivityTests :
   @Test
   fun when_adding_a_waypoint_with_invalid_latitude_then_an_error_is_shown() {
     clickOn(R.id.add)
-    writeTo(R.id.description, "test waypoint")
-    writeTo(R.id.latitude, "0-3")
-    writeTo(R.id.longitude, "0.123")
-    writeTo(R.id.radius, "20")
-    assertDisabled(R.id.save)
-    onView(withId(R.id.latitude))
-        .check(matches(hasErrorText(app.getString(R.string.invalidLatitudeError))))
+    editor.fill("test waypoint", "0-3", "0.123", "20")
+    editor.assertSaveEnabled(false)
+    editor.assertError(R.string.invalidLatitudeError)
   }
 
   @Test
   fun when_adding_a_waypoint_with_invalid_longitude_then_an_error_is_shown() {
     clickOn(R.id.add)
-    writeTo(R.id.description, "test waypoint")
-    writeTo(R.id.latitude, "0")
-    writeTo(R.id.longitude, "0.123-3")
-    writeTo(R.id.radius, "20")
-    assertDisabled(R.id.save)
-    onView(withId(R.id.longitude))
-        .check(matches(hasErrorText(app.getString(R.string.invalidLongitudeError))))
+    editor.fill("test waypoint", "0", "0.123-3", "20")
+    editor.assertSaveEnabled(false)
+    editor.assertError(R.string.invalidLongitudeError)
   }
 
   @Test
@@ -149,20 +143,19 @@ class WaypointsActivityTests :
     val latitude = 51.123
     val longitude = 0.456
     val radius = 159
-    clickOn(R.id.add)
-    writeTo(R.id.description, waypointName)
-    writeTo(R.id.latitude, latitude.toString())
-    writeTo(R.id.longitude, longitude.toString())
-    writeTo(R.id.radius, radius.toString())
-
-    clickOn(R.id.save)
+    composeRule.addWaypoint(
+        waypointName,
+        latitude.toString(),
+        longitude.toString(),
+        radius.toString(),
+    )
 
     assertDisplayed(waypointName)
 
     clickOn(waypointName)
 
-    clickOn(R.id.delete)
-    clickOn(R.string.deleteWaypointConfirmationButtonLabel)
+    editor.waitUntilOpen()
+    editor.delete()
 
     assertNotDisplayed(waypointName)
   }
@@ -174,12 +167,12 @@ class WaypointsActivityTests :
     val longitude = 0.456
     val radius = 159
 
-    clickOn(R.id.add)
-    writeTo(R.id.description, waypointName)
-    writeTo(R.id.latitude, latitude.toString())
-    writeTo(R.id.longitude, longitude.toString())
-    writeTo(R.id.radius, radius.toString())
-    clickOn(R.id.save)
+    composeRule.addWaypoint(
+        waypointName,
+        latitude.toString(),
+        longitude.toString(),
+        radius.toString(),
+    )
     openDrawer()
     clickOn(R.string.title_activity_preferences)
     clickOn(R.string.configurationManagement)

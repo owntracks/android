@@ -177,7 +177,6 @@ OpenCage'i andmekautsereeglid leiduvad &lt;a href=\"https://opencagedata.com/api
     <string name="preferencesCategoryAdvancedEncryption">"Krüptimine"</string>
     <string name="preferencesCategoryAdvancedLocator">"Asukohatuvastaja"</string>
     <string name="preferencesCategoryAdvancedMisc">"Varia"</string>
-    <string name="preferencesCategoryAdvancedServices">"Teenused"</string>
     <string name="preferencesCategoryConnectionCredentials">"Autentimine"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Otspunkt"</string>
     <string name="preferencesCategoryConnectionIdentification">"Tuvastamine"</string>

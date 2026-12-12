@@ -87,7 +87,7 @@ constructor(
 
   private fun isIgnoringBatteryOptimizations(): Boolean {
     return powerManager.isIgnoringBatteryOptimizations(
-        getApplication<Application>().applicationContext.packageName
+        getApplication<Application>().applicationContext.packageName,
     )
   }
 }

@@ -12,7 +12,7 @@ import org.owntracks.android.services.BackgroundService
 import timber.log.Timber
 
 class GMSGeofencingClient(
-    private val geofencingClient: com.google.android.gms.location.GeofencingClient
+    private val geofencingClient: com.google.android.gms.location.GeofencingClient,
 ) : GeofencingClient {
   override fun removeGeofences(context: Context) {
     this.geofencingClient

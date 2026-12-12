@@ -50,7 +50,7 @@ class IdlingResourceWithDataImpl<T : MessageBase>(
 
   override fun reconcile() {
     Timber.v(
-        "Contents: sent=${sent.joinToString(",") { it.messageId }}, received=${received.joinToString(","){it.messageId}}"
+        "Contents: sent=${sent.joinToString(",") { it.messageId }}, received=${received.joinToString(","){it.messageId}}",
     )
     sent.intersectByComparator(received.toSet(), comparator).let { sentToRemove ->
       received.intersectByComparator((sent.toSet()), comparator).let { receivedToRemove ->

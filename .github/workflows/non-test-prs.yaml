@@ -1,4 +1,6 @@
 ---
+# Posts a no-op "PR Checkpoint Status" (the required check) for PRs that don't touch the source.
+# paths-ignore must stay the same as the paths of pull-requests.yaml, which builds and tests the rest.
 name: PR Opened (No Tests)
 
 "on":

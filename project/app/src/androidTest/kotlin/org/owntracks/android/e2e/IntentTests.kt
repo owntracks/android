@@ -135,7 +135,7 @@ class IntentTests :
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_CHANGE_MONITORING
           putExtra(ExternalIntentReceiver.INTENT_EXTRA_AUTH_KEY, authKey)
-        }
+        },
     )
 
     // Allow time for broadcast delivery → receiver → service → UI update
@@ -164,7 +164,7 @@ class IntentTests :
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_CHANGE_MONITORING
           putExtra(ExternalIntentReceiver.INTENT_EXTRA_AUTH_KEY, "wrong-key")
-        }
+        },
     )
 
     Thread.sleep(500)
@@ -188,7 +188,7 @@ class IntentTests :
     app.sendBroadcast(
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_CHANGE_MONITORING
-        }
+        },
     )
 
     // Give the broadcast time to be delivered and rejected by the receiver
@@ -227,7 +227,7 @@ class IntentTests :
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_SEND_LOCATION_USER
           putExtra(ExternalIntentReceiver.INTENT_EXTRA_AUTH_KEY, authKey)
-        }
+        },
     )
     packetReceivedIdlingResource.use(10.seconds) { Espresso.onIdle() }
 
@@ -263,7 +263,7 @@ class IntentTests :
     app.sendBroadcast(
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_SEND_LOCATION_USER
-        }
+        },
     )
 
     // Give the broadcast time to be delivered and rejected

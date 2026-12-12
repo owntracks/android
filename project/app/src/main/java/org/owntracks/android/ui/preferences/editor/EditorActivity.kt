@@ -108,7 +108,7 @@ class EditorActivity : AppCompatActivity() {
     // Set autocomplete items
     val inputKeyView = layout.findViewById<MaterialAutoCompleteTextView>(R.id.inputKey)
     inputKeyView.setAdapter(
-        ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, viewModel.preferenceKeys)
+        ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, viewModel.preferenceKeys),
     )
     builder
         .setTitle(R.string.preferencesEditor)

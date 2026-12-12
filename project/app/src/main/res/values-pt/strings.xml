@@ -138,7 +138,6 @@
     <string name="preferencesCategoryAdvancedEncryption">"Encriptação"</string>
     <string name="preferencesCategoryAdvancedLocator">"Localizador"</string>
     <string name="preferencesCategoryAdvancedMisc">"Diversos"</string>
-    <string name="preferencesCategoryAdvancedServices">"Serviços"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credenciais"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificação"</string>
     <string name="preferencesCategoryNotificationBackground">"Notificações em background"</string>

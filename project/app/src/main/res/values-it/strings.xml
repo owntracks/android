@@ -141,7 +141,6 @@ Per permetterlo, abilita la geocolizzazione nelle impostazioni del dispositivo."
     <string name="preferencesCategoryAdvancedEncryption">"Crittografia"</string>
     <string name="preferencesCategoryAdvancedLocator">"Localizzatore"</string>
     <string name="preferencesCategoryAdvancedMisc">"Miscellanee"</string>
-    <string name="preferencesCategoryAdvancedServices">"Servizi"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credenziali"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpoint"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificazione"</string>

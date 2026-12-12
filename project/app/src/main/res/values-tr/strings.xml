@@ -141,7 +141,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesCategoryAdvancedEncryption">"Encryption"</string>
     <string name="preferencesCategoryAdvancedLocator">"Locator"</string>
     <string name="preferencesCategoryAdvancedMisc">"Çeşitli"</string>
-    <string name="preferencesCategoryAdvancedServices">"Servisler"</string>
     <string name="preferencesCategoryNotificationBackground">"Arka plan bildirimleri"</string>
     <string name="preferencesCategoryNotificationErrors">"Hatalar &amp; Konular"</string>
     <string name="preferencesCategoryNotificationOngoing">"Ongoing notification"</string>

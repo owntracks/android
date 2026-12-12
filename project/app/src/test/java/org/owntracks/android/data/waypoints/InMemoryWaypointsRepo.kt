@@ -45,7 +45,7 @@ class InMemoryWaypointsRepo(
   }
 
   override suspend fun deleteImpl(waypointModel: WaypointModel) {
-    TODO("Not yet implemented")
+    waypoints.removeAll { it.id == waypointModel.id }
   }
 
   override val migrationCompleteFlow: StateFlow<Boolean>

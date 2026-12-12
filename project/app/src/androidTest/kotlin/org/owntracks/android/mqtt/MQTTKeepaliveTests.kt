@@ -33,7 +33,9 @@ class MQTTKeepaliveTests :
 
   private fun shell(command: String) =
       ParcelFileDescriptor.AutoCloseInputStream(
-              InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+              InstrumentationRegistry.getInstrumentation()
+                  .uiAutomation
+                  .executeShellCommand(command),
           )
           .use { it.readBytes() }
 

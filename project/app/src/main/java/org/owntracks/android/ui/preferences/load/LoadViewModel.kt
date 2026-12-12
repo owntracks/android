@@ -233,7 +233,7 @@ constructor(
                     object : Callback {
                       override fun onFailure(call: Call, e: IOException) {
                         configurationImportFailed(
-                            Exception(context.getString(R.string.loadActivityErrorFetchFailed), e)
+                            Exception(context.getString(R.string.loadActivityErrorFetchFailed), e),
                         )
                       }
 
@@ -247,8 +247,8 @@ constructor(
                                       context.getString(
                                           R.string.loadActivityErrorUnexpectedStatusCode,
                                           response,
-                                      )
-                                  )
+                                      ),
+                                  ),
                               )
                               return
                             }
@@ -258,7 +258,7 @@ constructor(
                           configurationImportFailed(e)
                         }
                       }
-                    }
+                    },
                 )
             // This is async, so result handled on the callback
           }

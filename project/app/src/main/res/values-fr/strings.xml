@@ -150,7 +150,6 @@ La politique de confidentialité d'OpenCage est disponible &lt;a href=\"https://
     <string name="preferencesCategoryAdvancedEncryption">"Chiffrement"</string>
     <string name="preferencesCategoryAdvancedLocator">"Localisateur"</string>
     <string name="preferencesCategoryAdvancedMisc">"Divers"</string>
-    <string name="preferencesCategoryAdvancedServices">"Services"</string>
     <string name="preferencesCategoryConnectionCredentials">"Identifiants"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Point de terminaison"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identification"</string>

@@ -2,15 +2,16 @@ package org.owntracks.android.ui.status.logs
 
 import org.owntracks.android.logging.LogEntry
 
+/** A shown log entry. [id] is unique among the entries a [LogLines] has held. */
+data class LogRow(val id: Long, val entry: LogEntry)
+
 /** The most recent log entries, and the rows of those that [filter] shows. */
 class LogLines(private val maxEntries: Int, filter: LogFilter) {
-  private val entries = ArrayDeque<LogEntry>()
-  private val mutableRows = ArrayDeque<LogEntry>()
+  private val entries = ArrayDeque<LogRow>()
+  private val mutableRows = ArrayDeque<LogRow>()
+  private var nextId = 0L
 
-  /** How [rows] changed. A removed row is from the start, an inserted row is at the end. */
-  data class Update(val removed: Boolean, val inserted: Boolean)
-
-  val rows: List<LogEntry> = mutableRows
+  val rows: List<LogRow> = mutableRows
 
   /** Whether there are log entries, but [filter] hides all of them. */
   val allEntriesHidden: Boolean
@@ -20,20 +21,18 @@ class LogLines(private val maxEntries: Int, filter: LogFilter) {
     set(value) {
       field = value
       mutableRows.clear()
-      mutableRows.addAll(entries.filter(value::matches))
+      mutableRows.addAll(entries.filter { value.matches(it.entry) })
     }
 
-  fun add(logEntry: LogEntry): Update {
-    val removed = entries.size == maxEntries && filter.matches(entries.removeFirst())
-    if (removed) {
+  fun add(logEntry: LogEntry) {
+    if (entries.size == maxEntries && filter.matches(entries.removeFirst().entry)) {
       mutableRows.removeFirst()
     }
-    entries.addLast(logEntry)
-    val inserted = filter.matches(logEntry)
-    if (inserted) {
-      mutableRows.addLast(logEntry)
+    val row = LogRow(nextId++, logEntry)
+    entries.addLast(row)
+    if (filter.matches(logEntry)) {
+      mutableRows.addLast(row)
     }
-    return Update(removed, inserted)
   }
 
   fun clear() {

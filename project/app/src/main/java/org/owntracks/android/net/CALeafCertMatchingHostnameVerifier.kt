@@ -14,7 +14,7 @@ import timber.log.Timber
  * certificates where the CA is the same as the leaf cert presented by the endpoint.
  */
 class CALeafCertMatchingHostnameVerifier(
-    keystore: KeyStore = KeyStore.getInstance("AndroidCAStore")
+    keystore: KeyStore = KeyStore.getInstance("AndroidCAStore"),
 ) : HostnameVerifier {
   private fun Certificate.getFingerPrint(): ByteArray =
       MessageDigest.getInstance("SHA-256").digest(this.encoded)
@@ -37,7 +37,7 @@ class CALeafCertMatchingHostnameVerifier(
 
     return if (caStoreContains(fingerprint)) {
       Timber.i(
-          "CA Fingerprint matches server leaf cert: $fingerprint. Skipping hostname verification"
+          "CA Fingerprint matches server leaf cert: $fingerprint. Skipping hostname verification",
       )
       true
     } else {

@@ -46,7 +46,6 @@ import java.io.FileInputStream
 import java.io.FileWriter
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
-import junit.framework.AssertionFailedError
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -146,7 +145,7 @@ inline fun IdlingResource?.use(timeout: Duration = 15.seconds, block: () -> Unit
       Timber.i("${this.name}@${this.hashCode()} is now idle after $time")
     }
     Timber.i(
-        "Currently waiting on ${IdlingRegistry.getInstance().resources.map { it.name + "@" + it.hashCode() }}"
+        "Currently waiting on ${IdlingRegistry.getInstance().resources.map { it.name + "@" + it.hashCode() }}",
     )
     Timber.i("Unregistering idling resource ${this?.name}")
     IdlingRegistry.getInstance().unregister(this)
@@ -273,14 +272,6 @@ private fun InputStream.readAllAsString(): String {
 fun Random.string(length: Int) =
     IntRange(1, length).map { this.nextInt(65, 90).toChar() }.joinToString("")
 
-fun doIfViewNotVisible(@IdRes id: Int, doThat: () -> Unit) {
-  try {
-    onView(withId(id)).check(matches(ViewMatchers.isDisplayed()))
-  } catch (_: AssertionFailedError) {
-    doThat()
-  }
-}
-
 /**
  * Gets the text of a view
  *
@@ -401,7 +392,7 @@ fun waitUntilViewFullyVisible(
   }
   throw lastError
       ?: AssertionError(
-          "Timed out waiting for view $viewId to be at least $areaPercentage% visible"
+          "Timed out waiting for view $viewId to be at least $areaPercentage% visible",
       )
 }
 
@@ -430,7 +421,7 @@ fun waitAndClickWithMinVisibility(
               view.performClick()
               uiController.loopMainThreadUntilIdle()
             }
-          }
+          },
       )
 }
 
@@ -457,13 +448,4 @@ fun waitUntilViewContains(
     }
   }
   throw lastError ?: AssertionError("Timed out waiting for view $viewId to contain '$text'")
-}
-
-fun addWaypoint(description: String, latitude: String, longitude: String, radius: String) {
-  clickOn(R.id.add)
-  writeTo(R.id.description, description)
-  writeTo(R.id.latitude, latitude)
-  writeTo(R.id.longitude, longitude)
-  writeTo(R.id.radius, radius)
-  clickOn(R.id.save)
 }

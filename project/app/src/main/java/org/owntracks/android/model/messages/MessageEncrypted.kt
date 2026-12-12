@@ -7,7 +7,7 @@ import kotlinx.serialization.Transient
 @Serializable
 @SerialName(MessageEncrypted.TYPE)
 class MessageEncrypted(
-    @Transient private val messageWithId: MessageWithId = MessageWithRandomId()
+    @Transient private val messageWithId: MessageWithId = MessageWithRandomId(),
 ) : MessageBase(), MessageWithId {
   @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.ALWAYS)
   @SerialName("_id")

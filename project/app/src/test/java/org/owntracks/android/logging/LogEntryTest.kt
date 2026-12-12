@@ -31,28 +31,6 @@ internal class LogEntryTest {
   }
 
   @Test
-  fun `given a stack trace, when finding frames, then each frame line is found and nothing else`() {
-    val entry =
-        LogEntry(
-            Log.WARN,
-            "Tag",
-            "at the door\n\tat one(One.kt:1)\nCaused by: x\n\tat two(Two.kt:2)",
-            "main",
-            time,
-        )
-    val text = entry.toString()
-    assertEquals(
-        listOf("at${Typography.nbsp}one(One.kt:1)", "at${Typography.nbsp}two(Two.kt:2)"),
-        entry.stackFrames().map { text.substring(it) },
-    )
-  }
-
-  @Test
-  fun `given no stack trace, when finding frames, then there are none`() {
-    assertEquals(emptyList<IntRange>(), entry().stackFrames())
-  }
-
-  @Test
   fun `given a stack trace, when exporting, then the original tabs are kept`() {
     val entry = LogEntry(Log.WARN, "Tag", "Failed\n\tat one(One.kt:1)", "main", time)
     assertEquals("$longTime W [main] Tag: Failed\n\tat one(One.kt:1)", entry.toExportedString())

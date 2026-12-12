@@ -1,5 +1,6 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
@@ -17,6 +18,7 @@ import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
 import io.github.davidepianca98.mqtt.packets.mqttv5.MQTT5Properties
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -48,6 +50,7 @@ import org.owntracks.android.ui.map.MapActivity
 @HiltAndroidTest
 class MQTTRemoteCommandTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Test
   fun given_an_mqtt_configured_client_when_the_broker_sends_an_invalid_command_message_then_nothing_happens() {
@@ -134,9 +137,9 @@ class MQTTRemoteCommandTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.123", "0.456", "20")
+    composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     Thread.sleep(1000) // ensure distinct epoch-second tst values (tst has second precision)
-    addWaypoint("test waypoint 2", "51.00", "0.4", "25")
+    composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
     openDrawer()
     clickOn(R.string.title_activity_map)
@@ -183,9 +186,9 @@ class MQTTRemoteCommandTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.123", "0.456", "20")
+    composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     Thread.sleep(1000) // ensure distinct epoch-second tst values (tst has second precision)
-    addWaypoint("test waypoint 2", "51.00", "0.4", "25")
+    composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
     openDrawer()
     clickOn(R.string.title_activity_map)
@@ -254,8 +257,8 @@ class MQTTRemoteCommandTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.123", "0.456", "20")
-    addWaypoint("test waypoint 2", "51.00", "0.4", "25")
+    composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
+    composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
     openDrawer()
     clickOn(R.string.title_activity_map)
@@ -294,8 +297,8 @@ class MQTTRemoteCommandTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.123", "0.456", "20")
-    addWaypoint("test waypoint 2", "51.00", "0.4", "25")
+    composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
+    composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
     openDrawer()
     clickOn(R.string.title_activity_map)

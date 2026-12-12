@@ -107,7 +107,7 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
                         className = "android.app.ApplicationPackageManager",
                         fieldName = "mPermissionManager",
                         description = "Android API31 leaks contexts",
-                    )
+                    ),
         )
   }
 
