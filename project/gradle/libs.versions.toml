@@ -1,5 +1,5 @@
 [versions]
-agp = "9.2.1"
+agp = "9.5.3"
 androidx-activity = "1.13.0"
 androidx-compose-bom = "2026.06.01"
 androidx-lifecycle = "2.10.0"
