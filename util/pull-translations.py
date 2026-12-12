@@ -5,13 +5,15 @@
 # ///
 """Pull translations from POEditor into the app's existing locales.
 
-Only locales the app already has are updated. Well-translated languages that the app doesn't have
+Only locales the app already has are updated, and translations of strings the app no longer has are
+dropped (see remove-orphaned-translations.py). Well-translated languages that the app doesn't have
 yet are listed at the end, so someone can decide whether to add them: creating the
 values-<locale>/strings.xml is all it takes, as the locale config is generated at build time.
 """
 
 import json
 import os
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -94,6 +96,11 @@ def main() -> None:
             print(f"Skipping {code} because {locale} doesn't exist")
             if language["percentage"] > MISSING_LOCALE_THRESHOLD:
                 missing.append((language, locale))
+
+    # POEditor still exports terms the app no longer has, which lint reports as ExtraTranslation.
+    print("\nRemoving translations of strings the app no longer has")
+    remover = Path(__file__).resolve().parent / "remove-orphaned-translations.py"
+    subprocess.run([sys.executable, str(remover), "--fix"], check=True)
 
     if missing:
         print(f"\nOver {MISSING_LOCALE_THRESHOLD}% translated on POEditor, but not in the app:")

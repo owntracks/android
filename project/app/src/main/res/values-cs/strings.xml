@@ -143,7 +143,6 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="preferencesCategoryAdvancedEncryption">"Šifrování"</string>
     <string name="preferencesCategoryAdvancedLocator">"Lokátor"</string>
     <string name="preferencesCategoryAdvancedMisc">"Různé"</string>
-    <string name="preferencesCategoryAdvancedServices">"Služby"</string>
     <string name="preferencesCategoryConnectionCredentials">"Pověření"</string>
     <string name="preferencesCategoryNotificationBackground">"Oznámení na pozadí"</string>
     <string name="preferencesCategoryNotificationErrors">"Chyby a prohlémy"</string>

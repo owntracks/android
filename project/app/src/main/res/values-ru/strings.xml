@@ -160,7 +160,6 @@
     <string name="preferencesCategoryAdvancedEncryption">"Шифрование"</string>
     <string name="preferencesCategoryAdvancedLocator">"Локатор"</string>
     <string name="preferencesCategoryAdvancedMisc">"Прочее"</string>
-    <string name="preferencesCategoryAdvancedServices">"Сервисы"</string>
     <string name="preferencesCategoryConnectionCredentials">"Учетная запись"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Сервер"</string>
     <string name="preferencesCategoryConnectionIdentification">"Идентификация"</string>

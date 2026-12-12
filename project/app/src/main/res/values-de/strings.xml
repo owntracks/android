@@ -159,7 +159,6 @@ Die OpenCage-Datenschutzerklärung kann auf &lt;a href=\"https://opencagedata.co
     <string name="preferencesCategoryAdvancedEncryption">"Verschlüsselung"</string>
     <string name="preferencesCategoryAdvancedLocator">"Ortungsanbieter"</string>
     <string name="preferencesCategoryAdvancedMisc">"Weiteres"</string>
-    <string name="preferencesCategoryAdvancedServices">"Dienste"</string>
     <string name="preferencesCategoryConnectionCredentials">"Zugangsdaten"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpunkt"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identifikation"</string>

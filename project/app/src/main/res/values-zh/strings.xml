@@ -158,7 +158,6 @@ OpenCage 隐私政策可以在&lt;a href=\"https://opencagedata.com/api#privacy\
     <string name="preferencesCategoryAdvancedEncryption">"加密"</string>
     <string name="preferencesCategoryAdvancedLocator">"定位器"</string>
     <string name="preferencesCategoryAdvancedMisc">"其他"</string>
-    <string name="preferencesCategoryAdvancedServices">"服务"</string>
     <string name="preferencesCategoryConnectionCredentials">"凭据"</string>
     <string name="preferencesCategoryConnectionEndpoint">"终端节点"</string>
     <string name="preferencesCategoryConnectionIdentification">"身份标识"</string>
