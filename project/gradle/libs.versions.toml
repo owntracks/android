@@ -2,7 +2,7 @@
 agp = "9.2.1"
 androidx-activity = "1.13.0"
 androidx-compose-bom = "2026.06.01"
-androidx-lifecycle = "2.10.0"
+androidx-lifecycle = "2.11.1"
 androidx-concurrent = "1.3.0"
 androidx-core = "1.18.0"
 androidx-core-testing = "2.2.0"
