@@ -66,6 +66,7 @@ interface DefaultsProvider {
       Preferences::pubTopicBase -> "owntracks/%u/%d"
       Preferences::publishLocationOnConnect -> false
       Preferences::cmd -> true
+      Preferences::regionTransitionDwellSeconds -> DEFAULT_REGION_TRANSITION_DWELL_SECONDS
       Preferences::remoteConfiguration -> false
       Preferences::setupCompleted -> false
       Preferences::showRegionsOnMap -> false
@@ -93,5 +94,9 @@ interface DefaultsProvider {
 
   companion object {
     const val DEFAULT_SUB_TOPIC = "owntracks/+/+"
+
+    // Matches the notificationResponsiveness used for native GMS geofencing, so both flavors
+    // have comparable real-world hysteresis around a waypoint boundary.
+    const val DEFAULT_REGION_TRANSITION_DWELL_SECONDS = 120
   }
 }

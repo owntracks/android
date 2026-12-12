@@ -55,4 +55,65 @@ class LocationProcessorTransitionDebounceTest {
     assertNull(transitionToCommit)
     assertEquals(PendingWaypointTransition(Geofence.GEOFENCE_TRANSITION_ENTER, now), pending)
   }
+
+  @Test
+  fun `zero dwell commits the candidate immediately on first observation`() {
+    val (transitionToCommit, pending) =
+        resolveTransitionDebounce(null, Geofence.GEOFENCE_TRANSITION_EXIT, t0, Duration.ZERO)
+
+    assertEquals(Geofence.GEOFENCE_TRANSITION_EXIT, transitionToCommit)
+    assertNull(pending)
+  }
+
+  @Test
+  fun `zero dwell commits immediately without resetting on a differing pending candidate`() {
+    val pendingSince = PendingWaypointTransition(Geofence.GEOFENCE_TRANSITION_ENTER, t0)
+
+    val (transitionToCommit, pending) =
+        resolveTransitionDebounce(
+            pendingSince,
+            Geofence.GEOFENCE_TRANSITION_EXIT,
+            t0.plusSeconds(30),
+            Duration.ZERO,
+        )
+
+    assertEquals(Geofence.GEOFENCE_TRANSITION_EXIT, transitionToCommit)
+    assertNull(pending)
+  }
+
+  @Test
+  fun `custom fifteen second dwell keeps the transition pending at fourteen seconds`() {
+    val customDwell = Duration.ofSeconds(15)
+    val pendingSince = PendingWaypointTransition(Geofence.GEOFENCE_TRANSITION_ENTER, t0)
+    val now = t0.plusSeconds(14)
+
+    val (transitionToCommit, pending) =
+        resolveTransitionDebounce(
+            pendingSince,
+            Geofence.GEOFENCE_TRANSITION_ENTER,
+            now,
+            customDwell,
+        )
+
+    assertNull(transitionToCommit)
+    assertEquals(pendingSince, pending)
+  }
+
+  @Test
+  fun `custom fifteen second dwell commits and clears pending at fifteen seconds`() {
+    val customDwell = Duration.ofSeconds(15)
+    val pendingSince = PendingWaypointTransition(Geofence.GEOFENCE_TRANSITION_ENTER, t0)
+    val now = t0.plus(customDwell)
+
+    val (transitionToCommit, pending) =
+        resolveTransitionDebounce(
+            pendingSince,
+            Geofence.GEOFENCE_TRANSITION_ENTER,
+            now,
+            customDwell,
+        )
+
+    assertEquals(Geofence.GEOFENCE_TRANSITION_ENTER, transitionToCommit)
+    assertNull(pending)
+  }
 }

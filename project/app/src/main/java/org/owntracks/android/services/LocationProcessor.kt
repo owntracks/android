@@ -29,6 +29,7 @@ import org.owntracks.android.model.messages.MessageWaypoints
 import org.owntracks.android.model.messages.addWifi
 import org.owntracks.android.model.messages.roundToIntOrZero
 import org.owntracks.android.net.WifiInfoProvider
+import org.owntracks.android.preferences.DefaultsProvider
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.support.DeviceMetricsProvider
@@ -45,7 +46,12 @@ internal data class PendingWaypointTransition(val transition: Int, val since: In
 /**
  * Debounces a waypoint transition candidate against previously-pending state. A candidate is only
  * committed once it has been observed consistently for at least [dwell]; a candidate that differs
- * from the currently-pending one resets the dwell timer.
+ * from the currently-pending one resets the dwell timer. A [dwell] of zero disables debouncing
+ * entirely: the candidate is committed immediately, with no pending transition, even on the first
+ * observation.
+ *
+ * The elapsed-time check only runs when a location fix arrives, so with a positive [dwell] a
+ * candidate may be committed later than the configured time if fixes are sparse.
  *
  * @return a pair of (transition to commit, if any) to (new pending state, if any)
  */
@@ -55,7 +61,9 @@ internal fun resolveTransitionDebounce(
     now: Instant,
     dwell: Duration,
 ): Pair<Int?, PendingWaypointTransition?> =
-    if (pending == null || pending.transition != candidate) {
+    if (dwell.isZero) {
+      candidate to null
+    } else if (pending == null || pending.transition != candidate) {
       null to PendingWaypointTransition(candidate, now)
     } else if (Duration.between(pending.since, now) >= dwell) {
       candidate to null
@@ -111,9 +119,6 @@ constructor(
 
   private val highAccuracyProviders = setOf("gps", "fused")
 
-  // Matches the notificationResponsiveness used for native GMS geofencing, so both flavors have
-  // comparable real-world hysteresis around a waypoint boundary.
-  private val transitionDebounceDwell: Duration = Duration.ofMinutes(2)
   private val pendingWaypointTransitions = mutableMapOf<Long, PendingWaypointTransition>()
 
   private suspend fun publishLocationMessage(
@@ -176,7 +181,7 @@ constructor(
     // own hysteresis, and running this alongside it causes the two to race and flip-flop on the
     // same
     // waypoint state. Where it isn't available (e.g. oss), a transition candidate must instead be
-    // observed consistently for transitionDebounceDwell before being committed, for the same
+    // observed consistently for regionTransitionDwellSeconds before being committed, for the same
     // reason.
     Timber.d(
         "Checking if location triggers waypoint transitions. waypoints: $loadedWaypoints, trigger=$trigger, fusedRegionDetection: ${preferences.fusedRegionDetection}, nativeGeofencingAvailable: $nativeGeofencingAvailable",
@@ -188,6 +193,15 @@ constructor(
             trigger != MessageLocation.ReportType.CIRCULAR
     ) {
       pendingWaypointTransitions.keys.retainAll(loadedWaypoints.map { it.id }.toSet())
+      // Read once per location update. 0 commits a transition on the first qualifying fix;
+      // negative values fall back to the default.
+      val regionTransitionDwellSeconds = preferences.regionTransitionDwellSeconds
+      val dwell =
+          if (regionTransitionDwellSeconds >= 0) {
+            Duration.ofSeconds(regionTransitionDwellSeconds.toLong())
+          } else {
+            Duration.ofSeconds(DefaultsProvider.DEFAULT_REGION_TRANSITION_DWELL_SECONDS.toLong())
+          }
       loadedWaypoints.forEach { waypoint ->
         val candidate =
             if (
@@ -208,7 +222,7 @@ constructor(
                   pendingWaypointTransitions[waypoint.id],
                   candidate,
                   Instant.ofEpochMilli(location.time),
-                  transitionDebounceDwell,
+                  dwell,
               )
           if (newPending == null) {
             pendingWaypointTransitions.remove(waypoint.id)

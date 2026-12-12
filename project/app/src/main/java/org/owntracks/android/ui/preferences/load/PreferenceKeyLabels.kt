@@ -53,6 +53,7 @@ val PREFERENCE_KEY_LABELS: Map<String, Int> =
         "pubRetain" to R.string.preferencesPubRetain,
         "pubTopicBase" to R.string.preferencesPubTopicBase,
         "publishLocationOnConnect" to R.string.preferencesRepublishOnReconnect,
+        "regionTransitionDwellSeconds" to R.string.preferencesRegionTransitionDwellSeconds,
         "remoteConfiguration" to R.string.preferencesRemoteConfiguration,
         "reverseGeocodeProvider" to R.string.preferencesReverseGeocodeProvider,
         "showRegionsOnMap" to R.string.preferencesShowWaypointsOnMap,
