@@ -1,5 +1,6 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -13,11 +14,18 @@ import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dagger.hilt.android.testing.HiltAndroidTest
+import io.github.davidepianca98.mqtt.packets.mqtt.MQTTConnect
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Named
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -48,6 +56,7 @@ import org.owntracks.android.ui.map.MapActivity
 @RunWith(AndroidJUnit4::class)
 class MQTTMessagePublishTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Inject
   @Named("contactsActivityIdlingResource")
@@ -82,6 +91,29 @@ class MQTTMessagePublishTests :
   }
 
   @Test
+  fun given_an_MQTT_configured_client_when_it_connects_then_the_broker_receives_a_will_with_a_timestamp() {
+    setupTestActivity {
+      configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
+    }
+    mqttConnectionIdlingResource.use { Espresso.onIdle() }
+
+    val will =
+        Json.parseToJsonElement(
+                String(
+                    mqttPacketsReceived
+                        .filterIsInstance<MQTTConnect>()
+                        .last()
+                        .willPayload!!
+                        .toByteArray()
+                )
+            )
+            .jsonObject
+    assertEquals("lwt", will["_type"]?.jsonPrimitive?.content)
+    assertTrue("tst in $will", will["tst"]?.jsonPrimitive?.long != null)
+    assertEquals(will["tst"]?.jsonPrimitive?.long, will["created_at"]?.jsonPrimitive?.long)
+  }
+
+  @Test
   fun given_an_MQTT_configured_client_when_the_wrong_credentials_are_used_then_the_status_screen_shows_that_the_broker_is_not_connected() {
     setNotFirstStartPreferences()
     launchActivity()
@@ -104,8 +136,8 @@ class MQTTMessagePublishTests :
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
 
-    addWaypoint("test waypoint", "51.0", "1.0", "20")
-    addWaypoint("test waypoint 2", "20.123456789", "1.234567", "20.987")
+    composeRule.addWaypoint("test waypoint", "51.0", "1.0", "20")
+    composeRule.addWaypoint("test waypoint 2", "20.123456789", "1.234567", "20.987")
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
 

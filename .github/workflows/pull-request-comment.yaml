@@ -1,7 +1,20 @@
 ---
-# When a comment is made on a pull request starting with '/run-tests' by a org member, this workflow
-# grabs the current PR, creates a checkpoint status for PR head sha and runs a build / test. If
-# successful, it updates the checkpoint status to success, which then allows the PR to be merged.
+# Comment-triggered Espresso (integration) tests for a PR. Build, unit tests and lint run
+# automatically on every push (pull-requests.yaml); this is only for the emulator tests, which are
+# too slow and expensive to run on every push.
+#
+# Commands, from an org member:
+#   /run-espresso-tests        full Espresso suite (/run-tests is an alias)
+#   /run-small-espresso-tests  only the @SmallTest Espresso tests, on one shard
+#
+# The result is reported on the PR head commit as the "Espresso Tests" check. That's deliberately
+# not "PR Checkpoint Status": that's the required check, and it belongs to the automatic build. If
+# this posted it too, a later passing Espresso run would replace a failed automatic run as the most
+# recent check of that name, and the PR would become mergeable with failing unit tests.
+#
+# Everything here that tests the PR has to be given check-comment's sha as its ref. This is an
+# issue_comment run, so github.sha is the tip of the default branch rather than anything in the PR,
+# and the needs context only covers direct dependencies, so check-comment must be listed in `needs`.
 name: PR comment trigger
 
 "on":
@@ -40,7 +53,6 @@ jobs:
             if (!pr) {
               throw new Error('Pull request not found');
             }
-            runId = process.env.GITHUB_RUN_ID;
             console.log(`Pull request head SHA: ${pr.head.sha}`);
             return {
               sha: pr.head.sha
@@ -55,71 +67,55 @@ jobs:
         uses: LouisBrunner/checks-action@v3.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          name: PR Checkpoint Status
+          name: Espresso Tests
           sha: ${{ fromJson(steps.get-pr-info.outputs.result).sha }}
           status: in_progress
           details_url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
           output: |
-            {"title":"Testing", "summary":"Build & Test in progress", "text":"Build & Test in progress"}
-  build-test-lint:
-    name: Build, Test, and Lint
-    needs: [check-comment]
-    permissions:
-      contents: read
-      checks: write
-      pull-requests: write
-      issues: write
-    uses: ./.github/workflows/build-test-lint.yaml
-    with:
-      ref: ${{ needs.check-comment.outputs.sha }}
-    secrets: inherit
+            {"title":"Espresso tests", "summary":"Espresso tests in progress", "text":"Espresso tests in progress"}
   small-espresso-test:
     name: Espresso Test
     if: ${{ startsWith(github.event.comment.body, '/run-small-espresso-tests') }}
     needs:
-      - build-test-lint
+      - check-comment
     permissions:
       contents: read
       checks: write
     uses: ./.github/workflows/espresso.yaml
     with:
-      ref: ${{ github.sha }}
+      ref: ${{ needs.check-comment.outputs.sha }}
       test-annotation: androidx.test.filters.SmallTest
       shards: 1
     secrets: inherit
-
   espresso-test:
     name: Espresso Test
+    if: ${{ startsWith(github.event.comment.body, '/run-espresso-tests') || startsWith(github.event.comment.body, '/run-tests') }}
+    needs:
+      - check-comment
     permissions:
       contents: read
       checks: write
     uses: ./.github/workflows/espresso.yaml
     with:
-      ref: ${{ github.sha }}
+      ref: ${{ needs.check-comment.outputs.sha }}
     secrets: inherit
-    needs:
-      - build-test-lint
-    if: ${{ startsWith(github.event.comment.body, '/run-espresso-tests') }}
-  pr-checkpoint-status:
-    name: "PR Checkpoint Status"
+  espresso-status:
+    name: "Espresso Status"
     runs-on: ubuntu-latest
     permissions:
-      actions: read
-      statuses: write
       checks: write
-      issues: write
-      pull-requests: write
-    needs: [check-comment, build-test-lint, espresso-test, small-espresso-test]
+    needs: [check-comment, espresso-test, small-espresso-test]
     if: ${{ always() && needs.check-comment.result == 'success' }}
     steps:
       - name: Set status check
-        id: set-status
         uses: LouisBrunner/checks-action@v3.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           sha: ${{ needs.check-comment.outputs.sha }}
           check_id: ${{ needs.check-comment.outputs.check-id }}
           status: 'completed'
-          conclusion: ${{ (needs.build-test-lint.result == 'success' && (needs.espresso-test.result == 'success' || needs.espresso-test.result == 'skipped')) && 'success' || 'failure' }}
+          # One of the two Espresso jobs runs and the other is skipped; it's a failure unless the
+          # one that ran passed.
+          conclusion: ${{ ((needs.espresso-test.result == 'success' || needs.small-espresso-test.result == 'success') && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')) && 'success' || 'failure' }}
           output: |
-            {"title":"Testing", "summary":"Build & Test complete", "text":"Build & Test complete"}
+            {"title":"Espresso tests", "summary":"Espresso tests complete", "text":"Espresso tests complete"}
