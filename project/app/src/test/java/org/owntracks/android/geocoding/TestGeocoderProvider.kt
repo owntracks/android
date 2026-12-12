@@ -20,7 +20,6 @@ import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.spy
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.preferences.InMemoryPreferencesStore
 import org.owntracks.android.preferences.Preferences
@@ -69,7 +68,7 @@ class TestGeocoderProvider {
                 UnconfinedTestDispatcher(),
                 OkHttpClient(),
             )
-        val backgroundService: BackgroundService = spy {}
+        val backgroundService: BackgroundService = mock {}
         val latLng = LatLng(50.0, 0.0)
         provider.resolve(latLng, backgroundService)
         advanceUntilIdle()

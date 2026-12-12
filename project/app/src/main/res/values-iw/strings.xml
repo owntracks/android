@@ -141,7 +141,6 @@
     <string name="preferencesCategoryAdvancedEncryption">"הצפנה"</string>
     <string name="preferencesCategoryAdvancedLocator">"איתור"</string>
     <string name="preferencesCategoryAdvancedMisc">"שונות"</string>
-    <string name="preferencesCategoryAdvancedServices">"שירותים"</string>
     <string name="preferencesCategoryConnectionCredentials">"אישורים"</string>
     <string name="preferencesCategoryConnectionEndpoint">"נקודת קצה"</string>
     <string name="preferencesCategoryConnectionIdentification">"זיהוי"</string>

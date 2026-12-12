@@ -165,7 +165,6 @@ La política de privacidad de OpenCage se puede encontrar &lt;a href=\"https://o
     <string name="preferencesCategoryAdvancedEncryption">"Encriptación"</string>
     <string name="preferencesCategoryAdvancedLocator">"Locator"</string>
     <string name="preferencesCategoryAdvancedMisc">"Miscelánea"</string>
-    <string name="preferencesCategoryAdvancedServices">"Servicios"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credenciales"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Punto de destino"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificación"</string>

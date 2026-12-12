@@ -11,20 +11,20 @@ internal class LogLinesTest {
   private fun entry(message: String, priority: Int = Log.INFO) =
       LogEntry(priority, "Tag", message, "main")
 
-  private fun LogLines.messages() = rows.map { it.message }
+  private fun LogLines.messages() = rows.map { it.entry.message }
 
   @Test
   fun `given a multi-line entry, when adding it, then it is a single row`() {
     val logLines = LogLines(10, LogFilter())
     val stackTrace = "Failed\n\tat one(One.kt:1)\n\tat two(Two.kt:2)"
-    assertEquals(LogLines.Update(removed = false, inserted = true), logLines.add(entry(stackTrace)))
+    logLines.add(entry(stackTrace))
     assertEquals(listOf(stackTrace), logLines.messages())
   }
 
   @Test
-  fun `given an entry that the filter hides, when adding it, then no row is inserted`() {
+  fun `given an entry that the filter hides, when adding it, then there is no row`() {
     val logLines = LogLines(10, LogFilter(levels = setOf(LogLevel.ERROR)))
-    assertEquals(LogLines.Update(false, false), logLines.add(entry("hidden")))
+    logLines.add(entry("hidden"))
     assertTrue(logLines.rows.isEmpty())
   }
 
@@ -33,7 +33,7 @@ internal class LogLinesTest {
     val logLines = LogLines(2, LogFilter())
     logLines.add(entry("a"))
     logLines.add(entry("b"))
-    assertEquals(LogLines.Update(removed = true, inserted = true), logLines.add(entry("c")))
+    logLines.add(entry("c"))
     assertEquals(listOf("b", "c"), logLines.messages())
   }
 
@@ -42,7 +42,7 @@ internal class LogLinesTest {
     val logLines = LogLines(2, LogFilter(levels = setOf(LogLevel.ERROR)))
     logLines.add(entry("hidden"))
     logLines.add(entry("shown", Log.ERROR))
-    assertEquals(LogLines.Update(false, true), logLines.add(entry("also shown", Log.ERROR)))
+    logLines.add(entry("also shown", Log.ERROR))
     assertEquals(listOf("shown", "also shown"), logLines.messages())
   }
 
@@ -51,7 +51,7 @@ internal class LogLinesTest {
     val logLines = LogLines(2, LogFilter(levels = setOf(LogLevel.ERROR)))
     logLines.add(entry("first", Log.ERROR))
     logLines.add(entry("second", Log.ERROR))
-    assertEquals(LogLines.Update(true, false), logLines.add(entry("hidden")))
+    logLines.add(entry("hidden"))
     assertEquals(listOf("second"), logLines.messages())
   }
 
