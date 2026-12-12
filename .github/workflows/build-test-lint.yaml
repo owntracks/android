@@ -43,10 +43,11 @@ jobs:
         with:
           task: assembleDebug assembleAndroidTest assembleRelease
           gradle-cache-encryption-key: ${{ secrets.GradleEncryptionKey }}
+  # Test and Lint run alongside Build rather than after it: neither uses anything Build produces
+  # (each compiles what it needs), so waiting for Build only added its 4-11 minutes to every run.
   test:
     name: Test
     runs-on: ubuntu-latest
-    needs: build
     permissions:
       contents: read
       checks: write
@@ -84,7 +85,6 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
   lint:
     name: Lint
-    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout"
