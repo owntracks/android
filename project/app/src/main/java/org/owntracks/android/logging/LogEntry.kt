@@ -25,7 +25,7 @@ data class LogEntry(
 
   companion object {
     private val longDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ROOT)
-    private val shortDateFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT)
+    private val shortDateFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.ROOT)
   }
 
   /**
@@ -35,9 +35,11 @@ data class LogEntry(
    * @return a [Pair<Int,Int>] of string indexes representing the exclusive start and end
    */
   fun sliceLength(): Pair<Int, Int> =
-      shortDateFormat.format(time).length.let { Pair(it, it + "$priorityChar $tag:".length) }
+      shortDateFormat.format(time).length.let { Pair(it, it + " $priorityChar $tag".length) }
 
-  override fun toString(): String = "${shortDateFormat.format(time)} $priorityChar $tag: $message"
+  override fun toString(): String =
+      "${shortDateFormat.format(time)} $priorityChar $tag\n" +
+          message.trimEnd().replace("\tat ", "at${Typography.nbsp}")
 
   /**
    * Long date format string, for exporting to files / shares
