@@ -118,7 +118,10 @@ class LogViewerScreenTests {
   private fun row(n: Int) = composeRule.onNodeWithText("entry $n end", substring = true)
 
   private fun scrollBackWithMouseWheel() =
-      composeRule.onNode(hasScrollToIndexAction()).performMouseInput { scroll(-2000f) }
+      composeRule.onNode(hasScrollToIndexAction()).performMouseInput {
+        moveTo(center)
+        scroll(-2000f)
+      }
 
   @Test
   fun given_the_list_is_at_the_bottom_when_an_entry_arrives_then_it_is_shown() {
