@@ -19,7 +19,7 @@ class ContactTest {
   fun `contact stores the regions from a location message`() {
     val contact = Contact("test")
     assertTrue(
-        contact.setLocationFromMessageLocation(locationMessage(1000, listOf("home", "work")))
+        contact.setLocationFromMessageLocation(locationMessage(1000, listOf("home", "work"))),
     )
     assertEquals(listOf("home", "work"), contact.inregions)
     assertEquals("home, work", contact.inRegionsDisplay)

@@ -49,7 +49,7 @@ constructor(
             .build()
     Timber.d(
         "WorkManager queue task $PERIODIC_TASK_SEND_LOCATION_PING as ${pingWorkRequest.id} " +
-            "with interval ${preferences.ping} minutes"
+            "with interval ${preferences.ping} minutes",
     )
     workManager.cancelAllWorkByTag(PERIODIC_TASK_SEND_LOCATION_PING)
     workManager.enqueue(pingWorkRequest)
@@ -106,7 +106,7 @@ constructor(
           )
         }
     Timber.i(
-        "Scheduled $PERIODIC_TASK_MQTT_CONNECTION_WATCHDOG every $CONNECTION_WATCHDOG_INTERVAL"
+        "Scheduled $PERIODIC_TASK_MQTT_CONNECTION_WATCHDOG every $CONNECTION_WATCHDOG_INTERVAL",
     )
   }
 

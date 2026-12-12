@@ -30,7 +30,7 @@ fun Geofence.toGMSGeofence(): com.google.android.gms.location.Geofence {
     builder.setExpirationDuration(
         if (this == org.owntracks.android.location.geofencing.Geofence.NEVER_EXPIRE)
             com.google.android.gms.location.Geofence.NEVER_EXPIRE
-        else this
+        else this,
     )
   }
   this.transitionTypes?.run(builder::setTransitionTypes)

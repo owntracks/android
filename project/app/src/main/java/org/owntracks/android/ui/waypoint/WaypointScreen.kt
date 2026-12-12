@@ -156,7 +156,7 @@ fun WaypointScreen(
               onClick = {
                 showDeleteDialog = false
                 onDelete()
-              }
+              },
           ) {
             Text(stringResource(R.string.deleteWaypointConfirmationButtonLabel))
           }

@@ -84,7 +84,7 @@ class WelcomeScreenTests {
   fun given_full_location_access_when_shown_then_it_says_so_with_no_request() {
     setContent(
         stateOn(WelcomePage.LOCATION_PERMISSION)
-            .copy(locationAccess = LocationAccess.FOREGROUND_AND_BACKGROUND)
+            .copy(locationAccess = LocationAccess.FOREGROUND_AND_BACKGROUND),
     )
     welcome.assertShown(R.string.welcome_location_permission_granted)
     welcome.assertTagNotShown(WelcomeTestTags.LOCATION_PERMISSION_REQUEST)
@@ -94,7 +94,7 @@ class WelcomeScreenTests {
   @Test
   fun given_notifications_granted_when_shown_then_it_says_so_with_no_request() {
     setContent(
-        stateOn(WelcomePage.NOTIFICATION_PERMISSION).copy(notificationPermissionGranted = true)
+        stateOn(WelcomePage.NOTIFICATION_PERMISSION).copy(notificationPermissionGranted = true),
     )
     welcome.assertShown(R.string.welcome_notification_permission_granted)
     welcome.assertTagNotShown(WelcomeTestTags.NOTIFICATION_PERMISSION_REQUEST)
@@ -117,7 +117,7 @@ class WelcomeScreenTests {
                         available = false,
                         fixAvailable = true,
                         message = R.string.play_services_update_required,
-                    )
+                    ),
             ),
         WelcomeActions(onFixPlayServices = { false }),
     )
@@ -130,7 +130,7 @@ class WelcomeScreenTests {
   fun given_play_services_with_no_fix_when_shown_then_there_is_no_fix_button() {
     setContent(
         stateOn(WelcomePage.PLAY_SERVICES, canProceed = false)
-            .copy(playServices = PlayServicesStatus(available = false, fixAvailable = false))
+            .copy(playServices = PlayServicesStatus(available = false, fixAvailable = false)),
     )
     welcome.assertNotShown(R.string.welcomeFixIssue)
   }

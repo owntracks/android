@@ -222,13 +222,13 @@ constructor(
   override fun hasKey(key: String): Boolean = sharedPreferences.contains(key)
 
   override fun registerOnSharedPreferenceChangeListener(
-      listener: SharedPreferences.OnSharedPreferenceChangeListener
+      listener: SharedPreferences.OnSharedPreferenceChangeListener,
   ) {
     sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
   }
 
   override fun unregisterOnSharedPreferenceChangeListener(
-      listener: SharedPreferences.OnSharedPreferenceChangeListener
+      listener: SharedPreferences.OnSharedPreferenceChangeListener,
   ) {
     sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener)
   }

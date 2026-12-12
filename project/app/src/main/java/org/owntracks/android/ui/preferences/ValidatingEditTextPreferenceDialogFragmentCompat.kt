@@ -7,7 +7,7 @@ import androidx.preference.EditTextPreferenceDialogFragmentCompat
 import androidx.preference.ValidatingEditTextPreference
 
 class ValidatingEditTextPreferenceDialogFragmentCompat(
-    private val preference: ValidatingEditTextPreference
+    private val preference: ValidatingEditTextPreference,
 ) : EditTextPreferenceDialogFragmentCompat() {
   private var editText: EditText? = null
 

@@ -116,7 +116,7 @@ data class EndpointStatus(
                           mqttExceptionCause.message!!.contains("TLSV1_ALERT_CERTIFICATE_REQUIRED")
                   ) {
                     context.getString(
-                        R.string.statusEndpointStateMessageTLSEndpointClientCertsRequired
+                        R.string.statusEndpointStateMessageTLSEndpointClientCertsRequired,
                     )
                   } else {
                     context.getString(R.string.statusEndpointStateMessageTLSError, e.message)
@@ -129,7 +129,7 @@ data class EndpointStatus(
               is IOException ->
                   if (mqttExceptionCause.message?.startsWith("WebSocket Response header") == true) {
                     context.getString(
-                        R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets
+                        R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets,
                     )
                   } else {
                     mqttExceptionCause.message ?: mqttExceptionCause.toString()

@@ -47,7 +47,7 @@ class MQTTMessageProcessorEndpointNetworkCallbackTest {
       CoroutineScope(
           SupervisorJob() +
               testDispatcher +
-              CoroutineExceptionHandler { _, _ -> /* swallow expected reconnect failures */ }
+              CoroutineExceptionHandler { _, _ -> /* swallow expected reconnect failures */ },
       )
 
   private val endpointStateRepo = EndpointStateRepo()

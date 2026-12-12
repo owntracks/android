@@ -19,7 +19,8 @@ import org.owntracks.android.location.LocatorPriority
 import timber.log.Timber
 
 @RequiresPermission(
-    anyOf = ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+    anyOf =
+        ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
 )
 fun locationCallbackFlow(client: FusedLocationProviderClient): Flow<Location> = callbackFlow {
   // Seed with whatever fix the device already has: requestLocationUpdates only emits once a new
@@ -61,7 +62,8 @@ fun locationCallbackFlow(client: FusedLocationProviderClient): Flow<Location> = 
 }
 
 @RequiresPermission(
-    anyOf = ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+    anyOf =
+        ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
 )
 fun locationCallbackFlow(context: Context): Flow<Location> =
     locationCallbackFlow(LocationServices.getFusedLocationProviderClient(context))

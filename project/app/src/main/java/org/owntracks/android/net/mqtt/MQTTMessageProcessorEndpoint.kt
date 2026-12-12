@@ -339,7 +339,7 @@ class MQTTMessageProcessorEndpoint(
    *   re-queued
    */
   private suspend fun awaitInFlightCapacity(
-      clientAndConfiguration: MqttClientAndConfiguration
+      clientAndConfiguration: MqttClientAndConfiguration,
   ): Boolean {
     val (client, configuration) = clientAndConfiguration
     // A closed client has no capacity, and MessageProcessor drops a message whose send throws;
@@ -370,7 +370,7 @@ class MQTTMessageProcessorEndpoint(
         ?: false.also {
           Timber.w(
               "Timed out after $IN_FLIGHT_WAIT_TIMEOUT waiting for MQTT in-flight count to drop " +
-                  "below ${configuration.maxInFlight}"
+                  "below ${configuration.maxInFlight}",
           )
         }
   }
@@ -450,7 +450,7 @@ class MQTTMessageProcessorEndpoint(
             onMessageReceived(
                 MessageClear().apply {
                   this.topic = topic.replace(MessageCard.BASETOPIC_SUFFIX, "")
-                }
+                },
             )
           } else {
             try {
@@ -463,7 +463,7 @@ class MQTTMessageProcessorEndpoint(
                         this.retained = message.isRetained
                         this.qos = message.qos
                       }
-                      .also { Timber.d("Parsed message: $it") }
+                      .also { Timber.d("Parsed message: $it") },
               )
             } catch (_: Parser.EncryptionException) {
               Timber.e("Unable to decrypt received message ${message.id} on $topic")
@@ -476,7 +476,7 @@ class MQTTMessageProcessorEndpoint(
         override fun deliveryComplete(token: IMqttDeliveryToken?) {
           token?.run {
             Timber.v(
-                "Delivery complete messageId=$messageId topics=${(topics?: emptyArray()).joinToString(",")}}"
+                "Delivery complete messageId=$messageId topics=${(topics?: emptyArray()).joinToString(",")}}",
             )
           }
         }
@@ -491,7 +491,7 @@ class MQTTMessageProcessorEndpoint(
    */
   @kotlin.jvm.Throws(MqttException::class)
   private suspend fun connectToBroker(
-      mqttConnectionConfiguration: MqttConnectionConfiguration
+      mqttConnectionConfiguration: MqttConnectionConfiguration,
   ): Result<Unit> =
       withContext(ioDispatcher) {
         Timber.v("MQTT connect to Broker")
@@ -537,7 +537,7 @@ class MQTTMessageProcessorEndpoint(
                       .getConnectOptions(applicationContext, caKeyStore)
                       .also {
                         Timber.d(
-                            "Connecting to ${mqttConnectionConfiguration.connectionString} timeout = ${ it.connectionTimeout.toDuration(DurationUnit.SECONDS)}"
+                            "Connecting to ${mqttConnectionConfiguration.connectionString} timeout = ${ it.connectionTimeout.toDuration(DurationUnit.SECONDS)}",
                         )
                       }
                       .run { connect(this).waitForCompletion(replyWait.inWholeMilliseconds) }
@@ -550,7 +550,7 @@ class MQTTMessageProcessorEndpoint(
                       )
                       .also { Timber.d("Registered ping alarm receiver") }
                   Timber.i(
-                      "MQTT Connected. Subscribing to ${mqttConnectionConfiguration.topicsToSubscribeTo}"
+                      "MQTT Connected. Subscribing to ${mqttConnectionConfiguration.topicsToSubscribeTo}",
                   )
                   setEndpointState(EndpointState.CONNECTED)
                   subscribe(
@@ -591,7 +591,7 @@ class MQTTMessageProcessorEndpoint(
                             Timber.e("$errorLog: ${(e.cause as SSLHandshakeException).message}")
                         is UnknownHostException ->
                             Timber.e(
-                                "$errorLog: Unknown host \"${(e.cause as UnknownHostException).message}\""
+                                "$errorLog: Unknown host \"${(e.cause as UnknownHostException).message}\"",
                             )
                         else -> Timber.e(e, errorLog)
                       }
@@ -629,7 +629,7 @@ class MQTTMessageProcessorEndpoint(
           }
 
   private suspend fun reconnect(
-      mqttConnectionConfiguration: MqttConnectionConfiguration
+      mqttConnectionConfiguration: MqttConnectionConfiguration,
   ): Result<Unit> =
       connectingLock.withPermitLogged("MQTT reconnect") {
         // This may have been queued on the lock behind deactivate()'s teardown. A client connected

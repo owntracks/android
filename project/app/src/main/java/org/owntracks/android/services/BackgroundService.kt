@@ -163,18 +163,18 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
     endpointStateRepo = entrypoint.endpointStateRepo()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       Timber.i(
-          "Permissions. ACCESS_BACKGROUND_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)==PERMISSION_GRANTED}"
+          "Permissions. ACCESS_BACKGROUND_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)==PERMISSION_GRANTED}",
       )
     }
     Timber.i(
-        "Permissions. ACCESS_COARSE_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)==PERMISSION_GRANTED}"
+        "Permissions. ACCESS_COARSE_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)==PERMISSION_GRANTED}",
     )
     Timber.i(
-        "Permissions. ACCESS_FINE_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)==PERMISSION_GRANTED}"
+        "Permissions. ACCESS_FINE_LOCATION: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)==PERMISSION_GRANTED}",
     )
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       Timber.i(
-          "Permissions. POST_NOTIFICATIONS: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)==PERMISSION_GRANTED}"
+          "Permissions. POST_NOTIFICATIONS: ${ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)==PERMISSION_GRANTED}",
       )
     }
 
@@ -405,7 +405,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
       }
     } else {
       Timber.d(
-          "no intent or action provided, setting up location request and scheduling location ping."
+          "no intent or action provided, setting up location request and scheduling location ping.",
       )
       hasBeenStartedExplicitly = true
       setupAndStartService()
@@ -477,7 +477,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
                     0,
                     activityLaunchIntent,
                     UPDATE_CURRENT_INTENT_FLAGS,
-                )
+                ),
             )
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
@@ -508,7 +508,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
               R.string.transitionEntering
             } else {
               R.string.transitionLeaving
-            }
+            },
         )
     val eventText = "$transitionText $location"
     val whenStr = formatDate(timestampInMs)
@@ -523,7 +523,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
                     whenStr.length + 1,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
-              }
+              },
           )
           Timber.v("groupedNotifications: ${activeNotifications.size}")
           val summary =
@@ -558,7 +558,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
                 System.currentTimeMillis().toInt() / 1000,
                 Intent(this, MapActivity::class.java),
                 UPDATE_CURRENT_INTENT_FLAGS,
-            )
+            ),
         )
         .setDeleteIntent(
             PendingIntent.getService(
@@ -567,7 +567,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
                 Intent(this, BackgroundService::class.java)
                     .setAction(INTENT_ACTION_CLEAR_NOTIFICATIONS),
                 UPDATE_CURRENT_INTENT_FLAGS,
-            )
+            ),
         )
         .build()
         .run {
@@ -738,7 +738,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
           .run(ongoingNotification::setTitle)
     } else {
       Timber.v(
-          "Ignoring reverse geocode for $latLng: $reverseGeocodedText, because my lastPublished location is ${lastLocation?.toLatLng()}"
+          "Ignoring reverse geocode for $latLng: $reverseGeocodedText, because my lastPublished location is ${lastLocation?.toLatLng()}",
       )
     }
   }
@@ -775,7 +775,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
       // Handle significant motion sensor based on experimental feature toggle
       if (
           preferences.experimentalFeatures.contains(
-              Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION
+              Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION,
           )
       ) {
         Timber.d("Significant motion feature enabled, setting up sensor")
@@ -886,7 +886,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
                 } else {
                   ""
                 } +
-                "isInteractive=${powerManager.isInteractive} isIgnoringBatteryOptimizations=${powerManager.isIgnoringBatteryOptimizations(applicationContext.packageName)}"
+                "isInteractive=${powerManager.isInteractive} isIgnoringBatteryOptimizations=${powerManager.isIgnoringBatteryOptimizations(applicationContext.packageName)}",
         )
       }
     }

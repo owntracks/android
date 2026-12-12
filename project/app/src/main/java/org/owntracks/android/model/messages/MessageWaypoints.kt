@@ -10,7 +10,7 @@ import org.owntracks.android.support.MessageWaypointCollection
 @Serializable
 @SerialName(MessageWaypoints.TYPE)
 class MessageWaypoints(
-    @Transient private val messageWithId: MessageWithId = MessageWithRandomId()
+    @Transient private val messageWithId: MessageWithId = MessageWithRandomId(),
 ) : MessageBase(), MessageWithId {
   @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.ALWAYS)
   @SerialName("_id")

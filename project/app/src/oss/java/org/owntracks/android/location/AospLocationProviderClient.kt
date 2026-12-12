@@ -42,7 +42,7 @@ class AospLocationProviderClient(val context: Context) : LocationProviderClient(
 
   @RequiresPermission(
       anyOf =
-          ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+          ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
   )
   override fun singleHighAccuracyLocation(clientCallBack: LocationCallback, looper: Looper) {
     Timber.d("Getting single high-accuracy location, posting to $clientCallBack")
@@ -61,7 +61,7 @@ class AospLocationProviderClient(val context: Context) : LocationProviderClient(
 
   @RequiresPermission(
       anyOf =
-          ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+          ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
   )
   override fun actuallyRequestLocationUpdates(
       locationRequest: LocationRequest,
@@ -118,7 +118,7 @@ class AospLocationProviderClient(val context: Context) : LocationProviderClient(
         } catch (e: IllegalArgumentException) {
           if (e.message == "unregistered listener cannot be flushed") {
             Timber.d(
-                "Unable to flush locations for ${it.second} callback, as provider ${it.second} is not registered"
+                "Unable to flush locations for ${it.second} callback, as provider ${it.second} is not registered",
             )
           } else {
             Timber.e(e, "Unable to flush locations for ${it.second} callback")
@@ -127,7 +127,7 @@ class AospLocationProviderClient(val context: Context) : LocationProviderClient(
       }
     } else {
       Timber.w(
-          "Can't flush locations, Android device API needs to be 31, is actually ${Build.VERSION.SDK_INT}"
+          "Can't flush locations, Android device API needs to be 31, is actually ${Build.VERSION.SDK_INT}",
       )
     }
   }
@@ -141,7 +141,7 @@ class AospLocationProviderClient(val context: Context) : LocationProviderClient(
 
   init {
     Timber.i(
-        "Using AOSP as a location provider. Available providers are ${locationManager?.allProviders}"
+        "Using AOSP as a location provider. Available providers are ${locationManager?.allProviders}",
     )
   }
 }

@@ -101,7 +101,7 @@ constructor(
           .also {
             if (!it) {
               Timber.d(
-                  "Location accuracy ${l.accuracy} is outside accuracy threshold of ${preferences.ignoreInaccurateLocations}"
+                  "Location accuracy ${l.accuracy} is outside accuracy threshold of ${preferences.ignoreInaccurateLocations}",
               )
             }
           }
@@ -134,12 +134,12 @@ constructor(
                   preferences.discardNetworkLocationThresholdSeconds * 1000
       ) {
         Timber.d(
-            "Ignoring location from ${location.provider}, last was from ${lastLocation.provider} within ${preferences.discardNetworkLocationThresholdSeconds}s"
+            "Ignoring location from ${location.provider}, last was from ${lastLocation.provider} within ${preferences.discardNetworkLocationThresholdSeconds}s",
         )
         return Result.failure(
             Exception(
-                "Ignoring location from ${location.provider}, last was recent and high-accuracy"
-            )
+                "Ignoring location from ${location.provider}, last was recent and high-accuracy",
+            ),
         )
       }
     }
@@ -159,7 +159,7 @@ constructor(
           ) {
             val speedKmh = impliedSpeedKmh(distanceMeters.toDouble(), timeDeltaMillis)
             Timber.d(
-                "Ignoring location from ${location.provider}, implied speed ${speedKmh.roundToInt()}km/h exceeds plausible maximum ${maxImplausibleSpeedKmh}km/h"
+                "Ignoring location from ${location.provider}, implied speed ${speedKmh.roundToInt()}km/h exceeds plausible maximum ${maxImplausibleSpeedKmh}km/h",
             )
             return Result.failure(Exception("Ignoring location due to implausible speed"))
           }
@@ -179,7 +179,7 @@ constructor(
     // observed consistently for transitionDebounceDwell before being committed, for the same
     // reason.
     Timber.d(
-        "Checking if location triggers waypoint transitions. waypoints: $loadedWaypoints, trigger=$trigger, fusedRegionDetection: ${preferences.fusedRegionDetection}, nativeGeofencingAvailable: $nativeGeofencingAvailable"
+        "Checking if location triggers waypoint transitions. waypoints: $loadedWaypoints, trigger=$trigger, fusedRegionDetection: ${preferences.fusedRegionDetection}, nativeGeofencingAvailable: $nativeGeofencingAvailable",
     )
     if (
         loadedWaypoints.isNotEmpty() &&
@@ -318,7 +318,7 @@ constructor(
   ) {
     if (!locationIsWithAccuracyThreshold(location)) {
       Timber.d(
-          "ignoring transition for $location, transition=$transition, trigger=$trigger: low accuracy"
+          "ignoring transition for $location, transition=$transition, trigger=$trigger: low accuracy",
       )
       return
     }
@@ -368,7 +368,7 @@ constructor(
           timestamp = TimeUnit.MILLISECONDS.toSeconds(triggeringLocation.time)
           waypointTimestamp = waypointModel.tst.epochSecond
           description = waypointModel.description
-        }
+        },
     )
   }
 
@@ -387,11 +387,11 @@ constructor(
                           radius = it.geofenceRadius
                           timestamp = it.tst.epochSecond
                         }
-                      }
+                      },
                   )
                 }
               }
-        }
+        },
     )
     publishResponseMessageIdlingResource.setIdleState(true)
   }
@@ -409,7 +409,7 @@ constructor(
                   appHibernation = deviceMetricsProvider.appHibernation
                   locationPermission = deviceMetricsProvider.locationPermission
                 }
-          }
+          },
       )
       publishResponseMessageIdlingResource.setIdleState(true)
     }

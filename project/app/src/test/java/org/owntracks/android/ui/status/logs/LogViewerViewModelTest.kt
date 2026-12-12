@@ -39,7 +39,7 @@ internal class LogViewerViewModelTest {
         mock<TimberInMemoryLogTree> {
           on { liveLogs } doReturn logFlow
           on { clear() } doAnswer { logFlow.resetReplayCache() }
-        }
+        },
     )
   }
 

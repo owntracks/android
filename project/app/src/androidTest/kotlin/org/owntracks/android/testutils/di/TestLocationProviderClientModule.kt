@@ -19,6 +19,6 @@ class TestLocationProviderClientModule {
   @Provides
   @Singleton
   fun getLocationProviderClient(
-      @Suppress("UNUSED_PARAMETER") @ApplicationContext applicationContext: Context
+      @Suppress("UNUSED_PARAMETER") @ApplicationContext applicationContext: Context,
   ): LocationProviderClient = MockLocationProviderClient()
 }
