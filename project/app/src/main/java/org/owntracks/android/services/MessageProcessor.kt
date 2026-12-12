@@ -481,8 +481,8 @@ constructor(
   /**
    * Launches a delay job, and then blocks waiting for it to either finish or be cancelled
    *
-   * IO, not the shared Default pool: the loop waits on this job's join, and a starved
-   * Default pool would stall all publishing.
+   * IO, not the shared Default pool: the loop waits on this job's join, and a starved Default pool
+   * would stall all publishing.
    *
    * @param waitFor how long to wait for
    * @return whether the wait job was cancelled
