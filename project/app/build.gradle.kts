@@ -42,6 +42,38 @@ val packageVersionCode: Int =
 val manuallySetVersion: Boolean = System.getenv("VERSION_CODE") != null
 val enablePlayPublishing: Boolean = !System.getenv("ANDROID_PUBLISHER_CREDENTIALS").isNullOrBlank()
 
+/** Set (to anything) to mark a build made from a tree with uncommitted changes as "-dirty". */
+val markGitDirty: Boolean = !System.getenv("GIT_MARK_DIRTY").isNullOrBlank()
+
+fun gitDescribe(): String =
+    providers
+        .exec {
+          // Always the bare hash, never a tag name, so a local build and a CI one (checked out
+          // without tags) read the same.
+          commandLine(
+              listOfNotNull(
+                  "git",
+                  "describe",
+                  "--always",
+                  "--abbrev=8",
+                  "--exclude=*",
+                  "--dirty".takeIf { markGitDirty },
+              ),
+          )
+          isIgnoreExitValue = true
+        }
+        .standardOutput
+        .asText
+        .get()
+        .trim()
+
+/**
+ * The commit this build was made from, shown on the About screen. "unknown" when there's no git, or
+ * no checkout (a source tarball). Not marked "-dirty" unless GIT_MARK_DIRTY is set: F-Droid edits
+ * the build scripts before building, so it would otherwise flag every one of its builds.
+ */
+val gitCommit: String = runCatching { gitDescribe() }.getOrDefault("").ifEmpty { "unknown" }
+
 android {
   compileSdk = 36
   namespace = "org.owntracks.android"
@@ -61,6 +93,7 @@ android {
         "TRANSLATION_COUNT",
         localeCount.toString(),
     )
+    buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
 
     testInstrumentationRunner = "org.owntracks.android.testutils.hilt.CustomTestRunner"
 
