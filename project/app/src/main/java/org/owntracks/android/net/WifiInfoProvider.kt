@@ -42,7 +42,7 @@ class WifiInfoProvider @Inject constructor(@ApplicationContext context: Context)
               }
               super.onCapabilitiesChanged(network, networkCapabilities)
             }
-          }
+          },
       )
     }
   }

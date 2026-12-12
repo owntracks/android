@@ -112,7 +112,7 @@ constructor(
             geofenceLatitude = Latitude(form.latitude.toDouble())
             geofenceLongitude = Longitude(form.longitude.toDouble())
             geofenceRadius = form.radius.toIntOrNull() ?: 1
-          }
+          },
       )
       onSaved()
     }

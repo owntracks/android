@@ -55,7 +55,9 @@ class AboutActivityTests : TestWithAnActivity<AboutActivity>() {
         allOf(
             hasAction(Intent.ACTION_VIEW),
             hasData(
-                baristaRule.activityTestRule.activity.getString(R.string.translationContributionUrl)
+                baristaRule.activityTestRule.activity.getString(
+                    R.string.translationContributionUrl,
+                ),
             ),
         )
     intending(matcher).respondWith(Instrumentation.ActivityResult(RESULT_OK, null))

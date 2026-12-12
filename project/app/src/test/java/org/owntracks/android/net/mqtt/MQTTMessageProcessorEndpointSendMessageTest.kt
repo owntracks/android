@@ -240,8 +240,8 @@ class MQTTMessageProcessorEndpointSendMessageTest {
       runTest {
         connectWith(
             clientThatFailsToPublish(
-                MqttException(MqttException.REASON_CODE_CLIENT_NOT_CONNECTED.toInt())
-            )
+                MqttException(MqttException.REASON_CODE_CLIENT_NOT_CONNECTED.toInt()),
+            ),
         )
 
         val result = endpoint.sendMessage(message)

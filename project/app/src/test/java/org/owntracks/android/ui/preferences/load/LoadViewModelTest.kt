@@ -76,7 +76,7 @@ class LoadViewModelTest {
         // allowConfigurationByURIAndConfigFile defaults to false
         val vm = makeVm(preferences)
         vm.extractPreferencesFromUri(
-            "owntracks:///config?inline=eyJfdHlwZSI6ImNvbmZpZ3VyYXRpb24ifQ=="
+            "owntracks:///config?inline=eyJfdHlwZSI6ImNvbmZpZ3VyYXRpb24ifQ==",
         )
         assertEquals(ImportStatus.FAILED, vm.configurationImportStatus.value)
         assertEquals("External configuration loading is disabled", vm.importError.value)
@@ -125,7 +125,7 @@ class LoadViewModelTest {
         val vm = makeVm(preferences)
         // {"_type":"configuration"} — no keys, no waypoints
         vm.extractPreferencesFromUri(
-            "owntracks:///config?inline=eyJfdHlwZSI6ImNvbmZpZ3VyYXRpb24ifQ=="
+            "owntracks:///config?inline=eyJfdHlwZSI6ImNvbmZpZ3VyYXRpb24ifQ==",
         )
         advanceUntilIdle()
         assertEquals(ImportStatus.SUCCESS, vm.configurationImportStatus.value)
@@ -146,7 +146,7 @@ class LoadViewModelTest {
         // {"_type":"waypoints","waypoints":[{"_type":"waypoint","desc":"Test
         // Waypoint","lat":51,"lon":0,"rad":450,"tst":1598451372}]}
         vm.extractPreferencesFromUri(
-            "owntracks:///config?inline=eyJfdHlwZSI6IndheXBvaW50cyIsIndheXBvaW50cyI6W3siX3R5cGUiOiJ3YXlwb2ludCIsImRlc2MiOiJUZXN0IFdheXBvaW50IiwibGF0Ijo1MSwibG9uIjowLCJyYWQiOjQ1MCwidHN0IjoxNTk4NDUxMzcyfV19"
+            "owntracks:///config?inline=eyJfdHlwZSI6IndheXBvaW50cyIsIndheXBvaW50cyI6W3siX3R5cGUiOiJ3YXlwb2ludCIsImRlc2MiOiJUZXN0IFdheXBvaW50IiwibGF0Ijo1MSwibG9uIjowLCJyYWQiOjQ1MCwidHN0IjoxNTk4NDUxMzcyfV19",
         )
         val displayedConfig = vm.displayedConfiguration.value
         val json = Json.parseToJsonElement(displayedConfig).jsonObject

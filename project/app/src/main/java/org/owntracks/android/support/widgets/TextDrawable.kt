@@ -220,7 +220,7 @@ class TextDrawable private constructor(builder: Builder) : ShapeDrawable(builder
                   -0x48b3,
                   -0x5e7781,
                   -0x6f5b52,
-              )
+              ),
           )
 
       fun create(colorList: List<Int>): ColorGenerator {

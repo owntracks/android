@@ -63,7 +63,7 @@ class WelcomeActivity : AppCompatActivity() {
     super.onCreate(savedInstanceState)
     if (preferences.setupCompleted) {
       startActivity(
-          Intent(this, MapActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+          Intent(this, MapActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK },
       )
       finish()
       return
@@ -113,7 +113,7 @@ class WelcomeActivity : AppCompatActivity() {
     startActivity(
         Intent(this, MapActivity::class.java).apply {
           flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-        }
+        },
     )
   }
 

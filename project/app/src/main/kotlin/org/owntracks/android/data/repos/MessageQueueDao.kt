@@ -15,7 +15,7 @@ interface MessageQueueDao {
     WHERE isHeadSlot = 1
     ORDER BY sequenceNumber ASC
     LIMIT 1
-  """
+  """,
   )
   suspend fun getNextHeadSlotMessage(): MessageQueueEntity?
 
@@ -25,7 +25,7 @@ interface MessageQueueDao {
     WHERE isHeadSlot = 0
     ORDER BY sequenceNumber ASC
     LIMIT 1
-  """
+  """,
   )
   suspend fun getNextRegularMessage(): MessageQueueEntity?
 

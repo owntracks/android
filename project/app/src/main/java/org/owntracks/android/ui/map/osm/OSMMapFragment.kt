@@ -500,7 +500,7 @@ internal constructor(
               )
               .filter {
                 (TileSystemWebMercator.MinLatitude..TileSystemWebMercator.MaxLatitude).contains(
-                    it.latitude
+                    it.latitude,
                 ) &&
                     (TileSystemWebMercator.MinLongitude..TileSystemWebMercator.MaxLongitude)
                         .contains(it.longitude)

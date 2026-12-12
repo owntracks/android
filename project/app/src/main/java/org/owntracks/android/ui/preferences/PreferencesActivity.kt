@@ -52,7 +52,7 @@ open class PreferencesActivity :
           setToolbarTitle(
               (supportFragmentManager.fragments[0] as PreferenceFragmentCompat)
                   .preferenceScreen
-                  .title
+                  .title,
           )
         }
       }

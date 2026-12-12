@@ -21,7 +21,7 @@ class ScopeModule {
   @ApplicationScope
   @Provides
   fun providesCoroutineScope(
-      @CoroutineScopes.DefaultDispatcher defaultDispatcher: CoroutineDispatcher
+      @CoroutineScopes.DefaultDispatcher defaultDispatcher: CoroutineDispatcher,
   ): CoroutineScope = CoroutineScope(SupervisorJob() + defaultDispatcher)
 
   @Provides

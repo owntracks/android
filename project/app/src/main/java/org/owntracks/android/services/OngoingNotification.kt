@@ -102,7 +102,7 @@ class OngoingNotification(private val context: Context, initialMode: MonitoringM
                 NotificationCompat.PRIORITY_DEFAULT
               } else {
                 NotificationCompat.PRIORITY_MIN
-              }
+              },
           )
           .build()
 
@@ -114,7 +114,7 @@ class OngoingNotification(private val context: Context, initialMode: MonitoringM
       notificationManagerCompat.notify(NOTIFICATION_ID_ONGOING, getNotification())
     } else {
       Timber.w(
-          "Tried to update ongoing notification with $this but notification permissions were missing"
+          "Tried to update ongoing notification with $this but notification permissions were missing",
       )
     }
   }

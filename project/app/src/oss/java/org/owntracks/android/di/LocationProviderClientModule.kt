@@ -16,6 +16,6 @@ class LocationProviderClientModule {
   @Provides
   @Singleton
   fun getLocationProviderClient(
-      @ApplicationContext applicationContext: Context
+      @ApplicationContext applicationContext: Context,
   ): LocationProviderClient = AospLocationProviderClient(applicationContext)
 }

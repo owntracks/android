@@ -172,7 +172,7 @@ class RoomBackedMessageQueue(
                   parser.fromUnencryptedJson(source)
                 } catch (exception: Exception) {
                   Timber.w(
-                      "Unable to recover message from $description: ${source.toString(Charsets.UTF_8)}"
+                      "Unable to recover message from $description: ${source.toString(Charsets.UTF_8)}",
                   )
                   MessageUnknown
                 }

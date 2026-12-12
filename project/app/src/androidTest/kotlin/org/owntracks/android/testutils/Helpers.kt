@@ -145,7 +145,7 @@ inline fun IdlingResource?.use(timeout: Duration = 15.seconds, block: () -> Unit
       Timber.i("${this.name}@${this.hashCode()} is now idle after $time")
     }
     Timber.i(
-        "Currently waiting on ${IdlingRegistry.getInstance().resources.map { it.name + "@" + it.hashCode() }}"
+        "Currently waiting on ${IdlingRegistry.getInstance().resources.map { it.name + "@" + it.hashCode() }}",
     )
     Timber.i("Unregistering idling resource ${this?.name}")
     IdlingRegistry.getInstance().unregister(this)
@@ -392,7 +392,7 @@ fun waitUntilViewFullyVisible(
   }
   throw lastError
       ?: AssertionError(
-          "Timed out waiting for view $viewId to be at least $areaPercentage% visible"
+          "Timed out waiting for view $viewId to be at least $areaPercentage% visible",
       )
 }
 
@@ -421,7 +421,7 @@ fun waitAndClickWithMinVisibility(
               view.performClick()
               uiController.loopMainThreadUntilIdle()
             }
-          }
+          },
       )
 }
 

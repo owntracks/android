@@ -54,7 +54,7 @@ internal class LogFilterTest {
   @Test
   fun `given a matching query and a non-matching level, when matching, then it does not match`() {
     assertFalse(
-        LogFilter(levels = setOf(LogLevel.ERROR), query = "refused").matches(entry(Log.INFO))
+        LogFilter(levels = setOf(LogLevel.ERROR), query = "refused").matches(entry(Log.INFO)),
     )
   }
 }

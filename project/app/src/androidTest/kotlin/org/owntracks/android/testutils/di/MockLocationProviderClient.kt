@@ -72,6 +72,6 @@ fun LocationProviderClient.setLocation(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
           this.isMock = true
         }
-      }
+      },
   )
 }

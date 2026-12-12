@@ -58,7 +58,7 @@ class SignificantMotionSensor(
   fun setup() {
     if (
         !preferences.experimentalFeatures.contains(
-            Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION
+            Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION,
         )
     ) {
       Timber.d("Significant motion sensor disabled (experimental feature not enabled)")
@@ -66,7 +66,7 @@ class SignificantMotionSensor(
     }
     significantMotionSensor?.let { sensor ->
       Timber.d(
-          "Found significant motion sensor: ${sensor.name} (vendor: ${sensor.vendor}, isWakeUpSensor: ${sensor.isWakeUpSensor})"
+          "Found significant motion sensor: ${sensor.name} (vendor: ${sensor.vendor}, isWakeUpSensor: ${sensor.isWakeUpSensor})",
       )
       // Cancel any existing registration before requesting a new one
       // (requestTriggerSensor fails if listener is already registered)
@@ -87,7 +87,7 @@ class SignificantMotionSensor(
                 it.name.contains("movement", ignoreCase = true)
           }
           Timber.i(
-              "Significant motion sensor not available. Motion-related sensors found: ${motionRelatedSensors.map { "${it.name} (type=${it.type})" }}"
+              "Significant motion sensor not available. Motion-related sensors found: ${motionRelatedSensors.map { "${it.name} (type=${it.type})" }}",
           )
         }
   }
@@ -133,7 +133,7 @@ class SignificantMotionSensor(
     if (timeSinceLastRequest < minIntervalMs) {
       Timber.d(
           "Significant motion detected but rate limited. " +
-              "Time since last request: ${timeSinceLastRequest}ms, min interval: ${minIntervalMs}ms"
+              "Time since last request: ${timeSinceLastRequest}ms, min interval: ${minIntervalMs}ms",
       )
       return
     }

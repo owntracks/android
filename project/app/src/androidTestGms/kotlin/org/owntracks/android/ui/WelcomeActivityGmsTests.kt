@@ -35,7 +35,7 @@ class WelcomeActivityGmsTests : TestWithAnActivity<WelcomeActivity>() {
         "Google Play Services not available",
         GoogleApiAvailability.getInstance()
             .isGooglePlayServicesAvailable(
-                InstrumentationRegistry.getInstrumentation().targetContext
+                InstrumentationRegistry.getInstrumentation().targetContext,
             ) == ConnectionResult.SUCCESS,
     )
 
