@@ -63,10 +63,10 @@ class InMemoryPreferencesStore : PreferencesStore() {
   override fun migrate() {}
 
   override fun registerOnSharedPreferenceChangeListener(
-      listener: SharedPreferences.OnSharedPreferenceChangeListener
+      listener: SharedPreferences.OnSharedPreferenceChangeListener,
   ) {}
 
   override fun unregisterOnSharedPreferenceChangeListener(
-      listener: SharedPreferences.OnSharedPreferenceChangeListener
+      listener: SharedPreferences.OnSharedPreferenceChangeListener,
   ) {}
 }

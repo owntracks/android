@@ -104,8 +104,8 @@ class MQTTMessagePublishTests :
                         .filterIsInstance<MQTTConnect>()
                         .last()
                         .willPayload!!
-                        .toByteArray()
-                )
+                        .toByteArray(),
+                ),
             )
             .jsonObject
     assertEquals("lwt", will["_type"]?.jsonPrimitive?.content)

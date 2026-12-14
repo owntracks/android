@@ -126,7 +126,7 @@ open class BaseApp :
               .detectNetwork()
               .penaltyFlashScreen()
               .penaltyDialog()
-              .build()
+              .build(),
       )
       StrictMode.setVmPolicy(
           StrictMode.VmPolicy.Builder()
@@ -134,7 +134,7 @@ open class BaseApp :
               .detectLeakedClosableObjects()
               .detectFileUriExposure()
               .penaltyLog()
-              .build()
+              .build(),
       )
     }
 
@@ -152,7 +152,7 @@ open class BaseApp :
           .firstOrNull()
           ?.run {
             Timber.i(
-                "Historical process exited at ${Instant.fromEpochMilliseconds(timestamp)}. reason: $description, status: $status, reason: $reason"
+                "Historical process exited at ${Instant.fromEpochMilliseconds(timestamp)}. reason: $description, status: $status, reason: $reason",
             )
           }
     }
@@ -177,7 +177,7 @@ open class BaseApp :
           |Stacktrace:
           |${e.stackTrace.joinToString("\n\t")}
           """
-                    .trimMargin()
+                    .trimMargin(),
             )
       } catch (e: Exception) {
         Timber.e(e, "Error writing crash log")
@@ -269,14 +269,14 @@ open class BaseApp :
 
   override fun onTrimMemory(level: Int) {
     Timber.w(
-        "onTrimMemory notified ${getAvailableMemory().run { "isLowMemory: $lowMemory availMem: ${android.text.format.Formatter.formatShortFileSize(applicationContext,availMem)}, threshold: ${android.text.format.Formatter.formatShortFileSize(applicationContext,threshold)} totalMemory: ${android.text.format.Formatter.formatShortFileSize(applicationContext,totalMem)} " }}"
+        "onTrimMemory notified ${getAvailableMemory().run { "isLowMemory: $lowMemory availMem: ${android.text.format.Formatter.formatShortFileSize(applicationContext,availMem)}, threshold: ${android.text.format.Formatter.formatShortFileSize(applicationContext,threshold)} totalMemory: ${android.text.format.Formatter.formatShortFileSize(applicationContext,totalMem)} " }}",
     )
     super.onTrimMemory(level)
   }
 
   override fun onLowMemory() {
     Timber.w(
-        "onLowMemory notified ${getAvailableMemory().run { "isLowMemory: $lowMemory availMem: ${android.text.format.Formatter.formatShortFileSize(applicationContext,availMem)}, threshold: ${android.text.format.Formatter.formatShortFileSize(applicationContext,threshold)} totalMemory: ${android.text.format.Formatter.formatShortFileSize(applicationContext,totalMem)} " }}"
+        "onLowMemory notified ${getAvailableMemory().run { "isLowMemory: $lowMemory availMem: ${android.text.format.Formatter.formatShortFileSize(applicationContext,availMem)}, threshold: ${android.text.format.Formatter.formatShortFileSize(applicationContext,threshold)} totalMemory: ${android.text.format.Formatter.formatShortFileSize(applicationContext,totalMem)} " }}",
     )
     super.onLowMemory()
   }

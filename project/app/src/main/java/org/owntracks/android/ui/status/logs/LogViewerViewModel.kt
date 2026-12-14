@@ -33,7 +33,7 @@ class LogViewerViewModel @Inject constructor(private val preferences: Preference
               levels =
                   LogLevel.entries.toSet().let {
                     if (preferences.debugLog) it else it - LogLevel.DEBUG
-                  }
+                  },
           ),
       )
 

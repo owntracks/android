@@ -63,8 +63,8 @@ constructor(
     }
   }
       .flowOn(ioDispatcher)
-      //          .debounce(100.milliseconds)
-      .stateIn(
+  //          .debounce(100.milliseconds)
+  .stateIn(
           scope = viewModelScope,
           started = SharingStarted.WhileSubscribed(5000),
           initialValue = emptyList(),

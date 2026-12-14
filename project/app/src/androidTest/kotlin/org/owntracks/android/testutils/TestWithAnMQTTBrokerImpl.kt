@@ -45,7 +45,7 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
   override fun MessageBase.sendFromBroker(broker: Broker, topicName: String, retain: Boolean) {
     val actualTopic = topicName + this@sendFromBroker.baseTopicSuffix
     Timber.i(
-        "Publishing ${this::class.java.simpleName} message to $actualTopic with retain=$retain"
+        "Publishing ${this::class.java.simpleName} message to $actualTopic with retain=$retain",
     )
     this.toJsonBytes(Parser(null)).run {
       broker.publish(retain, actualTopic, Qos.AT_MOST_ONCE, MQTT5Properties(), toUByteArray()).run {
@@ -163,10 +163,10 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
             }
             """
                 .trimIndent()
-                .toByteArray()
+                .toByteArray(),
         )
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext
+            InstrumentationRegistry.getInstrumentation().targetContext,
         )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
@@ -177,7 +177,7 @@ class TestWithAnMQTTBrokerImpl : TestWithAnMQTTBroker {
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
+            },
         )
     // Wait for the save button to become visible before clicking.
     // The save button is hidden until LoadActivity parses the config (ImportStatus.SUCCESS),

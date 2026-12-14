@@ -148,7 +148,6 @@ Kebijakan privasi OpenCage dapat ditemukan &lt;a href=\"https://opencagedata.com
     <string name="preferencesCategoryAdvancedEncryption">"Enkripsi"</string>
     <string name="preferencesCategoryAdvancedLocator">"Pelacak"</string>
     <string name="preferencesCategoryAdvancedMisc">"Lainnya"</string>
-    <string name="preferencesCategoryAdvancedServices">"Layanan"</string>
     <string name="preferencesCategoryConnectionCredentials">"Kredensial"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Titik akhir"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identifikasi"</string>

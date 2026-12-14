@@ -101,7 +101,7 @@ class ContactsActivity :
             .putExtra(
                 "_args",
                 Bundle().apply { putString(MapActivity.BUNDLE_KEY_CONTACT_ID, item.id) },
-            )
+            ),
     )
   }
 

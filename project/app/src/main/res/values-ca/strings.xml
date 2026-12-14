@@ -187,7 +187,6 @@ La política de privadesa d'OpenCage es pot trobar &lt;a href=\"https://opencage
     <string name="preferencesCategoryAdvancedEncryption">"Encriptació"</string>
     <string name="preferencesCategoryAdvancedLocator">"Localitzador"</string>
     <string name="preferencesCategoryAdvancedMisc">"Misc"</string>
-    <string name="preferencesCategoryAdvancedServices">"Serveis"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credencials"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Punt final"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificació"</string>

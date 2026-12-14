@@ -72,7 +72,7 @@ class AlarmPingSender(
       )
     } catch (_: SecurityException) {
       Timber.w(
-          "Unable to schedule MQTT ping alarm, looks like we don't have the necessary permissions"
+          "Unable to schedule MQTT ping alarm, looks like we don't have the necessary permissions",
       )
     } catch (e: RuntimeException) {
       // E.g. IllegalStateException at the per-app alarm cap. This runs on Paho's receiver thread

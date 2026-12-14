@@ -135,7 +135,6 @@
     <string name="preferencesCategoryAdvancedEncryption">"암호화"</string>
     <string name="preferencesCategoryAdvancedLocator">"위치 정보 가져오기"</string>
     <string name="preferencesCategoryAdvancedMisc">"기타"</string>
-    <string name="preferencesCategoryAdvancedServices">"서비스"</string>
     <string name="preferencesCategoryNotificationBackground">"백그라운드 알림"</string>
     <string name="preferencesCategoryNotificationErrors">"오류 및 문제"</string>
     <string name="preferencesCategoryNotificationOngoing">"시작 중 항상 알림"</string>

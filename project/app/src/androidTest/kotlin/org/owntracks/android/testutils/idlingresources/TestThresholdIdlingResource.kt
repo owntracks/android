@@ -41,7 +41,7 @@ class TestThresholdIdlingResource(
           .also {
             if (enableLog) {
               Timber.d(
-                  "Being asked if $name@${this.hashCode()} idle state: $it current value is ${this.value} threshold is $threshold"
+                  "Being asked if $name@${this.hashCode()} idle state: $it current value is ${this.value} threshold is $threshold",
               )
             }
           }

@@ -43,10 +43,11 @@ jobs:
         with:
           task: assembleDebug assembleAndroidTest assembleRelease
           gradle-cache-encryption-key: ${{ secrets.GradleEncryptionKey }}
+  # Test and Lint run alongside Build rather than after it: neither uses anything Build produces
+  # (each compiles what it needs), so waiting for Build only added its 4-11 minutes to every run.
   test:
     name: Test
     runs-on: ubuntu-latest
-    needs: build
     permissions:
       contents: read
       checks: write
@@ -68,11 +69,14 @@ jobs:
           report_paths: "**/TEST-*.xml"
           detailed_summary: true
           include_passed: false # Lots of test, much output.
-          # Only pull_request and issue_comment (/run-tests) runs have a PR to comment on;
-          # merge_group runs don't, so this harmlessly no-ops there.
-          comment: ${{ github.event_name == 'pull_request' || github.event_name == 'issue_comment' }}
+          # Fork PRs get a read-only token, so creating the check run or the PR comment fails
+          # ("Resource not accessible by integration") and takes the Test job down with it even when
+          # every test passed. There, only annotate the run. Test failures fail the Test step above
+          # either way. Only pull_request runs have a PR to comment on; merge_group runs don't.
+          annotate_only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          comment: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
           updateComment: true
-          pr_id: ${{ github.event.pull_request.number || github.event.issue.number }}
+          pr_id: ${{ github.event.pull_request.number }}
       - name: Upload coverage
         uses: codecov/codecov-action@v7
         with:
@@ -81,11 +85,12 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
   lint:
     name: Lint
-    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout"
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build
         uses: ./.github/actions/gradle-task
         with:

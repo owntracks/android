@@ -91,7 +91,7 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
                 KeyChain.getCertificateChain(requireActivity(), preferences.tlsClientCrt)
             if (certChain.isNullOrEmpty()) {
               Timber.w(
-                  "Client cert for ${preferences.tlsClientCrt} no longer exists in device store."
+                  "Client cert for ${preferences.tlsClientCrt} no longer exists in device store.",
               )
               true
             } else {
@@ -114,7 +114,7 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
       }
       setOnPreferenceClickListener {
         certificateInstallerLauncher.launch(
-            KeyChain.createInstallIntent().apply { putExtra(EXTRA_NAME, "owntracks-client-cert") }
+            KeyChain.createInstallIntent().apply { putExtra(EXTRA_NAME, "owntracks-client-cert") },
         )
         true
       }
@@ -186,7 +186,7 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
                     R.string.preferencesNotSet
                   } else {
                     R.string.preferencesSet
-                  }
+                  },
               )
     }
   }

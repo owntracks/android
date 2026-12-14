@@ -20,7 +20,7 @@ import timber.log.Timber
 @Serializable(with = MessageConfiguration.MessageConfigurationSerializer::class)
 @SerialName(MessageConfiguration.TYPE)
 class MessageConfiguration(
-    @Transient private val messageWithId: MessageWithId = MessageWithRandomId()
+    @Transient private val messageWithId: MessageWithId = MessageWithRandomId(),
 ) : MessageBase(), MessageWithId {
   private val map: MutableMap<String, Any?> = mutableMapOf()
 
@@ -95,7 +95,7 @@ class MessageConfiguration(
                         .jsonObject
                         .forEach { (k, v) -> put(k, v) }
                   }
-                }
+                },
             ),
         )
       }
@@ -118,7 +118,7 @@ class MessageConfiguration(
                         jsonDecoder.json.decodeFromJsonElement(
                             MessageWaypoint.serializer(),
                             waypointJson,
-                        )
+                        ),
                     )
                   } catch (e: SerializationException) {
                     Timber.w("Failed to deserialize waypoint: $e")

@@ -143,7 +143,7 @@ class LoadActivity : AppCompatActivity() {
         }
       } else {
         viewModel.configurationImportFailed(
-            Exception(getString(R.string.preferencesImportNoURIGiven))
+            Exception(getString(R.string.preferencesImportNoURIGiven)),
         )
       }
     } else {
@@ -152,7 +152,7 @@ class LoadActivity : AppCompatActivity() {
       pickerIntent.type = "*/*"
       try {
         filePickerResultLauncher.launch(
-            Intent.createChooser(pickerIntent, getString(R.string.loadActivitySelectAFile))
+            Intent.createChooser(pickerIntent, getString(R.string.loadActivitySelectAFile)),
         )
       } catch (ex: ActivityNotFoundException) {
         Snackbar.make(binding.root, R.string.loadActivityNoFileExplorerFound, Snackbar.LENGTH_SHORT)

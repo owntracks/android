@@ -151,6 +151,11 @@ android {
             "TypographyFractions",
             "TypographyQuotes",
             "Typos",
+            // Renovate keeps dependencies up to date, and these go stale in the baseline with every
+            // release.
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable",
         ),
     )
   }

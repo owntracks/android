@@ -60,9 +60,9 @@ class LogViewerActivityTests : TestWithAnActivity<LogViewerActivity>() {
                             hasType("text/plain"),
                         ),
                     ),
-                )
+                ),
             ),
-        )
+        ),
     )
   }
 }

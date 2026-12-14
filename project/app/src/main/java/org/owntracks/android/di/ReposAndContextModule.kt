@@ -16,7 +16,7 @@ import org.owntracks.android.preferences.SharedPreferencesStore
 abstract class ReposAndContextModule {
   @Binds
   abstract fun bindSharedPreferencesStoreModule(
-      sharedPreferencesStore: SharedPreferencesStore
+      sharedPreferencesStore: SharedPreferencesStore,
   ): PreferencesStore
 
   @Binds abstract fun bindWaypointsRepo(waypointsRepo: RoomWaypointsRepo): WaypointsRepo

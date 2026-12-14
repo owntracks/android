@@ -254,7 +254,7 @@ fun LogViewerScreen(
                 showClearDialog = false
                 onClearLog()
                 jumpToLatest()
-              }
+              },
           ) {
             Text(stringResource(R.string.clear_log))
           }

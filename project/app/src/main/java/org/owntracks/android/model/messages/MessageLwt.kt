@@ -14,7 +14,7 @@ import kotlinx.serialization.UseSerializers
 @SerialName(MessageLwt.TYPE)
 class MessageLwt(
     @Transient
-    private val messageWithCreatedAtImpl: MessageWithCreatedAt = MessageCreatedAtNow(RealClock())
+    private val messageWithCreatedAtImpl: MessageWithCreatedAt = MessageCreatedAtNow(RealClock()),
 ) : MessageBase(), MessageWithId, MessageWithCreatedAt {
   override var messageId: MessageId = ZeroMessageId
 

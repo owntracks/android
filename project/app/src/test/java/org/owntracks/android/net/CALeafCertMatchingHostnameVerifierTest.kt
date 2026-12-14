@@ -45,7 +45,7 @@ class CALeafCertMatchingHostnameVerifierTest {
             .generateCertificate(ByteArrayInputStream(letsEncryptSignedLeaf))
     val sslSession = TestSSLSession(listOf(testLeaf, testCA))
     assertTrue(
-        CALeafCertMatchingHostnameVerifier().verify("valid-isrgrootx1.letsencrypt.org", sslSession)
+        CALeafCertMatchingHostnameVerifier().verify("valid-isrgrootx1.letsencrypt.org", sslSession),
     )
   }
 

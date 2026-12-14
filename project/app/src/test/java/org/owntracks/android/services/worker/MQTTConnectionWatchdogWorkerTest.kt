@@ -25,7 +25,7 @@ class MQTTConnectionWatchdogWorkerTest {
         MQTTConnectionWatchdogWorker.shouldReconnect(
             EndpointState.CONNECTED,
             connectionCheckPassed = true,
-        )
+        ),
     )
   }
 
@@ -37,7 +37,7 @@ class MQTTConnectionWatchdogWorkerTest {
         MQTTConnectionWatchdogWorker.shouldReconnect(
             EndpointState.CONNECTED,
             connectionCheckPassed = false,
-        )
+        ),
     )
   }
 
@@ -64,7 +64,7 @@ class MQTTConnectionWatchdogWorkerTest {
         MQTTConnectionWatchdogWorker.shouldReconnect(
             EndpointState.CONNECTING,
             connectionCheckPassed = false,
-        )
+        ),
     )
     assertTrue(Scheduler.CONNECTION_WATCHDOG_INTERVAL >= 15.minutes)
   }

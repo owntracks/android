@@ -153,7 +153,6 @@ Het privacybeleid van OpenCage is te vinden op &lt;a href=\"https://opencagedata
     <string name="preferencesCategoryAdvancedEncryption">"Encryptie"</string>
     <string name="preferencesCategoryAdvancedLocator">"Plaatsbepaler"</string>
     <string name="preferencesCategoryAdvancedMisc">"Div."</string>
-    <string name="preferencesCategoryAdvancedServices">"Diensten"</string>
     <string name="preferencesCategoryConnectionCredentials">"Referenties"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpoint"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificatie"</string>

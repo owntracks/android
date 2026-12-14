@@ -58,7 +58,7 @@ class WaypointViewModelTest {
           repo,
           locationRepo,
           SavedStateHandle(
-              waypointId?.let { mapOf(WaypointViewModel.WAYPOINT_ID to it) } ?: emptyMap()
+              waypointId?.let { mapOf(WaypointViewModel.WAYPOINT_ID to it) } ?: emptyMap(),
           ),
       )
 

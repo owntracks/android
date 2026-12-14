@@ -127,7 +127,7 @@ constructor(
                         hour()
                         char(':')
                         minute()
-                      }
+                      },
                   ),
               )
           is GeocodeResult.Fault.Unavailable -> context.getString(R.string.geocoderUnavailable)
@@ -162,7 +162,7 @@ constructor(
                     0,
                     activityLaunchIntent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
+                ),
             )
             .setPriority(PRIORITY_LOW)
             .setSilent(true)

@@ -84,7 +84,7 @@ class WaypointsActivity :
         emptyView = placeholder
         viewTreeObserver.addOnGlobalLayoutListener {
           Timber.d(
-              "WaypointsActivity: RecyclerView layout took ${recyclerViewStartLayoutInstant!!.elapsedNow()} and has ${recyclerViewAdapter.itemCount} items"
+              "WaypointsActivity: RecyclerView layout took ${recyclerViewStartLayoutInstant!!.elapsedNow()} and has ${recyclerViewAdapter.itemCount} items",
           )
           waypointsRecyclerViewIdlingResource.set(recyclerViewAdapter.itemCount)
         }
@@ -138,7 +138,8 @@ class WaypointsActivity :
 
   override fun onClick(thing: WaypointModel, view: View, longClick: Boolean): ClickHasBeenHandled {
     startActivity(
-        Intent(this, WaypointActivity::class.java).putExtra(WaypointViewModel.WAYPOINT_ID, thing.id)
+        Intent(this, WaypointActivity::class.java)
+            .putExtra(WaypointViewModel.WAYPOINT_ID, thing.id),
     )
     return true
   }

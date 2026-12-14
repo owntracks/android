@@ -157,7 +157,7 @@ private fun PageIndicator(pageCount: Int, currentPage: Int) {
           Modifier.padding(horizontal = 5.dp)
               .size(12.dp)
               .alpha(if (page == currentPage) 1f else 0.5f)
-              .background(Color.White, CircleShape)
+              .background(Color.White, CircleShape),
       )
     }
   }
