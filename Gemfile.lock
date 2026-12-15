@@ -180,7 +180,7 @@ GEM
     nanaimo (0.4.0)
     naturally (2.4.0)
     nkf (0.3.0)
-    openssl (4.0.2)
+    openssl (4.1.0)
     optparse (0.8.1)
     os (1.1.4)
     ostruct (0.6.3)
@@ -252,7 +252,7 @@ PLATFORMS
 DEPENDENCIES
   abbrev (~> 0.1)
   fastlane (~> 2.243.0)
-  openssl (~> 4.0.0)
+  openssl (~> 4.1.0)
   ostruct (~> 0.6)
 
 BUNDLED WITH
