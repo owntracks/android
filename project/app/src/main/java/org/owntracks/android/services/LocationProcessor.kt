@@ -12,6 +12,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.WaypointModel
@@ -29,6 +31,7 @@ import org.owntracks.android.model.messages.MessageWaypoints
 import org.owntracks.android.model.messages.addWifi
 import org.owntracks.android.model.messages.roundToIntOrZero
 import org.owntracks.android.net.WifiInfoProvider
+import org.owntracks.android.preferences.DefaultsProvider
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.support.DeviceMetricsProvider
@@ -45,7 +48,12 @@ internal data class PendingWaypointTransition(val transition: Int, val since: In
 /**
  * Debounces a waypoint transition candidate against previously-pending state. A candidate is only
  * committed once it has been observed consistently for at least [dwell]; a candidate that differs
- * from the currently-pending one resets the dwell timer.
+ * from the currently-pending one resets the dwell timer. A [dwell] of zero disables debouncing
+ * entirely: the candidate is committed immediately, with no pending transition, even on the first
+ * observation.
+ *
+ * The elapsed-time check only runs when a location fix arrives, so with a positive [dwell] a
+ * candidate may be committed later than the configured time if fixes are sparse.
  *
  * @return a pair of (transition to commit, if any) to (new pending state, if any)
  */
@@ -55,7 +63,9 @@ internal fun resolveTransitionDebounce(
     now: Instant,
     dwell: Duration,
 ): Pair<Int?, PendingWaypointTransition?> =
-    if (pending == null || pending.transition != candidate) {
+    if (dwell.isZero) {
+      candidate to null
+    } else if (pending == null || pending.transition != candidate) {
       null to PendingWaypointTransition(candidate, now)
     } else if (Duration.between(pending.since, now) >= dwell) {
       candidate to null
@@ -107,18 +117,19 @@ constructor(
           }
 
   suspend fun publishLocationMessage(trigger: MessageLocation.ReportType) =
-      locationRepo.currentPublishedLocation.value?.run { publishLocationMessage(trigger, this) }
+      locationRepo.currentPublishedLocation.value?.run {
+        publishLocationMessage(trigger, this, evaluateWaypointTransitions = false)
+      }
 
   private val highAccuracyProviders = setOf("gps", "fused")
 
-  // Matches the notificationResponsiveness used for native GMS geofencing, so both flavors have
-  // comparable real-world hysteresis around a waypoint boundary.
-  private val transitionDebounceDwell: Duration = Duration.ofMinutes(2)
   private val pendingWaypointTransitions = mutableMapOf<Long, PendingWaypointTransition>()
+  private val waypointTransitionMutex = Mutex()
 
   private suspend fun publishLocationMessage(
       trigger: MessageLocation.ReportType,
       location: Location,
+      evaluateWaypointTransitions: Boolean = true,
   ): Result<Unit> {
     Timber.v("Maybe publishing $location with trigger $trigger")
     if (!locationIsWithAccuracyThreshold(location))
@@ -167,7 +178,6 @@ constructor(
       }
     }
 
-    val loadedWaypoints = withContext(ioDispatcher) { waypointsRepo.getAll() }
     Timber.d("publishLocationMessage for $location triggered by $trigger")
 
     // Check if publish would trigger a region if fusedRegionDetection is enabled. Skipped entirely
@@ -176,56 +186,77 @@ constructor(
     // own hysteresis, and running this alongside it causes the two to race and flip-flop on the
     // same
     // waypoint state. Where it isn't available (e.g. oss), a transition candidate must instead be
-    // observed consistently for transitionDebounceDwell before being committed, for the same
+    // observed consistently for regionTransitionDwellSeconds before being committed, for the same
     // reason.
-    Timber.d(
-        "Checking if location triggers waypoint transitions. waypoints: $loadedWaypoints, trigger=$trigger, fusedRegionDetection: ${preferences.fusedRegionDetection}, nativeGeofencingAvailable: $nativeGeofencingAvailable",
-    )
-    if (
-        loadedWaypoints.isNotEmpty() &&
-            preferences.fusedRegionDetection &&
-            !nativeGeofencingAvailable &&
-            trigger != MessageLocation.ReportType.CIRCULAR
-    ) {
-      pendingWaypointTransitions.keys.retainAll(loadedWaypoints.map { it.id }.toSet())
-      loadedWaypoints.forEach { waypoint ->
-        val candidate =
-            if (
-                location.distanceTo(waypoint.getLocation()) <=
-                    waypoint.geofenceRadius + location.accuracy
-            ) {
-              Geofence.GEOFENCE_TRANSITION_ENTER
+    // Serialize the waypoint read through completed transition persistence so two fixes cannot
+    // observe the same stale lastTransition and emit duplicate enter/leave transitions.
+    val loadedWaypoints = waypointTransitionMutex.withLock {
+      val waypoints = withContext(ioDispatcher) { waypointsRepo.getAll() }
+      Timber.d(
+          "Checking if location triggers waypoint transitions. waypoints: $waypoints, trigger=$trigger, fusedRegionDetection: ${preferences.fusedRegionDetection}, nativeGeofencingAvailable: $nativeGeofencingAvailable, evaluateWaypointTransitions: $evaluateWaypointTransitions",
+      )
+      if (
+          evaluateWaypointTransitions &&
+              waypoints.isNotEmpty() &&
+              preferences.fusedRegionDetection &&
+              !nativeGeofencingAvailable &&
+              trigger != MessageLocation.ReportType.CIRCULAR
+      ) {
+        pendingWaypointTransitions.keys.retainAll(waypoints.map { it.id }.toSet())
+        // Read once per location update. 0 commits a transition on the first qualifying fix;
+        // negative values fall back to the default.
+        val regionTransitionDwellSeconds = preferences.regionTransitionDwellSeconds
+        val dwell =
+            if (regionTransitionDwellSeconds >= 0) {
+              Duration.ofSeconds(regionTransitionDwellSeconds.toLong())
             } else {
-              Geofence.GEOFENCE_TRANSITION_EXIT
+              Duration.ofSeconds(DefaultsProvider.DEFAULT_REGION_TRANSITION_DWELL_SECONDS.toLong())
             }
-        if (candidate == waypoint.lastTransition) {
-          pendingWaypointTransitions.remove(waypoint.id)
-          Timber.d("onWaypointTransition triggered by location waypoint intersection event")
-          onWaypointTransition(waypoint, location, candidate, MessageTransition.TRIGGER_LOCATION)
-        } else {
-          val (transitionToCommit, newPending) =
-              resolveTransitionDebounce(
-                  pendingWaypointTransitions[waypoint.id],
-                  candidate,
-                  Instant.ofEpochMilli(location.time),
-                  transitionDebounceDwell,
-              )
-          if (newPending == null) {
+        waypoints.forEach { waypoint ->
+          val candidate =
+              if (
+                  location.distanceTo(waypoint.getLocation()) <=
+                      waypoint.geofenceRadius + location.accuracy
+              ) {
+                Geofence.GEOFENCE_TRANSITION_ENTER
+              } else {
+                Geofence.GEOFENCE_TRANSITION_EXIT
+              }
+          if (candidate == waypoint.lastTransition) {
             pendingWaypointTransitions.remove(waypoint.id)
-          } else {
-            pendingWaypointTransitions[waypoint.id] = newPending
-          }
-          if (transitionToCommit != null) {
             Timber.d("onWaypointTransition triggered by location waypoint intersection event")
-            onWaypointTransition(
+            commitWaypointTransition(
                 waypoint,
                 location,
-                transitionToCommit,
+                candidate,
                 MessageTransition.TRIGGER_LOCATION,
             )
+          } else {
+            val (transitionToCommit, newPending) =
+                resolveTransitionDebounce(
+                    pendingWaypointTransitions[waypoint.id],
+                    candidate,
+                    Instant.ofEpochMilli(location.time),
+                    dwell,
+                )
+            if (newPending == null) {
+              pendingWaypointTransitions.remove(waypoint.id)
+            } else {
+              pendingWaypointTransitions[waypoint.id] = newPending
+            }
+            if (transitionToCommit != null) {
+              Timber.d("onWaypointTransition triggered by location waypoint intersection event")
+              commitWaypointTransition(
+                  waypoint,
+                  location,
+                  transitionToCommit,
+                  MessageTransition.TRIGGER_LOCATION,
+              )
+            }
           }
         }
       }
+      waypoints
     }
     if (
         preferences.monitoring === MonitoringMode.Quiet &&
@@ -310,6 +341,32 @@ constructor(
     }
   }
 
+  private suspend fun commitWaypointTransition(
+      waypointModel: WaypointModel,
+      location: Location,
+      transition: Int,
+      trigger: String,
+  ): Boolean {
+    // If the transition hasn't changed, or has moved from unknown to exit, don't notify.
+    if (
+        transition == waypointModel.lastTransition ||
+            (waypointModel.isUnknown() && transition == Geofence.GEOFENCE_TRANSITION_EXIT)
+    ) {
+      waypointModel.lastTransition = transition
+      waypointsRepo.update(waypointModel, false)
+      return false
+    }
+    waypointModel.lastTransition = transition
+    waypointModel.lastTriggered = Instant.now()
+    waypointsRepo.update(waypointModel, false)
+    if (preferences.monitoring === MonitoringMode.Quiet) {
+      Timber.d("message suppressed by monitoring settings: ${preferences.monitoring}")
+      return false
+    }
+    publishTransitionMessage(waypointModel, location, transition, trigger)
+    return trigger == MessageTransition.TRIGGER_CIRCULAR
+  }
+
   fun onWaypointTransition(
       waypointModel: WaypointModel,
       location: Location,
@@ -324,25 +381,15 @@ constructor(
     }
     Timber.d("OnWaypointTransition $waypointModel $location $transition $trigger")
     scope.launch {
-      // If the transition hasn't changed, or has moved from unknown to exit, don't notify.
-      if (
-          transition == waypointModel.lastTransition ||
-              (waypointModel.isUnknown() && transition == Geofence.GEOFENCE_TRANSITION_EXIT)
-      ) {
-        waypointModel.lastTransition = transition
-        waypointsRepo.update(waypointModel, false)
-      } else {
-        waypointModel.lastTransition = transition
-        waypointModel.lastTriggered = Instant.now()
-        waypointsRepo.update(waypointModel, false)
-        if (preferences.monitoring === MonitoringMode.Quiet) {
-          Timber.d("message suppressed by monitoring settings: ${preferences.monitoring}")
-        } else {
-          publishTransitionMessage(waypointModel, location, transition, trigger)
-          if (trigger == MessageTransition.TRIGGER_CIRCULAR) {
-            publishLocationMessage(MessageLocation.ReportType.CIRCULAR, location)
-          }
-        }
+      val shouldPublishCircularLocation = waypointTransitionMutex.withLock {
+        commitWaypointTransition(waypointModel, location, transition, trigger)
+      }
+      if (shouldPublishCircularLocation) {
+        publishLocationMessage(
+            MessageLocation.ReportType.CIRCULAR,
+            location,
+            evaluateWaypointTransitions = false,
+        )
       }
     }
   }

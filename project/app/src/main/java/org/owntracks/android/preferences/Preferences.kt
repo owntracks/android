@@ -324,6 +324,10 @@ constructor(
 
   @Preference var cmd: Boolean by preferencesStore
 
+  // Seconds a software-detected region transition candidate must persist before being committed.
+  // 0 commits on the first qualifying fix. See LocationProcessor.
+  @Preference var regionTransitionDwellSeconds: Int by preferencesStore
+
   @Preference var remoteConfiguration: Boolean by preferencesStore
 
   @Preference var reverseGeocodeProvider: ReverseGeocodeProvider by preferencesStore

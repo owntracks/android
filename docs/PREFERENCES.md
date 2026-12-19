@@ -51,7 +51,7 @@ These settings apply only when using MQTT mode (`mode=0`).
 
 ### `keepalive`
 - **Type**: Integer (seconds)
-- **Default**: `900` (15 minutes)
+- **Default**: `3600` (1 hour)
 - **MQTT**: ✓ | **HTTP**: ✗
 - **Description**: MQTT keepalive interval in seconds. The client sends PINGREQ messages at this interval to maintain the connection and detect network failures.
 
@@ -264,6 +264,21 @@ These settings apply only when using HTTP mode (`mode=3`).
 - **Default**: `true`
 - **MQTT**: ✓ | **HTTP**: ✓
 - **Description**: Enable software-based geofence detection. On OSS builds without Google Play Services, this is the only geofencing method available. Detects enter/leave events by calculating distance to waypoints.
+
+### `regionTransitionDwellSeconds`
+- **Type**: Integer (seconds)
+- **Default**: `120`
+- **MQTT**: ✓ | **HTTP**: ✓
+- **Description**: Minimum time that a software-detected region transition candidate must persist before it is committed and notified. Only used where `fusedRegionDetection` is doing the detection; native geofence callbacks (e.g. on builds with Google Play Services) use a separate path and are unaffected. Positive windows are evaluated when location fixes arrive, so sparse updates can delay a notification beyond the configured time. Set to `0` to commit a transition on the first qualifying location fix:
+
+  ```json
+  {
+    "_type": "configuration",
+    "regionTransitionDwellSeconds": 0
+  }
+  ```
+
+  Negative values fall back to the default.
 
 ### `showRegionsOnMap`
 - **Type**: Boolean

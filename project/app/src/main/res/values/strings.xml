@@ -204,6 +204,7 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesPubQos">"Publish QoS"</string>
     <string name="preferencesPubRetain">"Publish retain"</string>
     <string name="preferencesPubTopicBase">"Publish topic"</string>
+    <string name="preferencesRegionTransitionDwellSeconds">"Region transition dwell time"</string>
     <string name="preferencesSub">"MQTT subscribe"</string>
     <string name="preferencesSubQos">"Subscribe QoS"</string>
     <string name="preferencesSubTopic">"Subscribe topic"</string>
