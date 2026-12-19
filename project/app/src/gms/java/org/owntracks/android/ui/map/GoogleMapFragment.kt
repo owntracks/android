@@ -224,7 +224,7 @@ internal constructor(
                   convertStandardZoomToGoogleZoom(FitTarget.POINT_ZOOM).toFloat(),
               )
           is FitTarget.Bounds -> boundsCameraUpdate(target)
-        }
+        },
     )
   }
 

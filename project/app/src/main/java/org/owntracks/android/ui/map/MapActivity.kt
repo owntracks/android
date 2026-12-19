@@ -856,7 +856,7 @@ class MapActivity :
       topMargin =
           fabMapLayersTopMargin +
               resources.getDimensionPixelSize(
-                  com.google.android.material.R.dimen.design_fab_size_normal
+                  com.google.android.material.R.dimen.design_fab_size_normal,
               ) +
               fabMargin
     }
