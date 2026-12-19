@@ -75,7 +75,7 @@ fun gitDescribe(): String =
 val gitCommit: String = runCatching { gitDescribe() }.getOrDefault("").ifEmpty { "unknown" }
 
 android {
-  compileSdk = 36
+  compileSdk = 37
   namespace = "org.owntracks.android"
 
   defaultConfig {
