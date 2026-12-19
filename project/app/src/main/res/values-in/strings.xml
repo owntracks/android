@@ -59,7 +59,6 @@ Untuk memperbolehkannya, silakan aktifkan Lokasi dalam pengaturan perangkat."</s
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Pengaturan lokasi"</string>
     <string name="deviceLocationDisabledDialogTitle">"Lokasi perangkat dinonaktifkan"</string>
     <string name="DISCONNECTED">"Terputus"</string>
-    <string name="divider">"Pemisah"</string>
     <string name="done_heading">"Selesai"</string>
     <string name="enjoy_description">"Pilih preferensi dari menu (atau gunakan tautan di bawah) dan atur OwnTracks untuk server Anda sebelum menggunakannya"</string>
     <string name="ERROR">"Eror"</string>

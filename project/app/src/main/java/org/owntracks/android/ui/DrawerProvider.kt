@@ -90,30 +90,19 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
   }
 
   private fun handleNavigationItemSelected(item: MenuItem) {
-    val itemId = item.itemId
+    DrawerDestination.entries.firstOrNull { it.menuItemId == item.itemId }?.let(::navigate)
+  }
 
-    when (itemId) {
-      R.id.nav_map -> {
-        navigateToActivity(MapActivity::class.java)
-      }
-      R.id.nav_contacts -> {
-        navigateToActivity(ContactsActivity::class.java)
-      }
-      R.id.nav_waypoints -> {
-        navigateToActivity(WaypointsActivity::class.java)
-      }
-      R.id.nav_status -> {
-        navigateToActivity(StatusActivity::class.java)
-      }
-      R.id.nav_preferences -> {
-        navigateToActivity(PreferencesActivity::class.java)
-      }
-      R.id.nav_about -> {
-        navigateToActivity(AboutActivity::class.java)
-      }
-      R.id.nav_exit -> {
-        exitApp()
-      }
+  /** Goes to [destination], from either the View drawer or the Compose [AppNavigationDrawer]. */
+  fun navigate(destination: DrawerDestination) {
+    when (destination) {
+      DrawerDestination.MAP -> navigateToActivity(MapActivity::class.java)
+      DrawerDestination.CONTACTS -> navigateToActivity(ContactsActivity::class.java)
+      DrawerDestination.WAYPOINTS -> navigateToActivity(WaypointsActivity::class.java)
+      DrawerDestination.STATUS -> navigateToActivity(StatusActivity::class.java)
+      DrawerDestination.PREFERENCES -> navigateToActivity(PreferencesActivity::class.java)
+      DrawerDestination.ABOUT -> navigateToActivity(AboutActivity::class.java)
+      DrawerDestination.EXIT -> exitApp()
     }
   }
 

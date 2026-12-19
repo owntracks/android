@@ -63,7 +63,6 @@ Per permetre-ho, activeu la ubicació a la configuració del dispositiu."</strin
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Configuració d'ubicació"</string>
     <string name="deviceLocationDisabledDialogTitle">"La ubicació del dispositiu està desactivada"</string>
     <string name="DISCONNECTED">"Desconnectat"</string>
-    <string name="divider">"Divisor"</string>
     <string name="done_heading">"Fet"</string>
     <string name="enable">"Permetre"</string>
 

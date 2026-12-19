@@ -1,16 +1,16 @@
 package org.owntracks.android.e2e
 
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
-import com.adevinta.android.barista.interaction.BaristaSleepInteractions.sleep
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlin.time.Duration.Companion.minutes
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -21,13 +21,16 @@ import org.owntracks.android.testutils.di.setLocation
 import org.owntracks.android.testutils.grantMapActivityPermissions
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
+import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.status.StatusTestTags
 
 @LargeTest
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class LocationMessageRetryTest :
     TestWithAnActivity<MapActivity>(false), TestWithAnHTTPServer by TestWithAnHTTPServerImpl() {
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   // language=JSON
   private val locationResponse =
@@ -54,8 +57,7 @@ class LocationMessageRetryTest :
       openDrawer()
       clickOn(R.string.title_activity_status)
     }
-    sleep(1000) // The status needs time to react and appear
-    assertContains(R.id.connectedStatusMessage, "Response 200")
+    composeRule.waitUntilTaggedTextContains(StatusTestTags.ENDPOINT_MESSAGE, "Response 200")
   }
 
   class FlakyWebServerDispatcher(private val responseBody: String) : Dispatcher() {

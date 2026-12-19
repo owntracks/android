@@ -56,7 +56,6 @@ Aby to umożliwić, włącz lokalizację w ustawieniach urządzenia."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Ustawienia lokalizacji"</string>
     <string name="deviceLocationDisabledDialogTitle">"Lokalizacja urządzenia wyłączona"</string>
     <string name="DISCONNECTED">"Rozłączony"</string>
-    <string name="divider">"Separator"</string>
     <string name="done_heading">"Gotowe"</string>
 
     <!-- Fuzzy -->

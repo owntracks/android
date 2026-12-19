@@ -58,7 +58,6 @@ Para permitir isto, active a localización nos axustes do dispositivo."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Axustes de localización"</string>
     <string name="deviceLocationDisabledDialogTitle">"A localización do dispositivo está desactivada"</string>
     <string name="DISCONNECTED">"Desconectado"</string>
-    <string name="divider">"Divisor"</string>
     <string name="done_heading">"Feito"</string>
     <string name="enjoy_description">"Seleccione preferencias no menú (ou use a ligazón a continuación) e configure OwnTracks para o seu servidor antes de usalo"</string>
     <string name="ERROR">"Erro"</string>

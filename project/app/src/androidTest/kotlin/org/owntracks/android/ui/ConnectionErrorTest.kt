@@ -1,6 +1,7 @@
 package org.owntracks.android.ui
 
 import android.content.Intent
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
@@ -8,7 +9,6 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.broker.Broker
@@ -26,6 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.junit.Rule
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.model.messages.MessageStatus
@@ -35,9 +36,10 @@ import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
 import org.owntracks.android.testutils.use
-import org.owntracks.android.testutils.waitUntilViewContains
+import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import org.owntracks.android.ui.status.StatusActivity
+import org.owntracks.android.ui.status.StatusTestTags
 import timber.log.Timber
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -45,6 +47,8 @@ import timber.log.Timber
 @HiltAndroidTest
 class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = true) {
   @Inject lateinit var messageProcessor: MessageProcessor
+
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Test
   fun given_a_config_with_http_mode_and_invalid_url_when_viewing_the_connecting_status_then_a_config_incomplete_message_is_shown() {
@@ -62,8 +66,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
             },
         )
     setupActivity(config)
-    assertContains(
-        R.id.connectedStatusMessage,
+    composeRule.waitUntilTaggedTextContains(
+        StatusTestTags.ENDPOINT_MESSAGE,
         R.string.statusEndpointStateMessageMalformedHostPort,
     )
   }
@@ -79,7 +83,10 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               getConfig(port, username, password).apply { this.remove(Preferences::host.name) },
           )
       setupActivity(config)
-      assertContains(R.id.connectedStatusMessage, R.string.statusEndpointStateMessageMissingHost)
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
+          R.string.statusEndpointStateMessageMissingHost,
+      )
     }
   }
 
@@ -102,8 +109,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     // HTTP holds no connection: nothing touches the network (or DNS) until there's a message to
     // send.
     messageProcessor.queueMessageForSending(MessageStatus())
-    waitUntilViewContains(
-        R.id.connectedStatusMessage,
+    composeRule.waitUntilTaggedTextContains(
+        StatusTestTags.ENDPOINT_MESSAGE,
         R.string.statusEndpointStateMessageUnknownHost,
         30.seconds,
     )
@@ -122,8 +129,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               },
           )
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageUnknownHost,
           15.seconds,
       )
@@ -142,8 +149,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
-      assertContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageConnectionRefused,
       )
     }
@@ -158,8 +165,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password, tlsSettings).use {
       val config = encodeConfig(getConfig(port, username, password))
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageEOFError,
           15.seconds,
       )
@@ -178,8 +185,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               getConfig(port, username, password).apply { this[Preferences::tls.name] = true },
           )
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageTLSEndpointCANotTrustedError,
           15.seconds,
       )
@@ -198,8 +205,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
-      assertContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets,
       )
     }

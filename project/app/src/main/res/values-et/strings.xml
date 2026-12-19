@@ -61,7 +61,6 @@ Selle kasutamiseks lülita seadistustest asukoha tuvastamine sisse."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Asukoha seadistused"</string>
     <string name="deviceLocationDisabledDialogTitle">"Nutiseadme asukohatuvastus on keelatud"</string>
     <string name="DISCONNECTED">"Ühendus on katkestatud"</string>
-    <string name="divider">"Eraldaja"</string>
     <string name="done_heading">"Valmis"</string>
     <string name="enable">"Lülita sisse"</string>
     <string name="enjoy_description">"Vali menüüst eelistused (väi kasuta järgnevat linki) ja kasutamise alustamiseks seadista OwnTracks kasutama sinu serverit"</string>

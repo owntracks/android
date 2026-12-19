@@ -61,7 +61,6 @@ Pour y remédier, veuillez activer la localisation dans les paramètres de l'app
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Paramètres de localisation"</string>
     <string name="deviceLocationDisabledDialogTitle">"Localisation de l'appareil désactivée"</string>
     <string name="DISCONNECTED">"Déconnecté"</string>
-    <string name="divider">"Diviseur"</string>
     <string name="done_heading">"Terminé"</string>
     <string name="enjoy_description">"Sélectionnez les préférences dans le menu (ou utilisez le lien ci-dessous) et configurez OwnTracks pour votre serveur avant de l'utiliser"</string>
     <string name="ERROR">"Erreur"</string>

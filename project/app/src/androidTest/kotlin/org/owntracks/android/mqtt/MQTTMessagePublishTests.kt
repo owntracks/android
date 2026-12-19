@@ -8,7 +8,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.adevinta.android.barista.assertion.BaristaListAssertions.assertDisplayedAtPosition
 import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
@@ -48,7 +47,9 @@ import org.owntracks.android.testutils.idlingresources.BottomSheetResource
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitAndClickWithMinVisibility
+import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.status.StatusTestTags
 
 @ExperimentalUnsignedTypes
 @LargeTest
@@ -124,7 +125,7 @@ class MQTTMessagePublishTests :
       openDrawer()
       clickOn(R.string.title_activity_status)
     }
-    assertContains(R.id.connectedStatus, R.string.ERROR)
+    composeRule.waitUntilTaggedTextContains(StatusTestTags.ENDPOINT_STATE, R.string.ERROR)
   }
 
   @Test

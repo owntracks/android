@@ -60,7 +60,6 @@ Om dit mogelijk te maken, schakelt u Locatie in de apparaatinstellingen in."</st
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Locatie-instellingen"</string>
     <string name="deviceLocationDisabledDialogTitle">"Apparaatlocatie uitgeschakeld"</string>
     <string name="DISCONNECTED">"Verbinding verbroken"</string>
-    <string name="divider">"Scheidingslijn"</string>
     <string name="done_heading">"Klaar"</string>
     <string name="enjoy_description">"Kies voorkeuren in het menu (of gebruik de koppeling hieronder) en configureer vóór gebruik OwnTracks voor je server"</string>
     <string name="ERROR">"Fout"</string>

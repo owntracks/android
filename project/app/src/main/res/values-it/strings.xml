@@ -58,7 +58,6 @@ Per permetterlo, abilita la geocolizzazione nelle impostazioni del dispositivo."
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Impostazioni di posizionamento"</string>
     <string name="deviceLocationDisabledDialogTitle">"Posizione dispositivo disabilitata"</string>
     <string name="DISCONNECTED">"Disconnesso"</string>
-    <string name="divider">"Divisore"</string>
     <string name="done_heading">"Fatto"</string>
     <string name="enjoy_description">"Seleziona le preferenze dal menu (o premi il pulsante in basso) e configura OwnTracks per il tuo server prima di utilizzarlo."</string>
     <string name="ERROR">"Errore"</string>

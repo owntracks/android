@@ -63,7 +63,6 @@ Para permitir esto, por favor habilite la Ubicación en la configuración del di
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Ajustes de ubicación"</string>
     <string name="deviceLocationDisabledDialogTitle">"Ubicación del dispositivo deshabilitada"</string>
     <string name="DISCONNECTED">"Desconectado"</string>
-    <string name="divider">"Divisor"</string>
     <string name="done_heading">"Hecho"</string>
 
     <!-- Fuzzy -->

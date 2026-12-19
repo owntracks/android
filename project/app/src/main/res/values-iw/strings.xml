@@ -57,7 +57,6 @@
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"הגדרות מיקום"</string>
     <string name="deviceLocationDisabledDialogTitle">"מיקום המכשיר מושבת"</string>
     <string name="DISCONNECTED">"מנותק"</string>
-    <string name="divider">"מחלק"</string>
     <string name="done_heading">"סיום"</string>
     <string name="enjoy_description">"בחר העדפות מהתפריט (או השתמש בקישור למטה) והגדר את OwnTracks עבור השרת שלך לפני השימוש בו"</string>
     <string name="ERROR">"שגיאה"</string>

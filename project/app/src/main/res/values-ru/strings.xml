@@ -62,7 +62,6 @@
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Настройки"</string>
     <string name="deviceLocationDisabledDialogTitle">"Определение местоположения отключено"</string>
     <string name="DISCONNECTED">"Отключен"</string>
-    <string name="divider">"Разделитель"</string>
     <string name="done_heading">"Готово"</string>
     <string name="enjoy_description">"Воспользуйтесь меню настроек и настройте OwnTracks для работы с вашим сервером"</string>
     <string name="ERROR">"Ошибка"</string>

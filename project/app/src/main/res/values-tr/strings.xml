@@ -57,7 +57,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Konum Ayarları"</string>
     <string name="deviceLocationDisabledDialogTitle">"Device location disabled"</string>
     <string name="DISCONNECTED">"Bağlantısız"</string>
-    <string name="divider">"Divider"</string>
     <string name="done_heading">"Tamamlandı"</string>
     <string name="enjoy_description">"Select preferences from the menu (or use the link below) and configure OwnTracks for your server before using it"</string>
     <string name="ERROR">"Hata"</string>

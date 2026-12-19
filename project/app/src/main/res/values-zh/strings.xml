@@ -61,7 +61,6 @@
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"位置设置"</string>
     <string name="deviceLocationDisabledDialogTitle">"设备位置服务已禁用"</string>
     <string name="DISCONNECTED">"已断开"</string>
-    <string name="divider">"分隔符"</string>
     <string name="done_heading">"完成"</string>
 
     <!-- Fuzzy -->

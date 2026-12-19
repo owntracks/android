@@ -63,7 +63,6 @@ Um dies zu ermöglichen, aktivieren Sie bitte den Standort in den Geräteeinstel
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Standorteinstellungen"</string>
     <string name="deviceLocationDisabledDialogTitle">"Standortmeldungen nicht aktiviert"</string>
     <string name="DISCONNECTED">"Getrennt"</string>
-    <string name="divider">"Teiler"</string>
     <string name="done_heading">"Fertig"</string>
     <string name="enjoy_description">"Gehe im Menü in die Einstellungen (oder nutze den Link unten) und richte OwnTracks für deinen Server ein"</string>
     <string name="ERROR">"Fehler"</string>
