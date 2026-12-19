@@ -51,7 +51,7 @@ These settings apply only when using MQTT mode (`mode=0`).
 
 ### `keepalive`
 - **Type**: Integer (seconds)
-- **Default**: `900` (15 minutes)
+- **Default**: `3600` (1 hour)
 - **MQTT**: ✓ | **HTTP**: ✗
 - **Description**: MQTT keepalive interval in seconds. The client sends PINGREQ messages at this interval to maintain the connection and detect network failures.
 
