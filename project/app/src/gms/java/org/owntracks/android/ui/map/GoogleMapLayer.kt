@@ -3,6 +3,8 @@ package org.owntracks.android.ui.map
 import android.util.TypedValue
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -11,12 +13,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -92,8 +99,23 @@ fun GoogleMapLayer(
     }
   }
   // Everyone on the map, when asked
-  val fitPadding = with(LocalDensity.current) { FitTarget.PADDING.roundToPx() }
-  LaunchedEffect(cameraPositionState, fitPadding) {
+  var mapSize by remember { mutableStateOf(IntSize.Zero) }
+  val layoutDirection = LocalLayoutDirection.current
+  val fitPadding by
+      rememberUpdatedState(
+          with(LocalDensity.current) {
+            FitTarget.paddingThatFits(
+                FitTarget.PADDING.roundToPx(),
+                mapSize.width -
+                    contentPadding.calculateStartPadding(layoutDirection).roundToPx() -
+                    contentPadding.calculateEndPadding(layoutDirection).roundToPx(),
+                mapSize.height -
+                    contentPadding.calculateTopPadding().roundToPx() -
+                    contentPadding.calculateBottomPadding().roundToPx(),
+            )
+          },
+      )
+  LaunchedEffect(cameraPositionState) {
     lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
       viewModel.fitTarget.collect { target ->
         // There's no camera to move before there's a map. Each move is its own job, because a move
@@ -143,6 +165,7 @@ fun GoogleMapLayer(
   }
 
   GoogleMap(
+      modifier = Modifier.onSizeChanged { mapSize = it },
       cameraPositionState = cameraPositionState,
       contentPadding = contentPadding,
       locationSource = locationSource,
@@ -249,18 +272,24 @@ private fun MapLocationZoomLevelAndRotation.toCameraPosition(rotation: Boolean):
         .bearing(if (rotation) convertBetweenStandardRotationAndBearing(this.rotation) else 0f)
         .build()
 
-private fun FitTarget.toCameraUpdate(padding: Int): CameraUpdate =
+/**
+ * newLatLngBounds throws if its padding, on top of the map's own, leaves no room in the view.
+ *
+ * @param padding the padding there's room for, or null if there's none even unpadded, or the map
+ *   isn't laid out yet: then the map's just centred on the box
+ */
+private fun FitTarget.toCameraUpdate(padding: Int?): CameraUpdate =
     when (this) {
       is FitTarget.Point ->
           CameraUpdateFactory.newLatLngZoom(
               latLng.toGMSLatLng(),
               convertStandardZoomToGoogleZoom(FitTarget.POINT_ZOOM).toFloat(),
           )
-      is FitTarget.Bounds ->
-          CameraUpdateFactory.newLatLngBounds(
-              LatLngBounds(southWest.toGMSLatLng(), northEast.toGMSLatLng()),
-              padding,
-          )
+      is FitTarget.Bounds -> {
+        val bounds = LatLngBounds(southWest.toGMSLatLng(), northEast.toGMSLatLng())
+        if (padding != null) CameraUpdateFactory.newLatLngBounds(bounds, padding)
+        else CameraUpdateFactory.newLatLng(bounds.center)
+      }
     }
 
 private fun MapLayerStyle.toMapType(): MapType =

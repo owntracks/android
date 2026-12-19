@@ -33,4 +33,26 @@ class FitTargetTest {
     val target = FitTarget.of(listOf(LatLng(51.5, -0.1), LatLng(51.5, 0.1)))
     assertEquals(FitTarget.Bounds(LatLng(51.5, -0.1), LatLng(51.5, 0.1)), target)
   }
+
+  @Test
+  fun `fit padding is kept when there is room for it`() {
+    assertEquals(72, FitTarget.paddingThatFits(72, 1080, 1920))
+  }
+
+  @Test
+  fun `fit padding is shrunk to leave room in a small viewport`() {
+    // 100px tall: 2 x 49px of padding leaves 2px of room
+    assertEquals(49, FitTarget.paddingThatFits(72, 1080, 100))
+  }
+
+  @Test
+  fun `fit padding is dropped when the viewport has barely any room`() {
+    assertEquals(0, FitTarget.paddingThatFits(72, 1080, 1))
+  }
+
+  @Test
+  fun `no fit padding at all when the viewport has no room`() {
+    assertNull(FitTarget.paddingThatFits(72, 1080, 0))
+    assertNull(FitTarget.paddingThatFits(72, 1080, -40))
+  }
 }
