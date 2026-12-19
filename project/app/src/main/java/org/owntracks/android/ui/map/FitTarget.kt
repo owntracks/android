@@ -20,6 +20,19 @@ sealed interface FitTarget {
      */
     private const val MIN_SPAN_DEGREES = 0.0005
 
+    /**
+     * Shrinks [desired] fit padding so that a [width] x [height] viewport still has room left once
+     * it is applied to every side. Map SDKs reject (Google throws) or mis-zoom a fit whose padding
+     * leaves no room, which happens on small windows or with a tall bottom sheet.
+     *
+     * @return the padding to use, or null if the viewport has no room at all, even unpadded
+     */
+    fun paddingThatFits(desired: Int, width: Int, height: Int): Int? {
+      val room = minOf(width, height)
+      if (room <= 0) return null
+      return desired.coerceAtMost((room - 1) / 2).coerceAtLeast(0)
+    }
+
     /** @return how to show all of [points], or null if there are none */
     fun of(points: Collection<LatLng>): FitTarget? {
       if (points.isEmpty()) return null

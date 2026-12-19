@@ -223,13 +223,30 @@ internal constructor(
                   target.latLng.toGMSLatLng(),
                   convertStandardZoomToGoogleZoom(FitTarget.POINT_ZOOM).toFloat(),
               )
-          is FitTarget.Bounds ->
-              CameraUpdateFactory.newLatLngBounds(
-                  LatLngBounds(target.southWest.toGMSLatLng(), target.northEast.toGMSLatLng()),
-                  resources.getDimensionPixelSize(R.dimen.map_fit_padding),
-              )
+          is FitTarget.Bounds -> boundsCameraUpdate(target)
         }
     )
+  }
+
+  /**
+   * newLatLngBounds throws if its padding, on top of the map's viewport padding, leaves no room in
+   * the view (e.g. landscape or split-screen with the bottom sheet up), so the padding is shrunk to
+   * fit. With no room at all, even unpadded, just center on the box instead.
+   */
+  private fun boundsCameraUpdate(target: FitTarget.Bounds): CameraUpdate {
+    val bounds = LatLngBounds(target.southWest.toGMSLatLng(), target.northEast.toGMSLatLng())
+    val mapView = binding.googleMapView
+    val padding =
+        FitTarget.paddingThatFits(
+            resources.getDimensionPixelSize(R.dimen.map_fit_padding),
+            mapView.width - mapViewportPadding.left - mapViewportPadding.right,
+            mapView.height - mapViewportPadding.top - mapViewportPadding.bottom,
+        )
+    return if (padding != null) {
+      CameraUpdateFactory.newLatLngBounds(bounds, padding)
+    } else {
+      CameraUpdateFactory.newLatLng(bounds.center)
+    }
   }
 
   override fun updateMarkerOnMap(id: String, latLng: LatLng, image: Bitmap) {
