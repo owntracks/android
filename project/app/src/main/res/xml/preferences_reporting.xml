@@ -8,6 +8,11 @@
         app:title="@string/preferencesPubExtendedData" />
     <androidx.preference.SwitchPreferenceCompat
         app:iconSpaceReserved="false"
+        app:key="sendMotionActivity"
+        app:summary="@string/preferencesSendMotionActivitySummary"
+        app:title="@string/preferencesSendMotionActivity" />
+    <androidx.preference.SwitchPreferenceCompat
+        app:iconSpaceReserved="false"
         app:key="publishLocationOnConnect"
         app:summary="@string/preferencesRepublishOnReconnectSummary"
         app:title="@string/preferencesRepublishOnReconnect" />

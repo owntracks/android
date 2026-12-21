@@ -55,6 +55,7 @@ import org.owntracks.android.R
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.data.repos.LocationRepo
+import org.owntracks.android.data.repos.MotionActivityRepo
 import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.di.CoroutineScopes
 import org.owntracks.android.geocoding.GeocoderProvider
@@ -65,6 +66,7 @@ import org.owntracks.android.location.LocationProviderClient
 import org.owntracks.android.location.LocationRequest
 import org.owntracks.android.location.LocationResult
 import org.owntracks.android.location.LocatorPriority
+import org.owntracks.android.location.activity.MotionActivityClient
 import org.owntracks.android.location.geofencing.Geofence
 import org.owntracks.android.location.geofencing.GeofencingClient
 import org.owntracks.android.location.geofencing.GeofencingEvent
@@ -115,6 +117,10 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   @Inject lateinit var geofencingClient: GeofencingClient
 
   @Inject lateinit var locationProviderClient: LocationProviderClient
+
+  @Inject lateinit var motionActivityClient: MotionActivityClient
+
+  @Inject lateinit var motionActivityRepo: MotionActivityRepo
 
   @Inject lateinit var requirementsChecker: RequirementsChecker
 
@@ -258,6 +264,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
     stopForeground(STOP_FOREGROUND_REMOVE)
     unregisterReceiver(powerBroadcastReceiver)
     significantMotionSensor.cancel()
+    stopMotionActivityUpdates()
     preferences.unregisterOnPreferenceChangedListener(this)
     messageProcessor.stopSendingMessages()
     super.onDestroy()
@@ -444,7 +451,22 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
     setupLocationRequest()
     scheduler.scheduleLocationPing()
     significantMotionSensor.setup()
+    setupMotionActivityUpdates()
     messageProcessor.initialize()
+  }
+
+  private fun setupMotionActivityUpdates() {
+    if (preferences.sendMotionActivity) {
+      motionActivityClient.start()
+    } else {
+      Timber.d("Motion activity updates disabled")
+    }
+  }
+
+  /** Also forgets the current activity, so that a stale one isn't sent. */
+  private fun stopMotionActivityUpdates() {
+    motionActivityClient.stop()
+    motionActivityRepo.clear()
   }
 
   private fun notifyUserOfBackgroundLocationRestriction() {
@@ -783,6 +805,13 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
       } else {
         Timber.d("Significant motion feature disabled, cancelling sensor")
         significantMotionSensor.cancel()
+      }
+    }
+    if (properties.contains(Preferences::sendMotionActivity.name)) {
+      if (preferences.sendMotionActivity) {
+        setupMotionActivityUpdates()
+      } else {
+        stopMotionActivityUpdates()
       }
     }
   }

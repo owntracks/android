@@ -332,6 +332,9 @@ constructor(
 
   @Preference var reverseGeocodeProvider: ReverseGeocodeProvider by preferencesStore
 
+  // Only has an effect where activity recognition is available (gms) and permitted
+  @Preference var sendMotionActivity: Boolean by preferencesStore
+
   @Preference var showRegionsOnMap: Boolean by preferencesStore
 
   @Preference(exportModeHttp = false) var sub: Boolean by preferencesStore

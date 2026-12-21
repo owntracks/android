@@ -67,6 +67,7 @@ class Contact(id: String) : BaseObservable() {
     velocity = messageLocation.velocity
     battery = messageLocation.battery
     inregions = messageLocation.inregions ?: emptyList()
+    latestActivity = ContactActivity.from(messageLocation.motionActivities)
     return true
   }
 
@@ -108,6 +109,22 @@ class Contact(id: String) : BaseObservable() {
       field = value
       notifyPropertyChanged(BR.battery)
     }
+
+  // From the most recent location message
+  private var latestActivity: ContactActivity? = null
+    set(value) {
+      field = value
+      notifyPropertyChanged(BR.activity)
+    }
+
+  /** How the contact is moving, or null if that's unknown or their location is too old. */
+  @get:Bindable
+  val activity: ContactActivity?
+    get() = activityAt(System.currentTimeMillis() / 1000)
+
+  fun activityAt(nowSeconds: Long): ContactActivity? = latestActivity?.takeUnless {
+    ContactActivity.isStale(locationTimestamp, nowSeconds)
+  }
 
   @get:Bindable
   var geocodedLocation: String? = null

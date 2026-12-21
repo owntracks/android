@@ -198,6 +198,14 @@
                 android:paddingEnd="12dp">
 
                 <include
+                    android:id="@+id/contactDetailsActivity"
+                    layout="@layout/ui_contactsheet_parameter"
+                    android:visibility="@{vm.currentContact.activity != null ? View.VISIBLE : View.GONE}"
+                    app:icon="@{vm.currentContact.activity.icon(context)}"
+                    app:textValue="@{vm.currentContact.activity.label(context)}"
+                    app:title="@{@string/contactDetailsActivity}" />
+
+                <include
                     layout="@layout/ui_contactsheet_parameter"
                     app:icon="@{@drawable/ic_outline_label_24}"
                     app:textValue="@{vm.currentContact.trackerId}"
