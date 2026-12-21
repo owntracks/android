@@ -53,7 +53,9 @@ internal constructor(@param:ApplicationContext private val context: Context) {
       return cm.run {
         try {
           cm.getNetworkCapabilities(cm.activeNetwork)?.run {
-            if (hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+            if (hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+              cm.connectionTypeBeneathVpn()
+            } else if (hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
               if (hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
                 MessageLocation.ConnectionType.WIFI
               } else {
@@ -130,4 +132,26 @@ internal constructor(@param:ApplicationContext private val context: Context) {
       */
       return (2 * resultBack + resultFine + resultCoarse)
     }
+
+  /**
+   * A VPN stays the active network, and claims internet access, even when there is nothing
+   * underneath it. So when one is up, report what the other networks can do instead.
+   */
+  private fun ConnectivityManager.connectionTypeBeneathVpn(): MessageLocation.ConnectionType {
+    // Deprecated, but the only synchronous way to see networks other than the active one
+    @Suppress("DEPRECATION")
+    val underlying =
+        allNetworks
+            .mapNotNull { getNetworkCapabilities(it) }
+            .filter {
+              !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                  it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            }
+    return when {
+      underlying.isEmpty() -> MessageLocation.ConnectionType.OFFLINE
+      underlying.any { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) } ->
+          MessageLocation.ConnectionType.WIFI
+      else -> MessageLocation.ConnectionType.MOBILE
+    }
+  }
 }
