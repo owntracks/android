@@ -97,6 +97,8 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     private val deviceMetricsProvider: DeviceMetricsProvider,
     private val wifiInfoProvider: WifiInfoProvider,
+    private val activityDetector: ActivityDetector,
+    private val sosState: SosState,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     @param:Named("publishResponseMessageIdlingResource")
@@ -122,6 +124,9 @@ constructor(
       }
 
   private val highAccuracyProviders = setOf("gps", "fused")
+
+  /** Set by the tracking policy: e.g. Auto reports as Move while moving, Significant asleep */
+  @Volatile var reportedMonitoringMode: MonitoringMode? = null
 
   private val pendingWaypointTransitions = mutableMapOf<Long, PendingWaypointTransition>()
   private val waypointTransitionMutex = Mutex()
@@ -259,19 +264,12 @@ constructor(
       waypoints
     }
     if (
-        preferences.monitoring === MonitoringMode.Quiet &&
-            MessageLocation.ReportType.USER != trigger
+        preferences.monitoring === MonitoringMode.Paused &&
+            MessageLocation.ReportType.USER != trigger &&
+            sosState.reason == null
     ) {
       Timber.d("message suppressed by monitoring settings: quiet")
       return Result.failure(Exception("message suppressed by monitoring settings: quiet"))
-    }
-    if (
-        preferences.monitoring === MonitoringMode.Manual &&
-            MessageLocation.ReportType.USER != trigger &&
-            MessageLocation.ReportType.CIRCULAR != trigger
-    ) {
-      Timber.d("message suppressed by monitoring settings: manual")
-      return Result.failure(Exception("message suppressed by monitoring settings: manual"))
     }
 
     val message =
@@ -281,7 +279,7 @@ constructor(
                 battery = deviceMetricsProvider.batteryLevel
                 batteryStatus = deviceMetricsProvider.batteryStatus
                 conn = deviceMetricsProvider.connectionType.value
-                monitoringMode = preferences.monitoring
+                monitoringMode = reportedMonitoringMode ?: preferences.monitoring.legacy
                 source = location.provider
               }
             } else {
@@ -291,6 +289,8 @@ constructor(
               this.trigger = trigger
               trackerId = preferences.tid.toString()
               inregions = calculateInRegions(loadedWaypoints)
+              activity = activityDetector.classify(location).value
+              sosState.stamp(this)
             }
     Timber.v("Actually publishing location $location triggered by $trigger as message=$message")
     messageProcessor.queueMessageForSending(message)
@@ -359,7 +359,7 @@ constructor(
     waypointModel.lastTransition = transition
     waypointModel.lastTriggered = Instant.now()
     waypointsRepo.update(waypointModel, false)
-    if (preferences.monitoring === MonitoringMode.Quiet) {
+    if (preferences.monitoring === MonitoringMode.Paused) {
       Timber.d("message suppressed by monitoring settings: ${preferences.monitoring}")
       return false
     }

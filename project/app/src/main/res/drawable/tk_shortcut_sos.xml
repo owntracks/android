@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icon: red disc with the SOS mark -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval"><solid android:color="@color/tk_alert" /></shape>
+    </item>
+    <item android:drawable="@drawable/tk_ic_sos" android:top="10dp" android:bottom="10dp" android:left="10dp" android:right="10dp" />
+</layer-list>

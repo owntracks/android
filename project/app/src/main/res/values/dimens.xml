@@ -17,4 +17,8 @@
     <!-- Stroke width of the ring drawn around the currently-selected option in the
          map layer and monitoring mode bottom sheet pickers -->
     <dimen name="bottom_sheet_selected_option_ring_width">4dp</dimen>
+    <!-- People sheet collapsed: grabber + title + about two rows -->
+    <dimen name="people_sheet_peek">212dp</dimen>
+    <!-- Grabber (4dp) plus its top margin (8dp) above the sheet content -->
+    <dimen name="sheet_grabber_space">12dp</dimen>
 </resources>

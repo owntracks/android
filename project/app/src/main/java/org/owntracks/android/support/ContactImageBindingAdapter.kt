@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.scale
 import androidx.databinding.BindingAdapter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,14 +25,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.owntracks.android.R
 import org.owntracks.android.model.Contact
-import org.owntracks.android.support.widgets.TextDrawable
 import timber.log.Timber
 
 class ContactImageBindingAdapter
 @Inject
 constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     private val memoryCache: ContactBitmapAndNameMemoryCache,
 ) {
   @BindingAdapter(value = ["contact", "coroutineScope"])
@@ -107,15 +108,41 @@ constructor(
     }
   }
 
-  private fun getFallbackBitmap(text: String, colorKey: String): Bitmap =
-      drawableToBitmap(
-          TextDrawable.Builder()
-              .buildRoundRect(
-                  text,
-                  TextDrawable.ColorGenerator.MATERIAL.getColor(colorKey),
-                  faceDimensions,
-              ),
-      )
+  /** Trailkeep person marker: `tk_ink` disc with initials in `tk_paper`, Barlow Semi Condensed. */
+  @Suppress("UNUSED_PARAMETER")
+  private fun getFallbackBitmap(text: String, colorKey: String): Bitmap {
+    val size = faceDimensions.toFloat()
+    val bitmap = Bitmap.createBitmap(faceDimensions, faceDimensions, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = context.getColor(R.color.tk_ink)
+    canvas.drawCircle(size / 2, size / 2, size / 2, paint)
+    paint.color = context.getColor(R.color.tk_paper)
+    paint.typeface = ResourcesCompat.getFont(context, R.font.barlow_semi_condensed_bold)
+    paint.textSize = size * 0.4f
+    paint.textAlign = Paint.Align.CENTER
+    canvas.drawText(text, size / 2, size / 2 - (paint.descent() + paint.ascent()) / 2, paint)
+    return bitmap
+  }
+
+  /**
+   * The marker as drawn on the map: the face/initials bitmap plus a ring. `tk_moving` (3dp) when
+   * the person is driving, otherwise `tk_paper` (2dp) so the marker reads on any tiles.
+   */
+  suspend fun getMarkerBitmap(contact: Contact): Bitmap {
+    val face = getBitmapFromCache(contact)
+    val density = context.resources.displayMetrics.density
+    val driving = contact.activity == "vehicle"
+    val ring = (if (driving) 3 else 2) * density
+    val size = (face.width + 2 * ring).toInt()
+    val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(out)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = context.getColor(if (driving) R.color.tk_moving else R.color.tk_paper)
+    canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+    canvas.drawBitmap(face, ring, ring, null)
+    return out
+  }
 
   private fun getRoundedShape(bitmap: Bitmap): Bitmap {
     val output = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)

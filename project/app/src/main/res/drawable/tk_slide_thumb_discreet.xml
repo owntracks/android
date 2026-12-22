@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Discreet countdown knob: grey disc with a dark × -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="56dp" android:height="56dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/tk_discreet_text" />
+        </shape>
+    </item>
+    <item android:width="24dp" android:height="24dp" android:gravity="center">
+        <vector android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:strokeColor="#000000" android:strokeWidth="3" android:strokeLineCap="round"
+                android:pathData="M6,6L18,18M18,6L6,18" />
+        </vector>
+    </item>
+</layer-list>

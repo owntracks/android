@@ -47,7 +47,7 @@ class IntentTests :
 
     waitUntilActivityVisible()
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    waitAndClickWithMinVisibility(R.id.rowTrackingAuto)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
     mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }
@@ -91,7 +91,7 @@ class IntentTests :
     onView(ViewMatchers.withId(R.id.menu_monitoring))
         .check(
             ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_pause_36),
+                withActionIconDrawable(R.drawable.ic_baseline_settings_24),
             ),
         )
   }
@@ -130,7 +130,7 @@ class IntentTests :
         prefs.getString(Preferences::intentAuthKey.name, null)
             ?: throw IllegalStateException("intentAuthKey not set")
 
-    // setupTestActivity starts in Quiet (stop icon); cycling should advance to Manual (pause icon)
+    // setupTestActivity starts in Quiet (stop icon); cycling should advance to Manual (settings icon)
     app.sendBroadcast(
         Intent(app, ExternalIntentReceiver::class.java).apply {
           action = BackgroundService.INTENT_ACTION_CHANGE_MONITORING
@@ -144,7 +144,7 @@ class IntentTests :
     onView(ViewMatchers.withId(R.id.menu_monitoring))
         .check(
             ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_pause_36),
+                withActionIconDrawable(R.drawable.ic_baseline_settings_24),
             ),
         )
   }
@@ -217,7 +217,7 @@ class IntentTests :
 
     waitUntilActivityVisible()
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    waitAndClickWithMinVisibility(R.id.rowTrackingAuto)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
     mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }
@@ -252,7 +252,7 @@ class IntentTests :
 
     waitUntilActivityVisible()
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    waitAndClickWithMinVisibility(R.id.rowTrackingAuto)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
     mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }

@@ -80,7 +80,7 @@ class LocationProcessorTest {
           on { ignoreInaccurateLocations } doReturn 0
           on { discardNetworkLocationThresholdSeconds } doReturn 0
           on { fusedRegionDetection } doReturn false
-          on { monitoring } doReturn MonitoringMode.Significant
+          on { monitoring } doReturn MonitoringMode.SignificantChanges
           on { tid } doReturn StringMaxTwoAlphaNumericChars("AB")
         }
     val messageProcessor = mock<MessageProcessor>()
@@ -92,6 +92,8 @@ class LocationProcessorTest {
             InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
             mock<DeviceMetricsProvider>(),
             mock<WifiInfoProvider>(),
+            ActivityDetector(mock<Context>()),
+            mock<SosState>(),
             this,
             Dispatchers.Unconfined,
             SimpleIdlingResource("publishResponseMessageIdlingResource", false),
@@ -136,7 +138,7 @@ class LocationProcessorTest {
           on { ignoreInaccurateLocations } doReturn 0
           on { discardNetworkLocationThresholdSeconds } doReturn discardThresholdSeconds
           on { fusedRegionDetection } doReturn false
-          on { monitoring } doReturn MonitoringMode.Significant
+          on { monitoring } doReturn MonitoringMode.SignificantChanges
           on { tid } doReturn StringMaxTwoAlphaNumericChars("AB")
         }
     return LocationProcessor(
@@ -146,6 +148,8 @@ class LocationProcessorTest {
         InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
         mock<DeviceMetricsProvider>(),
         mock<WifiInfoProvider>(),
+        ActivityDetector(mock<Context>()),
+        mock<SosState>(),
         this,
         Dispatchers.Unconfined,
         SimpleIdlingResource("publishResponseMessageIdlingResource", false),
@@ -291,7 +295,7 @@ class LocationProcessorTest {
       waypointsRepo: WaypointsRepo,
       locationRepo: LocationRepo = LocationRepo(),
       dwellSeconds: Int = 0,
-      monitoringMode: MonitoringMode = MonitoringMode.Significant,
+      monitoringMode: MonitoringMode = MonitoringMode.SignificantChanges,
       ioDispatcher: CoroutineDispatcher = StandardTestDispatcher(testScheduler),
   ): LocationProcessor {
     val preferences =
@@ -319,6 +323,8 @@ class LocationProcessorTest {
         waypointsRepo,
         mock<DeviceMetricsProvider>(),
         mock<WifiInfoProvider>(),
+        ActivityDetector(mock<Context>()),
+        mock<SosState>(),
         this,
         ioDispatcher,
         SimpleIdlingResource("publishResponseMessageIdlingResource", false),
@@ -542,7 +548,7 @@ class LocationProcessorTest {
       }
 
   @Test
-  fun `manual mode still publishes user location and commits transition while suppressing ping`() =
+  fun `manual mode publishes user location, ping and transitions`() =
       runTest {
         val waypointsRepo =
             CopyingWaypointsRepo(listOf(homeWaypoint(Geofence.GEOFENCE_TRANSITION_EXIT)))
@@ -565,8 +571,10 @@ class LocationProcessorTest {
         val locations = queuedMessages.filterIsInstance<MessageLocation>()
         assertEquals(1, transitions.size)
         assertEquals(Geofence.GEOFENCE_TRANSITION_ENTER, transitions.single().getTransition())
-        assertEquals(1, locations.size)
-        assertEquals(MessageLocation.ReportType.USER, locations.single().trigger)
-        assertEquals(listOf("Home"), locations.single().inregions)
+        assertEquals(
+            listOf(MessageLocation.ReportType.USER, MessageLocation.ReportType.PING),
+            locations.map { it.trigger },
+        )
+        assertEquals(listOf("Home"), locations.first().inregions)
       }
 }

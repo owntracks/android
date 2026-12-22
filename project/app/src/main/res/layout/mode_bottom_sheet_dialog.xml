@@ -4,10 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.LinearLayoutCompat
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:paddingBottom="24dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -16,147 +17,169 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="12dp"
-            android:text="@string/monitoringModeDialogTitle"
+            android:text="@string/trackingModeTitle"
             android:textStyle="bold" />
 
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <LinearLayout
+            android:id="@+id/rowTrackingAuto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:orientation="horizontal">
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/fabTrackingAuto"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_button"
+                android:backgroundTint="@color/primary_dark"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_step_forward_2"
+                app:tint="@android:color/white" />
 
-            <androidx.appcompat.widget.LinearLayoutCompat
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/fabMonitoringModeSignificantChanges"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:layout_margin="12dp"
-                    android:background="@drawable/round_button"
-                    android:backgroundTint="@color/primary_dark"
-                    android:src="@drawable/ic_baseline_play_arrow_36" />
-
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogSignificantTitle"
-                    android:textAlignment="center"
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingAuto"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogSignificantDescription"
-                    android:textAlignment="center" />
-            </androidx.appcompat.widget.LinearLayoutCompat>
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingAutoDescription" />
+            </LinearLayout>
+        </LinearLayout>
 
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/fabMonitoringModeMove"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:layout_margin="12dp"
-                    android:background="@drawable/round_button"
-                    android:backgroundTint="@color/primary_dark"
-                    android:src="@drawable/ic_step_forward_2" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogMoveTitle"
-                    android:textAlignment="center"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogMoveDescription"
-                    android:textAlignment="center" />
-            </androidx.appcompat.widget.LinearLayoutCompat>
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.appcompat.widget.LinearLayoutCompat
+        <LinearLayout
+            android:id="@+id/rowTrackingManual"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:orientation="horizontal">
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
-            <androidx.appcompat.widget.LinearLayoutCompat
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/fabTrackingManual"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_button"
+                android:backgroundTint="@color/primary_dark"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_baseline_settings_24"
+                app:tint="@android:color/white" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/fabMonitoringModeManual"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:layout_margin="12dp"
-                    android:background="@drawable/round_button"
-                    android:backgroundTint="@color/primary_dark"
-                    android:src="@drawable/ic_baseline_pause_36" />
-
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogManualTitle"
-                    android:textAlignment="center"
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingManual"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogManualDescription"
-                    android:textAlignment="center" />
-            </androidx.appcompat.widget.LinearLayoutCompat>
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingManualDescription" />
+            </LinearLayout>
+        </LinearLayout>
 
-            <androidx.appcompat.widget.LinearLayoutCompat
+        <LinearLayout
+            android:id="@+id/rowTrackingBatterySaver"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/fabTrackingBatterySaver"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/round_button"
+                android:backgroundTint="@color/primary_dark"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_baseline_battery_std_24"
+                app:tint="@android:color/white" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/fabMonitoringModeQuiet"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
-                    android:layout_margin="12dp"
-                    android:background="@drawable/round_button"
-                    android:backgroundTint="@color/primary_dark"
-                    android:src="@drawable/ic_baseline_stop_36" />
-
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogQuietTitle"
-                    android:textAlignment="center"
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingBatterySaver"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/monitoringModeDialogQuietDescription"
-                    android:textAlignment="center" />
-            </androidx.appcompat.widget.LinearLayoutCompat>
+                    android:layout_height="wrap_content"
+                    android:text="@string/trackingBatterySaverDescription" />
+            </LinearLayout>
+        </LinearLayout>
 
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/batterySaverSubModes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="76dp"
+            android:layout_marginEnd="12dp"
+            app:selectionRequired="false"
+            app:singleSelection="true">
 
-        </androidx.appcompat.widget.LinearLayoutCompat>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonTrackingSignificantChanges"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/trackingSignificantChanges" />
 
-    </androidx.appcompat.widget.LinearLayoutCompat>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonTrackingEvery15Minutes"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/trackingEvery15Minutes" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonTrackingPaused"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/trackingPaused" />
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

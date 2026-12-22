@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SOS countdown: full red, the number, a huge "Send now", and a slide to cancel at the bottom -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sosCountdownRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tk_alert"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/sosCountdownTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/barlow_semi_condensed_bold"
+        android:gravity="center"
+        android:text="@string/sosCountdownTitle"
+        android:textColor="@color/tk_on_alert"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/sosCountdownSeconds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="assertive"
+        android:fontFamily="@font/barlow_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textColor="@color/tk_on_alert"
+        android:textSize="120sp" />
+
+    <TextView
+        android:id="@+id/sosCountdownBodyText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/barlow_regular"
+        android:gravity="center"
+        android:text="@string/sosCountdownBody"
+        android:textColor="@color/tk_on_alert"
+        android:textSize="18sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/sosSendNow"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginTop="40dp"
+        android:fontFamily="@font/barlow_bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/sosSendNow"
+        android:textAllCaps="false"
+        android:textColor="@color/tk_alert"
+        android:textSize="26sp"
+        app:backgroundTint="@color/tk_on_alert"
+        app:cornerRadius="24dp" />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/sosSlideLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/barlow_semi_condensed_bold"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:text="@string/sosSlideToCancel"
+        android:textColor="@color/tk_on_alert"
+        android:textSize="18sp" />
+
+    <SeekBar
+        android:id="@+id/sosSlideToCancel"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/tk_slide_track"
+        android:contentDescription="@string/sosSlideToCancel"
+        android:max="100"
+        android:paddingStart="36dp"
+        android:paddingEnd="36dp"
+        android:progressDrawable="@android:color/transparent"
+        android:splitTrack="false"
+        android:thumb="@drawable/tk_slide_thumb"
+        android:thumbOffset="28dp" />
+</LinearLayout>

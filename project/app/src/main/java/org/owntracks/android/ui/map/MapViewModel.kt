@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import org.owntracks.android.BR
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
+import org.owntracks.android.net.trailkeep.TrailkeepApi
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
@@ -122,6 +123,17 @@ constructor(
   }
 
   val allContacts = contactsRepo.all
+
+  // Group switcher: usernames to show (null = everyone in all my groups)
+  private val mutableVisibleUsernames = MutableStateFlow<Set<String>?>(null)
+  val visibleUsernames: StateFlow<Set<String>?> = mutableVisibleUsernames
+
+  fun setVisibleUsernames(usernames: Set<String>?) {
+    mutableVisibleUsernames.value = usernames
+  }
+
+  fun isVisible(contact: Contact): Boolean =
+      mutableVisibleUsernames.value?.contains(TrailkeepApi.usernameOf(contact.id)) ?: true
   val contactUpdatedEvent: Flow<ContactsRepoChange> = contactsRepo.repoChangedEvent
 
   val scope: CoroutineScope

@@ -19,8 +19,9 @@ internal class ContactsAdapter(
 
   private val sortedListCallback =
       object : SortedList.Callback<Contact>() {
+        // People in SOS first, then most recently seen
         override fun compare(o1: Contact, o2: Contact): Int =
-            o2.locationTimestamp.compareTo(o1.locationTimestamp)
+            compareValuesBy(o2, o1, Contact::sos, Contact::locationTimestamp)
 
         override fun onInserted(position: Int, count: Int) {
           notifyItemRangeInserted(position, count)
@@ -84,15 +85,18 @@ internal class ContactsAdapter(
   }
 
   fun updateContact(contact: Contact) {
-    contactList.indexOf(contact).run {
-      if (this == SortedList.INVALID_POSITION) {
-        Timber.v("Attempted to update contact ${contact.id} but it was not found in the adapter")
-        return
-      }
-      contactList.updateItemAt(this, contact).also {
-        Timber.v("Updated contact: $it at index $this")
-      }
+    // The contact was mutated in place, so its sort keys may have changed: a binary search could
+    // miss it and updateItemAt would not move it. Find it by id, then remove and re-insert.
+    val index = (0 until contactList.size()).firstOrNull { contactList[it].id == contact.id }
+    if (index == null) {
+      Timber.v("Attempted to update contact ${contact.id} but it was not found in the adapter")
+      return
     }
+    contactList.beginBatchedUpdates()
+    contactList.removeItemAt(index)
+    contactList.add(contact)
+    contactList.endBatchedUpdates()
+    Timber.v("Updated contact: ${contact.id}")
   }
 
   fun clearAll() {

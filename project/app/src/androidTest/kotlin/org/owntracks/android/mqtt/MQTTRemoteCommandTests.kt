@@ -93,7 +93,7 @@ class MQTTRemoteCommandTests :
       mockLocationProviderClient.setLocation(52.0, 1.0)
     }
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
     listOf(MessageCmd().apply { action = CommandAction.REPORT_LOCATION })
@@ -132,7 +132,7 @@ class MQTTRemoteCommandTests :
     }
 
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
@@ -181,7 +181,7 @@ class MQTTRemoteCommandTests :
     }
 
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
@@ -252,7 +252,7 @@ class MQTTRemoteCommandTests :
     }
 
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
@@ -292,7 +292,7 @@ class MQTTRemoteCommandTests :
     }
 
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     openDrawer()
     clickOn(R.string.title_activity_waypoints)
@@ -417,7 +417,7 @@ class MQTTRemoteCommandTests :
       mockLocationProviderClient.setLocation(52.0, 1.0)
     }
     clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
     listOf(MessageCmd().apply { action = CommandAction.STATUS })

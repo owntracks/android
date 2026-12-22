@@ -37,6 +37,9 @@ internal constructor(
 
   abstract fun updateCamera(latLng: LatLng)
 
+  /** Zoom out to fit everyone ("Everyone" view). */
+  abstract fun showAll(points: List<LatLng>)
+
   abstract fun updateMarkerOnMap(id: String, latLng: LatLng, image: Bitmap)
 
   abstract fun removeMarkerFromMap(id: String)
@@ -107,6 +110,7 @@ internal constructor(
       lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
           updateAllMarkers(allContacts.values.toSet())
+          launch { visibleUsernames.collect { updateAllMarkers(allContacts.values.toSet()) } }
           launch { mapCenter.collect { updateCamera(it) } }
           launch {
             contactUpdatedEvent.collect {
@@ -158,11 +162,16 @@ internal constructor(
   }
 
   private fun updateAllMarkers(contacts: Set<Contact>) {
-    currentMarkersOnMap().subtract(contacts.map { it.id }.toSet()).forEach(::removeMarkerFromMap)
-    contacts.forEach(::updateMarkerForContact)
+    val visible = contacts.filter(viewModel::isVisible)
+    currentMarkersOnMap().subtract(visible.map { it.id }.toSet()).forEach(::removeMarkerFromMap)
+    visible.forEach(::updateMarkerForContact)
   }
 
   private fun updateMarkerForContact(contact: Contact) {
+    if (!viewModel.isVisible(contact)) {
+      removeMarkerFromMap(contact.id)
+      return
+    }
     if (contact.latLng == null) {
       Timber.w("unable to update marker for $contact. no location")
       return
@@ -170,7 +179,7 @@ internal constructor(
     Timber.v("updating marker for contact: ${contact.id}")
     lifecycleScope.launch {
       contactImageBindingAdapter.run {
-        updateMarkerOnMap(contact.id, contact.latLng!!, getBitmapFromCache(contact))
+        updateMarkerOnMap(contact.id, contact.latLng!!, getMarkerBitmap(contact))
       }
       if (contact == viewModel.currentContact.value) {
         viewModel.refreshGeocodeForContact(contact)

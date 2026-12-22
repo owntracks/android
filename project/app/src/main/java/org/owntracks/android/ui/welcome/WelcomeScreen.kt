@@ -37,7 +37,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -104,8 +103,8 @@ fun WelcomeScreen(uiState: WelcomeUiState, actions: WelcomeActions, modifier: Mo
 
   Scaffold(
       modifier = modifier,
-      containerColor = colorResource(R.color.OTPrimaryBlue),
-      contentColor = Color.White,
+      containerColor = colorResource(R.color.tk_paper),
+      contentColor = colorResource(R.color.tk_ink),
       contentWindowInsets = WindowInsets.safeDrawing,
       snackbarHost = { SnackbarHost(snackbarHostState) },
   ) { innerPadding ->
@@ -137,8 +136,8 @@ private fun WelcomeButton(@StringRes label: Int, onClick: () -> Unit, testTag: S
       modifier = Modifier.fillMaxWidth().testTag(testTag),
       colors =
           ButtonDefaults.buttonColors(
-              containerColor = colorResource(R.color.OTAccent),
-              contentColor = Color.White,
+              containerColor = colorResource(R.color.tk_overprint),
+              contentColor = colorResource(R.color.tk_on_overprint),
           ),
   ) {
     Text(stringResource(label))
@@ -157,7 +156,7 @@ private fun PageIndicator(pageCount: Int, currentPage: Int) {
           Modifier.padding(horizontal = 5.dp)
               .size(12.dp)
               .alpha(if (page == currentPage) 1f else 0.5f)
-              .background(Color.White, CircleShape),
+              .background(colorResource(R.color.tk_overprint), CircleShape),
       )
     }
   }
@@ -330,8 +329,8 @@ private fun WelcomeOutlinedButton(
   OutlinedButton(
       onClick = onClick,
       modifier = if (testTag != null) Modifier.testTag(testTag) else Modifier,
-      border = BorderStroke(1.dp, Color.White),
-      colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+      border = BorderStroke(1.dp, colorResource(R.color.tk_line_strong)),
+      colors = ButtonDefaults.outlinedButtonColors(contentColor = colorResource(R.color.tk_ink)),
   ) {
     Text(stringResource(label))
   }

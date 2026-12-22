@@ -214,6 +214,11 @@ internal constructor(
     googleMap?.moveCamera(CameraUpdateFactory.newLatLng(latLng.toGMSLatLng()))
   }
 
+  // shortcut: centres on the first point only; Trailkeep ships the OSM flavor, upgrade if gms returns
+  override fun showAll(points: List<LatLng>) {
+    points.firstOrNull()?.let(::updateCamera)
+  }
+
   override fun updateMarkerOnMap(id: String, latLng: LatLng, image: Bitmap) {
     googleMap?.run { // If we don't have a google Map, we can't add markers to it
       markersOnMap

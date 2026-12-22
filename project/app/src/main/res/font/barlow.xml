@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trailkeep interface face. Barlow, SIL Open Font License (see android/third-party-licenses). -->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font app:font="@font/barlow_regular" app:fontStyle="normal" app:fontWeight="400" />
+    <font app:font="@font/barlow_medium" app:fontStyle="normal" app:fontWeight="500" />
+    <font app:font="@font/barlow_semibold" app:fontStyle="normal" app:fontWeight="600" />
+    <font app:font="@font/barlow_bold" app:fontStyle="normal" app:fontWeight="700" />
+</font-family>

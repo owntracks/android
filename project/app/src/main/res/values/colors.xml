@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Trailkeep design tokens: https://claude.ai/code/artifact/a1cc3e6c-c890-41ce-b7dc-0c62dca14428 -->
+    <color name="tk_paper">#FFFFFF</color>
+    <color name="tk_fog">#EEF0F2</color>
+    <color name="tk_line">#C3C9D0</color>
+    <color name="tk_line_strong">#6B7480</color>
+    <color name="tk_ink">#000000</color>
+    <color name="tk_ink_muted">#4A525C</color>
+    <color name="tk_overprint">#B0207A</color>
+    <color name="tk_on_overprint">#FFFFFF</color>
+    <color name="tk_moving">#1F5FD1</color>
+    <color name="tk_alert">#C8102E</color>
+    <color name="tk_on_alert">#FFFFFF</color>
+    <color name="sos_scrim">#B3000000</color>
+    <color name="tk_warn">#8A5300</color>
     <color name="ic_launcher_background">#3F72B5</color>
     <color name="log_debug_tag_color">#616161</color>
     <color name="log_error_tag_color">#b00020</color>
@@ -7,12 +21,15 @@
     <color name="log_warning_tag_color">#7a6200</color>
     <!-- https://paletton.com/#uid=53D0n0kmN-+hrHfkdDlptylsRwF -->
 
-    <color name="OTPrimaryBlue">#3f72b5</color>
+    <color name="OTPrimaryBlue">@color/tk_overprint</color>
     <color name="OTDarkerBlue">#305e9f</color>
-    <color name="OTAccent">#31aba6</color>
+    <color name="OTAccent">@color/tk_overprint</color>
     <color name="MapRegion">#40ffaa00</color>
     <color name="BlueDot">#4285f4</color>
-    <color name="fabMyLocationBackground">#ffffffff</color>
+    <color name="fabMyLocationBackground">@color/tk_paper</color>
     <color name="fabMyLocationForegroundActiveTint">@color/BlueDot</color>
     <color name="fabMyLocationForegroundInActiveTint">#ff3e4245</color>
+    <!-- Discreet SOS countdown (tile, shortcut): same in light and dark, meant to look like nothing much -->
+    <color name="tk_discreet_text">#7D8894</color>
+    <color name="tk_discreet_surface">#1F252C</color>
 </resources>

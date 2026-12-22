@@ -119,7 +119,7 @@ class ImportExportTest {
       assertEquals(60, locatorInterval)
       assertEquals(LocatorPriority.LowPower, locatorPriority)
       assertEquals(ConnectionMode.MQTT, mode)
-      assertEquals(MonitoringMode.Significant, monitoring)
+      assertEquals(MonitoringMode.SignificantChanges, monitoring)
       assertEquals(10, moveModeLocatorInterval)
       assertEquals(MqttProtocolLevel.MQTT_3_1, mqttProtocolLevel)
       assert(!notificationHigherPriority)
@@ -161,7 +161,7 @@ class ImportExportTest {
       locatorInterval = 60
       locatorPriority = null
       mode = ConnectionMode.MQTT
-      monitoring = MonitoringMode.Significant
+      monitoring = MonitoringMode.SignificantChanges
       moveModeLocatorInterval = 10
       mqttProtocolLevel = MqttProtocolLevel.MQTT_3_1
       notificationHigherPriority = false

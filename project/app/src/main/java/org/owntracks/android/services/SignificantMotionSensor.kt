@@ -31,6 +31,8 @@ class SignificantMotionSensor(
     private val requirementsChecker: RequirementsChecker,
     private val locationCallback: LocationCallback,
     private val looper: Looper,
+    /** Auto mode's wake-up: called instead of the experimental single-fix request */
+    private val onAutoMotion: () -> Unit,
 ) {
   private val sensorManager by lazy {
     context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -57,11 +59,13 @@ class SignificantMotionSensor(
    */
   fun setup() {
     if (
-        !preferences.experimentalFeatures.contains(
-            Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION,
-        )
+        preferences.monitoring != MonitoringMode.Auto &&
+            !preferences.experimentalFeatures.contains(
+                Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION,
+            )
     ) {
-      Timber.d("Significant motion sensor disabled (experimental feature not enabled)")
+      Timber.d("Significant motion sensor not needed (not Auto, experimental feature not enabled)")
+      cancel()
       return
     }
     significantMotionSensor?.let { sensor ->
@@ -106,22 +110,22 @@ class SignificantMotionSensor(
   /**
    * Called when significant motion is detected. Requests a high-accuracy GPS location if enough
    * time has passed since the last request (rate limited based on
-   * pegLocatorFastestIntervalToInterval, locatorInterval and moveModeLocatorInterval). Always
-   * re-registers the trigger listener (since TYPE_SIGNIFICANT_MOTION is a one-shot sensor).
+   * pegLocatorFastestIntervalToInterval and locatorInterval). In Auto it only wakes tracking.
+   * Always re-registers the trigger listener (since TYPE_SIGNIFICANT_MOTION is a one-shot
+   * sensor).
    */
   private fun onSignificantMotionDetected() {
     // Re-register the trigger listener first (TYPE_SIGNIFICANT_MOTION is a one-shot sensor)
     // We do this regardless of rate limiting so we don't miss future motion events
     setup()
+    if (preferences.monitoring == MonitoringMode.Auto) {
+      onAutoMotion()
+      return
+    }
 
     // Rate limit: use the same interval logic as BackgroundService location requests
     val now = SystemClock.elapsedRealtime()
-    val intervalSeconds =
-        if (preferences.monitoring == MonitoringMode.Move) {
-          preferences.moveModeLocatorInterval
-        } else {
-          preferences.locatorInterval
-        }
+    val intervalSeconds = preferences.locatorInterval
     val minIntervalMs =
         if (preferences.pegLocatorFastestIntervalToInterval) {
           TimeUnit.SECONDS.toMillis(intervalSeconds.toLong())

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map controls: paper pill with a hairline, matching the sheet and the FABs -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tk_paper" />
+    <stroke android:width="1dp" android:color="@color/tk_line" />
+    <corners android:radius="12dp" />
+</shape>

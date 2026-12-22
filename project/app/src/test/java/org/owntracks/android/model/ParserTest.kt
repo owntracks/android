@@ -59,7 +59,7 @@ class ParserTest {
         batteryStatus = BatteryStatus.CHARGING
         bssid = "12:34:56:78"
         conn = "TestConn"
-        monitoringMode = MonitoringMode.Significant
+        monitoringMode = MonitoringMode.SignificantChanges
         ssid = "Wifi SSID"
       }
   private val messageLocation =

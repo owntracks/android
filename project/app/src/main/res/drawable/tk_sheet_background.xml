@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trailkeep bottom sheet: paper with radius-sheet (20dp) top corners -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tk_paper" />
+    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+</shape>

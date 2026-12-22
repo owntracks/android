@@ -291,6 +291,8 @@ dependencies {
   // Connectivity
   implementation(libs.paho.mqttclient)
   implementation(libs.okhttp)
+  implementation(libs.zxing.core) // QR codes for invites; offline library, no Google services
+  implementation(libs.zxing.embedded) // in-app QR scanner (camera + ZXing), no Google services
 
   // Utility libraries
   implementation(libs.bundles.hilt)

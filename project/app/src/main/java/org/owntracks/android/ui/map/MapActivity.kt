@@ -1,5 +1,6 @@
 package org.owntracks.android.ui.map
 
+import android.Manifest
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -7,6 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
+import android.transition.TransitionManager
+import android.transition.AutoTransition
 import android.content.res.ColorStateList
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -37,6 +41,7 @@ import androidx.core.graphics.Insets
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.widget.ImageViewCompat
@@ -63,12 +68,21 @@ import javax.inject.Named
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
+import org.owntracks.android.BuildConfig
 import org.owntracks.android.databinding.UiMapBinding
 import org.owntracks.android.location.roundForDisplay
 import org.owntracks.android.model.Contact
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
+import androidx.recyclerview.widget.LinearLayoutManager
+import org.owntracks.android.ui.contacts.AdapterClickListener
+import org.owntracks.android.ui.contacts.ContactsAdapter
+import org.owntracks.android.data.repos.ContactsRepoChange
+import org.owntracks.android.services.ActivityDetector
 import org.owntracks.android.services.BackgroundService
+import org.owntracks.android.services.SosReason
+import org.owntracks.android.services.SosState
+import org.owntracks.android.ui.sos.SosCountdownActivity
 import org.owntracks.android.services.BackgroundService.Companion.BACKGROUND_LOCATION_RESTRICTION_NOTIFICATION_TAG
 import org.owntracks.android.support.ContactImageBindingAdapter
 import org.owntracks.android.support.RequirementsChecker
@@ -116,8 +130,19 @@ class MapActivity :
           ::backgroundLocationPermissionGranted,
           ::backgroundLocationPermissionDenied,
       )
+  // Step detector for walking/driving detection (Trailkeep). Optional: without it, speed only.
+  private val activityRecognitionRequester =
+      registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) activityDetector.start()
+      }
   private var service: BackgroundService? = null
   private var bottomSheetBehavior: BottomSheetBehavior<LinearLayoutCompat>? = null
+  // One sheet, two modes: People (no one selected, list of everyone) and Person (details).
+  // Switching mode swaps content and collapsed height; the sheet itself never leaves the screen.
+  private var peopleMode = true
+  private lateinit var peopleAdapter: ContactsAdapter
+  private lateinit var groupSwitcher: GroupSwitcher
+  private val qrScanner = QrScanner(this, { preferences }) { groupSwitcher.refresh() }
   private var systemBarInsets: Insets = Insets.NONE
   private var mapViewportPadding: Insets = Insets.NONE
   private var bottomSheetBasePeekHeight: Int = 0
@@ -155,7 +180,19 @@ class MapActivity :
 
   @Inject lateinit var preferences: Preferences
 
+  @Inject lateinit var activityDetector: ActivityDetector
+
   @Inject lateinit var drawerProvider: DrawerProvider
+
+  @Inject lateinit var sosState: SosState
+
+  @Inject lateinit var crashMonitor: org.owntracks.android.services.CrashMonitor
+
+  @Inject lateinit var sosSiren: org.owntracks.android.services.SosSiren
+
+  private var sosBannerHeight = 0
+
+  private var tour: TourOverlay? = null
 
   private val serviceConnection =
       object : ServiceConnection {
@@ -201,6 +238,7 @@ class MapActivity :
                     object : BottomSheetBehavior.BottomSheetCallback() {
                       override fun onStateChanged(bottomSheet: View, newState: Int) {
                         updateMapLayoutForInsets(newState)
+                        updateBackPressedEnabled()
                       }
 
                       override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -209,6 +247,35 @@ class MapActivity :
                     },
                 )
               }
+          peopleAdapter =
+              ContactsAdapter(
+                  object : AdapterClickListener<Contact> {
+                    override fun onClick(item: Contact, view: View, longClick: Boolean) {
+                      viewModel.setLiveContact(item.id)
+                    }
+                  },
+                  viewModel.scope,
+              )
+          everyoneButton.setOnClickListener { showEveryone() }
+          sosButton.setOnClickListener { SosCountdownActivity.start(this@MapActivity) }
+          SosCountdownActivity.publishShortcut(this@MapActivity)
+          sosImSafeButton.setOnClickListener { sosState.end() }
+          sosSirenButton.setOnClickListener { sosSiren.toggleSiren() }
+          // The controls below the banner move with its height (it wraps on narrow screens)
+          sosBanner.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (sosBanner.height != sosBannerHeight) {
+              sosBannerHeight = sosBanner.height
+              sosBanner.post { updateMapLayoutForInsets() }
+            }
+          }
+          groupSwitcher =
+              GroupSwitcher(this@MapActivity, preferences, groupButton, peopleInviteButton, qrScanner::scan) {
+                viewModel.setVisibleUsernames(it)
+                refreshPeopleList()
+              }
+          peopleInviteButton.setOnClickListener { groupSwitcher.invite() }
+          peopleList.layoutManager = LinearLayoutManager(this@MapActivity)
+          peopleList.adapter = peopleAdapter
           contactPeek.contactRow.setOnClickListener(this@MapActivity)
           contactPeek.contactRow.setOnLongClickListener(this@MapActivity)
           contactClearButton.setOnClickListener { viewModel.onClearContactClicked() }
@@ -307,24 +374,35 @@ class MapActivity :
 
     backPressedCallback =
         onBackPressedDispatcher.addCallback(this, false) {
-          when (bottomSheetBehavior?.state) {
-            BottomSheetBehavior.STATE_COLLAPSED -> {
-              setBottomSheetHidden()
+          when {
+            bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED ->
+                bottomSheetBehavior?.state = BottomSheetBehavior.STATE_COLLAPSED
+            !peopleMode -> {
+              viewModel.onMapClick() // back from a person to everyone...
+              showEveryone() // ...and ease out so everyone is in view
             }
-            BottomSheetBehavior.STATE_EXPANDED -> {
-              setBottomSheetCollapsed()
-            }
-            else -> {
-              // If the bottom sheet is hidden, we can just finish the activity
-              if (bottomSheetBehavior?.state == BottomSheetBehavior.STATE_HIDDEN) {
-                finish()
-              } else {
-                setBottomSheetHidden()
-              }
-            }
+            else -> finish()
           }
         }
     setBottomSheetHidden()
+
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch {
+          sosSiren.sounding.collect {
+            binding.sosSirenButton.setText(if (it) R.string.sosStopAlarm else R.string.sosSoundAlarm)
+          }
+        }
+        sosState.active.collect { reason ->
+          binding.sosBannerText.setText(
+              if (reason == null || reason == SosReason.MANUAL) R.string.sosBanner else R.string.sosBannerBeacon,
+          )
+          binding.sosBanner.isVisible = reason != null
+          binding.sosButton.isVisible = reason == null
+          updateMapLayoutForInsets()
+        }
+      }
+    }
 
     viewModel.apply {
       lifecycleScope.launch {
@@ -352,6 +430,24 @@ class MapActivity :
                 }
               }
             }
+          }
+        }
+      }
+      lifecycleScope.launch {
+        repeatOnLifecycle(Lifecycle.State.STARTED) {
+          refreshPeopleList()
+          contactUpdatedEvent.collect {
+            when (it) {
+              is ContactsRepoChange.ContactAdded ->
+                  if (isVisible(it.contact)) peopleAdapter.addContact(it.contact)
+              is ContactsRepoChange.ContactRemoved -> peopleAdapter.removeContact(it.contact)
+              is ContactsRepoChange.ContactLocationUpdated ->
+                  if (isVisible(it.contact)) peopleAdapter.updateContact(it.contact)
+              is ContactsRepoChange.ContactCardUpdated ->
+                  if (isVisible(it.contact)) peopleAdapter.updateContact(it.contact)
+              is ContactsRepoChange.AllCleared -> peopleAdapter.clearAll()
+            }
+            updatePeopleEmpty()
           }
         }
       }
@@ -386,6 +482,7 @@ class MapActivity :
     }
 
     startService(this)
+    handleIntentExtras(intent) // e.g. a friend's SOS notification opened the app
 
     // We've been started in the foreground, so cancel the background restriction notification
     NotificationManagerCompat.from(this).cancel(BACKGROUND_LOCATION_RESTRICTION_NOTIFICATION_TAG, 0)
@@ -680,6 +777,7 @@ class MapActivity :
       orientationSensor?.run { Timber.d("Got a rotation vector sensor") }
     }
     super.onResume()
+    groupSwitcher.refresh() // also hides groups/invites when the server isn't a Trailkeep server
     updateMonitoringModeMenu()
     viewModel.updateMyLocationStatus()
     drawerProvider.updateHighlight()
@@ -708,6 +806,16 @@ class MapActivity :
     if (checkAndRequestLocationServicesEnabled(false)) {
       viewModel.requestLocationUpdatesForBlueDot()
     }
+    // Last in the chain. Ask once; after a "no", rationale becomes true and we stop asking. A
+    // permanent "no" makes launch() return at once without a dialog, so no early return here.
+    if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) !=
+                PackageManager.PERMISSION_GRANTED &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.ACTIVITY_RECOGNITION)
+    ) {
+      activityRecognitionRequester.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+    }
   }
 
   private fun handleIntentExtras(intent: Intent) {
@@ -731,6 +839,8 @@ class MapActivity :
   override fun onCreateOptionsMenu(menu: Menu): Boolean {
     val inflater = menuInflater
     inflater.inflate(R.menu.activity_map, menu)
+    if (BuildConfig.DEBUG) menu.add(Menu.NONE, MENU_CRASH_TEST, 200, R.string.crashTestMenu)
+    menu.findItem(R.id.menu_fall_everywhere)?.isChecked = crashMonitor.everywhere
     this.menu = menu
     updateMonitoringModeMenu()
     viewModel.updateMyLocationStatus()
@@ -739,25 +849,24 @@ class MapActivity :
 
   private fun updateMonitoringModeMenu() {
     menu?.findItem(R.id.menu_monitoring)?.run {
-      when (preferences.monitoring) {
-        MonitoringMode.Quiet -> {
-          setIcon(R.drawable.ic_baseline_stop_36)
-          setTitle(R.string.monitoring_quiet)
-        }
-        MonitoringMode.Manual -> {
-          setIcon(R.drawable.ic_baseline_pause_36)
-          setTitle(R.string.monitoring_manual)
-        }
-        MonitoringMode.Significant -> {
-          setIcon(R.drawable.ic_baseline_play_arrow_36)
-          setTitle(R.string.monitoring_significant)
-        }
-        MonitoringMode.Move -> {
-          setIcon(R.drawable.ic_step_forward_2)
-          setTitle(R.string.monitoring_move)
-        }
-      }
+      setIcon(
+          when (preferences.monitoring) {
+            MonitoringMode.Paused -> R.drawable.ic_baseline_stop_36
+            MonitoringMode.Manual -> R.drawable.ic_baseline_settings_24
+            MonitoringMode.SignificantChanges -> R.drawable.ic_baseline_play_arrow_36
+            MonitoringMode.Every15Minutes -> R.drawable.ic_baseline_battery_std_24
+            MonitoringMode.Auto -> R.drawable.ic_step_forward_2
+          },
+      )
+      setTitle(preferences.monitoring.labelRes)
     }
+    // Every mode but Manual sends by itself, so "send now" only earns a toolbar spot in Manual
+    menu
+        ?.findItem(R.id.menu_report)
+        ?.setShowAsAction(
+            if (preferences.monitoring == MonitoringMode.Manual) MenuItem.SHOW_AS_ACTION_IF_ROOM
+            else MenuItem.SHOW_AS_ACTION_NEVER,
+        )
   }
 
   override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -770,8 +879,46 @@ class MapActivity :
         finish()
         true
       }
+      R.id.menu_scan_qr -> {
+        qrScanner.scan()
+        true
+      }
       R.id.menu_monitoring -> {
         MonitoringModeBottomSheetDialog().show(supportFragmentManager, "modeBottomSheetDialog")
+        true
+      }
+      R.id.menu_fall_everywhere -> {
+        crashMonitor.everywhere = !item.isChecked
+        item.isChecked = crashMonitor.everywhere
+        service?.reevaluateTracking() // re-arms (or disarms) detection now
+        if (crashMonitor.everywhere) {
+          MaterialAlertDialogBuilder(this)
+              .setTitle(R.string.fallEverywhere)
+              .setMessage(R.string.safetyWarning)
+              .setPositiveButton(R.string.invite_done, null)
+              .show()
+        }
+        true
+      }
+      R.id.menu_sos_help -> {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.sosHelpTitle)
+            .setMessage(R.string.sosHelpBody)
+            .setPositiveButton(R.string.invite_done, null)
+            .show()
+        true
+      }
+      MENU_CRASH_TEST -> {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.crashTestMenu)
+            .setMessage(R.string.crashTestHowTo)
+            .setPositiveButton(R.string.crashTestStart) { _, _ -> crashMonitor.startTest() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        true
+      }
+      R.id.menu_tour -> {
+        binding.root.post { startTour() } // after the overflow popup has gone
         true
       }
       else -> false
@@ -822,20 +969,57 @@ class MapActivity :
       bottomMargin = mapFragmentBaseMargins.bottom
     }
 
-    bottomSheetBehavior?.peekHeight = bottomSheetBasePeekHeight + systemBarInsets.bottom
+    bottomSheetBehavior?.peekHeight =
+        (if (peopleMode) resources.getDimensionPixelSize(R.dimen.people_sheet_peek)
+        else bottomSheetBasePeekHeight + resources.getDimensionPixelSize(R.dimen.sheet_grabber_space)) +
+            systemBarInsets.bottom
+    binding.peopleList.updatePadding(bottom = systemBarInsets.bottom)
+    binding.peopleEmpty.updatePadding(bottom = (24 * resources.displayMetrics.density).toInt() + systemBarInsets.bottom)
     updatePersistentBottomSheetPadding(bottomSheetState)
 
     // The wrapper carries fab_shadow_room padding on every side, so its margins are inset by
     // that much to leave the FAB itself sitting where fabMargin says it should.
     val shadowRoom = resources.getDimensionPixelSize(R.dimen.fab_shadow_room)
 
+    val mapTop = mapFragmentBaseMargins.top + systemBarInsets.top
+    binding.sosBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = mapTop }
+    binding.sosBanner.updatePadding(
+        left = (16 * resources.displayMetrics.density).toInt() + systemBarInsets.left,
+        right = (12 * resources.displayMetrics.density).toInt() + systemBarInsets.right,
+    )
+    val controlsTop =
+        mapTop + (if (binding.sosBanner.isVisible) sosBannerHeight else 0) + fabMargin
     binding.fabMapLayersContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
       marginEnd = fabMapLayersBaseMargins.right + systemBarInsets.right + fabMargin - shadowRoom
-      topMargin = mapFragmentBaseMargins.top + systemBarInsets.top + fabMargin - shadowRoom
+      topMargin = controlsTop - shadowRoom
+    }
+
+    binding.mapTopBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+      topMargin = controlsTop
     }
 
     updateFabMyLocationPosition(bottomSheetState, fabMargin)
     updateMapPaddingForBottomSheet(bottomSheetState)
+  }
+
+  private fun showEveryone() {
+    (supportFragmentManager.findFragmentById(R.id.mapFragment) as? MapFragment<*>)?.showAll(
+        viewModel.allContacts.values.mapNotNull { it.latLng },
+    )
+  }
+
+  /** People ⇄ Person: animate the content swap and the change of collapsed height together. */
+  private fun animateModeChange(toPeopleMode: Boolean) {
+    if (toPeopleMode == peopleMode) return
+    TransitionManager.beginDelayedTransition(
+        binding.bottomSheetLayout,
+        AutoTransition().setDuration(220),
+    )
+    val peek =
+        (if (toPeopleMode) resources.getDimensionPixelSize(R.dimen.people_sheet_peek)
+        else bottomSheetBasePeekHeight + resources.getDimensionPixelSize(R.dimen.sheet_grabber_space)) +
+            systemBarInsets.bottom
+    bottomSheetBehavior?.setPeekHeight(peek, true)
   }
 
   private fun updatePersistentBottomSheetPadding(bottomSheetState: Int) {
@@ -872,7 +1056,27 @@ class MapActivity :
         ?.setMapViewportPadding(mapViewportPadding)
   }
 
+  /** People list = everyone the group switcher lets through. */
+  private fun refreshPeopleList() {
+    peopleAdapter.setContactList(viewModel.allContacts.values.filter(viewModel::isVisible))
+    updatePeopleEmpty()
+  }
+
+  private fun updatePeopleEmpty() {
+    val empty = peopleAdapter.itemCount == 0
+    binding.peopleEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+    binding.peopleList.visibility = if (empty) View.GONE else View.VISIBLE
+  }
+
+  private fun updateBackPressedEnabled() {
+    if (!::backPressedCallback.isInitialized) return
+    backPressedCallback.isEnabled =
+        !peopleMode || bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED
+  }
+
   private fun setBottomSheetExpanded() {
+    animateModeChange(false)
+    peopleMode = false
     bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_EXPANDED
     updateMapLayoutForInsets(BottomSheetBehavior.STATE_EXPANDED)
     orientationSensor?.let {
@@ -887,18 +1091,25 @@ class MapActivity :
   }
 
   private fun setBottomSheetCollapsed() {
+    animateModeChange(false)
+    peopleMode = false
+    updateMapLayoutForInsets(BottomSheetBehavior.STATE_COLLAPSED) // sets the person-mode peek
     bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
-    updateMapLayoutForInsets(BottomSheetBehavior.STATE_COLLAPSED)
     sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
     backPressedCallback.isEnabled = true
   }
 
   private fun setBottomSheetHidden() {
-    bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_HIDDEN
-    updateMapLayoutForInsets(BottomSheetBehavior.STATE_HIDDEN)
+    val wasPeopleMode = peopleMode
+    animateModeChange(true)
+    peopleMode = true
+    if (!wasPeopleMode || bottomSheetBehavior!!.state == BottomSheetBehavior.STATE_HIDDEN) {
+      bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
+    }
+    updateMapLayoutForInsets(bottomSheetBehavior!!.state)
     menu?.run { close() }
     sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
-    backPressedCallback.isEnabled = false
+    updateBackPressedEnabled()
   }
 
   private fun updateFabMyLocationPosition(bottomSheetState: Int, fabMargin: Int) {
@@ -915,6 +1126,54 @@ class MapActivity :
       marginEnd = fabMyLocationBaseMargins.right + systemBarInsets.right + fabMargin - shadowRoom
       bottomMargin = computedBottomMargin
     }
+    // SOS mirrors it on the left; it has no shadow-room wrapper, so add that back
+    binding.sosButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+      marginStart = systemBarInsets.left + fabMargin
+      bottomMargin = computedBottomMargin + shadowRoom
+    }
+  }
+
+  // Window focus means nothing sits on top: no permission dialog, no SOS countdown, no onboarding
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (
+        hasFocus &&
+            ::binding.isInitialized &&
+            sosState.active.value == null &&
+            !getSharedPreferences(UI_PREFS, MODE_PRIVATE).getBoolean(KEY_TOUR_SEEN, false)
+    ) {
+      binding.root.post { if (hasWindowFocus()) startTour() } // after the first layout
+    }
+  }
+
+  private fun startTour() {
+    if (tour != null || isFinishing) return
+    getSharedPreferences(UI_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_TOUR_SEEN, true).apply()
+    binding.drawerLayout.closeDrawers()
+    if (bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED) {
+      bottomSheetBehavior?.state = BottomSheetBehavior.STATE_COLLAPSED
+    }
+    val back = onBackPressedDispatcher.addCallback(this) { tour?.finish() }
+    binding.root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    val toolbar = binding.appbar.toolbar
+    val steps =
+        listOf(
+            TourOverlay.Step({ binding.bottomSheetLayout }, R.string.tour_people_title, R.string.tour_people_body),
+            TourOverlay.Step({ binding.groupButton }, R.string.tour_groups_title, R.string.tour_groups_body),
+            TourOverlay.Step({ binding.everyoneButton }, R.string.tour_everyone_title, R.string.tour_everyone_body),
+            TourOverlay.Step({ binding.peopleInviteButton }, R.string.tour_invite_title, R.string.tour_invite_body),
+            TourOverlay.Step({ binding.sosButton }, R.string.tour_sos_title, R.string.tour_sos_body),
+            // The action view only exists while the item sits in the toolbar; else point at the toolbar
+            TourOverlay.Step({ toolbar.findViewById(R.id.menu_monitoring) ?: toolbar }, R.string.tour_mode_title, R.string.tour_mode_body),
+            TourOverlay.Step({ binding.fabMyLocation }, R.string.tour_location_title, R.string.tour_location_body),
+        )
+    tour =
+        TourOverlay(this, steps) {
+              back.remove()
+              binding.root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+              tour = null
+            }
+            .also { it.show(findViewById(android.R.id.content)) }
   }
 
   override fun onStart() {
@@ -932,9 +1191,12 @@ class MapActivity :
   }
 
   companion object {
+    private const val MENU_CRASH_TEST = 0x7e57
     const val BUNDLE_KEY_CONTACT_ID = "BUNDLE_KEY_CONTACT_ID"
     const val IMPLICIT_LOCATION_PERMISSION_REQUEST = 1
     const val EXPLICIT_LOCATION_PERMISSION_REQUEST = 2
+    private const val UI_PREFS = "trailkeep_ui"
+    private const val KEY_TOUR_SEEN = "tour_seen"
 
     @JvmStatic
     @BindingAdapter("locationIcon")

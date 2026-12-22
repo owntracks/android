@@ -37,11 +37,11 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     assertDisplayed(R.id.menu_monitoring)
     clickOn(R.id.menu_monitoring)
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeQuiet)
+    assertDisplayed(R.id.rowTrackingManual)
+    assertDisplayed(R.id.buttonTrackingPaused)
+    assertDisplayed(R.id.buttonTrackingSignificantChanges)
+    assertDisplayed(R.id.rowTrackingAuto)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingPaused)
     onView(withId(R.id.menu_monitoring))
         .check(matches(withActionIconDrawable(R.drawable.ic_baseline_stop_36)))
   }
@@ -54,13 +54,13 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     assertDisplayed(R.id.menu_monitoring)
     clickOn(R.id.menu_monitoring)
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeManual)
+    assertDisplayed(R.id.rowTrackingManual)
+    assertDisplayed(R.id.buttonTrackingPaused)
+    assertDisplayed(R.id.buttonTrackingSignificantChanges)
+    assertDisplayed(R.id.rowTrackingAuto)
+    waitAndClickWithMinVisibility(R.id.rowTrackingManual)
     onView(withId(R.id.menu_monitoring))
-        .check(matches(withActionIconDrawable(R.drawable.ic_baseline_pause_36)))
+        .check(matches(withActionIconDrawable(R.drawable.ic_baseline_settings_24)))
   }
 
   @Test
@@ -71,11 +71,11 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     assertDisplayed(R.id.menu_monitoring)
     clickOn(R.id.menu_monitoring)
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    assertDisplayed(R.id.rowTrackingManual)
+    assertDisplayed(R.id.buttonTrackingPaused)
+    assertDisplayed(R.id.buttonTrackingSignificantChanges)
+    assertDisplayed(R.id.rowTrackingAuto)
+    waitAndClickWithMinVisibility(R.id.buttonTrackingSignificantChanges)
     onView(withId(R.id.menu_monitoring))
         .check(matches(withActionIconDrawable(R.drawable.ic_baseline_play_arrow_36)))
   }
@@ -88,11 +88,11 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     assertDisplayed(R.id.menu_monitoring)
     clickOn(R.id.menu_monitoring)
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    assertDisplayed(R.id.rowTrackingManual)
+    assertDisplayed(R.id.buttonTrackingPaused)
+    assertDisplayed(R.id.buttonTrackingSignificantChanges)
+    assertDisplayed(R.id.rowTrackingAuto)
+    waitAndClickWithMinVisibility(R.id.rowTrackingAuto)
     onView(withId(R.id.menu_monitoring))
         .check(matches(withActionIconDrawable(R.drawable.ic_step_forward_2)))
   }

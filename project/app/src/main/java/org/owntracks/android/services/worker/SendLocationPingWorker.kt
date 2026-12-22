@@ -54,7 +54,9 @@ constructor(
         )
     if (result) {
       mutex.withLock {
-        if (
+        if (backgroundService?.onLocationPing() == true) {
+          Timber.d("Ping handled by the tracking policy (Auto heartbeat)")
+        } else if (
             preferences.experimentalFeatures.contains(
                 Preferences.EXPERIMENTAL_FEATURE_LOCATION_PING_USES_HIGH_ACCURACY_LOCATION_REQUEST,
             )

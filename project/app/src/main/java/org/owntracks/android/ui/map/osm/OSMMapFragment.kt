@@ -2,13 +2,14 @@ package org.owntracks.android.ui.map.osm
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.hardware.display.DisplayManager
 import android.location.Location
 import android.os.Build
 import android.os.Bundle
 import android.view.Display
 import android.view.LayoutInflater
-import android.view.MotionEvent.ACTION_BUTTON_RELEASE
 import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
@@ -36,7 +37,6 @@ import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 import org.osmdroid.views.overlay.ScaleBarOverlay
-import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.compass.CompassOverlay
 import org.osmdroid.views.overlay.compass.IOrientationConsumer
 import org.osmdroid.views.overlay.compass.IOrientationProvider
@@ -44,6 +44,10 @@ import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow
 import org.osmdroid.views.overlay.mylocation.IMyLocationConsumer
 import org.osmdroid.views.overlay.mylocation.IMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.MapEventsOverlay
+import org.osmdroid.events.MapEventsReceiver
 import org.owntracks.android.R
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.databinding.OsmMapFragmentBinding
@@ -129,7 +133,12 @@ internal constructor(
         resources.configuration.uiMode.and(android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
     ) {
-      mapView?.run { overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS) }
+      // Dim, don't invert: real map colors at 70% brightness (Trailkeep design system)
+      mapView?.run {
+        overlayManager.tilesOverlay.setColorFilter(
+            ColorMatrixColorFilter(ColorMatrix().apply { setScale(0.7f, 0.7f, 0.7f, 1f) }),
+        )
+      }
     } else {
       mapView?.run { overlayManager.tilesOverlay.setColorFilter(null) }
     }
@@ -236,16 +245,31 @@ internal constructor(
                 it is MyLocationNewOverlay && it.mMyLocationProvider == osmMapLocationSource
               }
           ) {
+            // Only a confirmed single tap counts as "tap on the map". The old touch listener fired
+            // on every touch event, so pinch-zooming kept deselecting people and moving the sheet.
+            overlays.add(
+                0,
+                MapEventsOverlay(
+                    object : MapEventsReceiver {
+                      override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
+                        onMapClick()
+                        return false
+                      }
+
+                      override fun longPressHelper(p: GeoPoint?): Boolean = false
+                    },
+                ),
+            )
+            overlays.add(
+                EdgePointersOverlay(
+                    requireContext(),
+                    { viewModel.allContacts.values.filter(viewModel::isVisible) },
+                    { mapViewportPadding },
+                    { viewModel.setLiveContact(it) },
+                ),
+            )
             overlays.add(
                 MyLocationNewOverlay(osmMapLocationSource, this).apply {
-                  setOnClickListener { onMapClick() }
-                  setOnTouchListener { v, event ->
-                    if (event.action == ACTION_BUTTON_RELEASE) {
-                      v.performClick()
-                    }
-                    onMapClick()
-                    false
-                  }
                   val bitmapDimension = resources.displayMetrics.density * 24
                   val dot =
                       ResourcesCompat.getDrawable(resources, R.drawable.location_dot, null)
@@ -330,7 +354,20 @@ internal constructor(
   }
 
   override fun updateCamera(latLng: LatLng) {
-    mapView?.controller?.run { animateTo(latLng.toGeoPoint()) }
+    // A steady 0.8 s glide, and close enough to see the street
+    mapView?.run { controller.animateTo(latLng.toGeoPoint(), maxOf(zoomLevelDouble, 15.0), 800L) }
+  }
+
+  override fun showAll(points: List<LatLng>) {
+    if (points.isEmpty()) return
+    mapView?.run {
+      if (points.size == 1) {
+        controller.animateTo(points.first().toGeoPoint(), 15.0, 800L)
+      } else {
+        val border = (48 * resources.displayMetrics.density).toInt()
+        zoomToBoundingBox(BoundingBox.fromGeoPointsSafe(points.map { it.toGeoPoint() }), true, border, 15.0, 800L)
+      }
+    }
   }
 
   override fun updateMarkerOnMap(id: String, latLng: LatLng, image: Bitmap) {

@@ -108,7 +108,16 @@ open class MessageLocation(
 
   @SerialName("m") var monitoringMode: MonitoringMode? = null
 
+  /** Trailkeep: still|walking|running|cycling|vehicle|unknown, see ActivityDetector */
+  @SerialName("act") var activity: String? = null
+
   var conn: String? = null
+
+  /** Trailkeep SOS: present only while an SOS is active (true) or as it ends (false) */
+  @SerialName("sos") var sos: Boolean? = null
+
+  /** manual|crash|fall, sent alongside [sos] */
+  @SerialName("sosReason") var sosReason: String? = null
 
   @SerialName("inregions") var inregions: List<String>? = null
 

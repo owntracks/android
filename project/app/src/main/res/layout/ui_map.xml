@@ -36,6 +36,8 @@
         dependent-view repositioning for it; our own margins on the wrapper are the only thing
         that ever moves it.
         -->
+
+
         <FrameLayout
             android:id="@+id/fabMapLayersContainer"
             android:layout_width="wrap_content"
@@ -50,11 +52,34 @@
                 android:id="@+id/fabMapLayers"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                app:backgroundTint="@color/tk_paper"
+                app:tint="@color/tk_ink"
                 android:contentDescription="@string/mapLayerDialogTitle"
                 android:src="@drawable/ic_baseline_layers_24"
                 app:fabSize="normal"
                 tools:targetApi="o" />
         </FrameLayout>
+
+        <!-- SOS: big, bottom-left in thumb reach, moves with the sheet like my-location. One tap opens the countdown. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sosButton"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_gravity="bottom|start"
+            android:contentDescription="@string/sosButtonDescription"
+            android:elevation="@dimen/fab_container_elevation"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="104dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="@string/sosBadge"
+            android:textColor="@color/tk_on_alert"
+            android:textSize="20sp"
+            android:fontFamily="@font/barlow_bold"
+            android:letterSpacing="0.08"
+            app:backgroundTint="@color/tk_alert"
+            app:cornerRadius="28dp" />
 
         <FrameLayout
             android:id="@+id/fabMyLocationContainer"
@@ -83,201 +108,385 @@
             android:layout_height="match_parent"
             android:layout_marginTop="?attr/actionBarSize" />
 
+        <!-- Top of the map: which group is shown (people icon + name + chevron), and zoom out to everyone -->
+        <LinearLayout
+            android:id="@+id/mapTopBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/groupButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/tk_pill_background"
+                android:clickable="true"
+                android:drawablePadding="8dp"
+                android:elevation="6dp"
+                android:ellipsize="end"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:maxWidth="220dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="12dp"
+                android:singleLine="true"
+                android:text="@string/group_all"
+                android:textAppearance="@style/TkName"
+                android:textColor="@color/tk_ink"
+                android:visibility="gone"
+                app:drawableEndCompat="@drawable/tk_ic_chevron_down"
+                app:drawableStartCompat="@drawable/tk_ic_everyone"
+                app:drawableTint="@color/tk_ink" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/everyoneButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/show_everyone"
+                android:elevation="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/tk_paper"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/tk_ic_globe"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconTint="@color/tk_ink" />
+        </LinearLayout>
+
+
+
+        <!-- Active SOS: full width at the top of the map -->
+        <LinearLayout
+            android:id="@+id/sosBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="@color/tk_alert"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/sosBannerText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="@font/barlow_semibold"
+                android:text="@string/sosBanner"
+                android:textColor="@color/tk_on_alert"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sosSirenButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/sosSoundAlarm"
+                    android:textColor="@color/tk_on_alert"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/tk_on_alert" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sosImSafeButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/sosImSafe"
+                    android:textColor="@color/tk_ink"
+                    app:backgroundTint="@color/tk_paper"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/bottomSheetLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?android:attr/windowBackground"
+            android:background="@drawable/tk_sheet_background"
             android:clickable="true"
             android:elevation="6dp"
             android:focusable="true"
             android:orientation="vertical"
-            app:behavior_hideable="true"
+            app:behavior_hideable="false"
             app:behavior_peekHeight="72dp"
-            app:divider="?android:attr/listDivider"
-            app:layout_behavior="@string/bottom_sheet_behavior"
-            app:showDividers="middle">
+            app:layout_behavior="@string/bottom_sheet_behavior">
+            <View
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/tk_sheet_grabber"
+                android:importantForAccessibility="no" />
 
-            <include
-                android:id="@+id/contactPeek"
-                layout="@layout/ui_row_contact"
-                app:contact="@{vm.currentContact}"
-                app:coroutineScope="@{vm.scope}" />
-
+            <!-- People mode: everyone at a glance (no one selected) -->
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/peopleSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:visibility="@{vm.currentContact.latLng!=null ? View.VISIBLE : View.GONE}">
-
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <include
-                        android:id="@+id/contactDetailsAccuracy"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_my_location_24}"
-                        app:textValue="@{String.format(@string/contactDetailsAccuracyValue,vm.currentContact.locationAccuracy)}"
-                        app:title="@{@string/contactDetailsAccuracy}" />
-
-                    <include
-                        android:id="@+id/contactDetailsAltitude"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_airplanemode_active_24}"
-                        app:textValue="@{String.format(@string/contactDetailsAltitudeValue, vm.currentContact.altitude)}"
-                        app:title="@{@string/contactDetailsAltitude}" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <include
-                        android:id="@+id/contactDetailsBattery"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_battery_std_24}"
-                        app:textValue="@{vm.currentContact.battery != null ? String.format(@string/contactDetailsBatteryValue,  vm.currentContact.battery) : @string/na }"
-                        app:title="@{@string/contactDetailsBattery}" />
-
-                    <include
-                        android:id="@+id/contactDetailsSpeed"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_speed_24}"
-                        app:textValue="@{String.format(@string/contactDetailsSpeedValue,vm.currentContact.velocity)}"
-                        app:title="@{@string/contactDetailsSpeed}" />
-
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:visibility="@{vm.currentLocation!=null ? View.VISIBLE : View.GONE}">
-
-                    <include
-                        android:id="@+id/contactDetailsDistance"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_architecture_24}"
-                        app:textValue="@{String.format(@string/contactDetailsDistanceValue, vm.contactDistance > 1000f ? (vm.contactDistance / 1000) : vm.contactDistance, vm.contactDistance > 1000f ? @string/contactDetailsDistanceUnitKilometres : @string/contactDetailsDistanceUnitMeters)}"
-                        app:title="@{@string/contactDetailsDistance}" />
-
-                    <include
-                        android:id="@+id/contactDetailsBearing"
-                        layout="@layout/ui_contactsheet_parameter"
-                        app:icon="@{@drawable/ic_baseline_arrow_upward_24}"
-                        app:iconRotation="@{vm.relativeContactBearing}"
-                        app:textValue="@{String.format(@string/contactDetailsBearingValue, vm.contactBearing)}"
-                        app:title="@{@string/contactDetailsBearing}" />
-                </androidx.appcompat.widget.LinearLayoutCompat>
-
-            </androidx.appcompat.widget.LinearLayoutCompat>
-
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
                 android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp">
+                android:visibility="@{vm.currentContact == null ? View.VISIBLE : View.GONE}">
 
-                <include
-                    layout="@layout/ui_contactsheet_parameter"
-                    app:icon="@{@drawable/ic_outline_label_24}"
-                    app:textValue="@{vm.currentContact.trackerId}"
-                    app:title="@{@string/contactDetailsTrackerId}" />
-
-                <include
-                    layout="@layout/ui_contactsheet_parameter"
-                    app:icon="@{@drawable/ic_baseline_perm_identity_24}"
-                    app:textValue="@{vm.currentContact.id}"
-                    app:title="@{@string/contactDetailsTopic}" />
-
-                <include
-                    layout="@layout/ui_contactsheet_parameter"
-                    android:visibility="@{vm.currentContact.latLng!=null ?  View.VISIBLE : View.GONE}"
-                    app:icon="@{@drawable/outline_location_on_24}"
-                    app:textValue="@{vm.currentContact.latLng}"
-                    app:title="@{@string/contactDetailsCoordinates}" />
-
-                <RelativeLayout
-                    android:layout_marginBottom="8dp"
-                    android:clipChildren="false"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingEnd="12dp">
 
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/contactActionButtons"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent">
+                    <TextView
+                        android:id="@+id/peopleSheetTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingStart="16dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="4dp"
+                        android:text="@string/people_sheet_title"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+                        android:textColor="@color/tk_ink" />
 
-                        <androidx.constraintlayout.helper.widget.Flow
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            app:constraint_referenced_ids="requestLocationReportButton,contactOpenInAnotherAppButton,contactClearButton"
-                            app:flow_horizontalBias="0"
-                            app:flow_horizontalGap="10dp"
-                            app:flow_horizontalStyle="packed"
-                            app:flow_verticalBias="0"
-                            app:flow_wrapMode="chain"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/requestLocationReportButton"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/menuContactRequestLocation"
-                            app:icon="@drawable/ic_baseline_my_location_24" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/contactOpenInAnotherAppButton"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/openInAnotherApp"
-                            android:visibility="@{vm.currentContact.latLng!=null ?  View.VISIBLE : View.GONE}"
-                            app:icon="@drawable/ic_baseline_open_in_new_24" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/contactClearButton"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/menuClear"
-                            app:icon="@drawable/baseline_clear_24" />
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/contactShareButton"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/peopleInviteButton"
+                        style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentBottom="true"
-                        android:layout_marginEnd="8dp"
-                        android:src="@drawable/ic_baseline_share_24"
+                        android:text="@string/invite"
+                        android:textColor="@color/tk_ink"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="@color/tk_line_strong" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/peopleEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="24dp"
+                    android:text="@string/people_sheet_empty"
+                    android:textAppearance="@style/TkMeta"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/peopleList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <!-- Person mode: the selected person's details -->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/contactSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="@{vm.currentContact != null ? View.VISIBLE : View.GONE}"
+                app:divider="?android:attr/listDivider"
+                app:showDividers="middle">
+
+                <include
+                    android:id="@+id/contactPeek"
+                    layout="@layout/ui_row_contact"
+                    app:contact="@{vm.currentContact}"
+                    app:coroutineScope="@{vm.scope}" />
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="@{vm.currentContact.latLng!=null ? View.VISIBLE : View.GONE}">
+
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
+
+                        <include
+                            android:id="@+id/contactDetailsAccuracy"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_my_location_24}"
+                            app:textValue="@{String.format(@string/contactDetailsAccuracyValue,vm.currentContact.locationAccuracy)}"
+                            app:title="@{@string/contactDetailsAccuracy}" />
+
+                        <include
+                            android:id="@+id/contactDetailsAltitude"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_airplanemode_active_24}"
+                            app:textValue="@{String.format(@string/contactDetailsAltitudeValue, vm.currentContact.altitude)}"
+                            app:title="@{@string/contactDetailsAltitude}" />
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
+
+                        <include
+                            android:id="@+id/contactDetailsBattery"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_battery_std_24}"
+                            app:textValue="@{vm.currentContact.battery != null ? String.format(@string/contactDetailsBatteryValue,  vm.currentContact.battery) : @string/na }"
+                            app:title="@{@string/contactDetailsBattery}" />
+
+                        <include
+                            android:id="@+id/contactDetailsSpeed"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_speed_24}"
+                            app:textValue="@{String.format(@string/contactDetailsSpeedValue,vm.currentContact.velocity)}"
+                            app:title="@{@string/contactDetailsSpeed}" />
+
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:visibility="@{vm.currentLocation!=null ? View.VISIBLE : View.GONE}">
+
+                        <include
+                            android:id="@+id/contactDetailsDistance"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_architecture_24}"
+                            app:textValue="@{String.format(@string/contactDetailsDistanceValue, vm.contactDistance > 1000f ? (vm.contactDistance / 1000) : vm.contactDistance, vm.contactDistance > 1000f ? @string/contactDetailsDistanceUnitKilometres : @string/contactDetailsDistanceUnitMeters)}"
+                            app:title="@{@string/contactDetailsDistance}" />
+
+                        <include
+                            android:id="@+id/contactDetailsBearing"
+                            layout="@layout/ui_contactsheet_parameter"
+                            app:icon="@{@drawable/ic_baseline_arrow_upward_24}"
+                            app:iconRotation="@{vm.relativeContactBearing}"
+                            app:textValue="@{String.format(@string/contactDetailsBearingValue, vm.contactBearing)}"
+                            app:title="@{@string/contactDetailsBearing}" />
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <include
+                        layout="@layout/ui_contactsheet_parameter"
+                        app:icon="@{@drawable/ic_outline_label_24}"
+                        app:textValue="@{vm.currentContact.trackerId}"
+                        app:title="@{@string/contactDetailsTrackerId}" />
+
+                    <include
+                        layout="@layout/ui_contactsheet_parameter"
+                        app:icon="@{@drawable/ic_baseline_perm_identity_24}"
+                        app:textValue="@{vm.currentContact.id}"
+                        app:title="@{@string/contactDetailsTopic}" />
+
+                    <include
+                        layout="@layout/ui_contactsheet_parameter"
                         android:visibility="@{vm.currentContact.latLng!=null ?  View.VISIBLE : View.GONE}"
-                        app:fabSize="mini" />
-                </RelativeLayout>
+                        app:icon="@{@drawable/outline_location_on_24}"
+                        app:textValue="@{vm.currentContact.latLng}"
+                        app:title="@{@string/contactDetailsCoordinates}" />
+
+                    <RelativeLayout
+                        android:layout_marginBottom="8dp"
+                        android:clipChildren="false"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:id="@+id/contactActionButtons"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent">
+
+                            <androidx.constraintlayout.helper.widget.Flow
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                app:constraint_referenced_ids="requestLocationReportButton,contactOpenInAnotherAppButton,contactClearButton"
+                                app:flow_horizontalBias="0"
+                                app:flow_horizontalGap="10dp"
+                                app:flow_horizontalStyle="packed"
+                                app:flow_verticalBias="0"
+                                app:flow_wrapMode="chain"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/requestLocationReportButton"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menuContactRequestLocation"
+                                app:icon="@drawable/ic_baseline_my_location_24" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/contactOpenInAnotherAppButton"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/openInAnotherApp"
+                                android:visibility="@{vm.currentContact.latLng!=null ?  View.VISIBLE : View.GONE}"
+                                app:icon="@drawable/ic_baseline_open_in_new_24" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/contactClearButton"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/menuClear"
+                                app:icon="@drawable/baseline_clear_24" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <com.google.android.material.floatingactionbutton.FloatingActionButton
+                            android:id="@+id/contactShareButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_alignParentBottom="true"
+                            android:layout_marginEnd="8dp"
+                            android:src="@drawable/ic_baseline_share_24"
+                            android:visibility="@{vm.currentContact.latLng!=null ?  View.VISIBLE : View.GONE}"
+                            app:fabSize="mini" />
+                    </RelativeLayout>
+                </androidx.appcompat.widget.LinearLayoutCompat>
             </androidx.appcompat.widget.LinearLayoutCompat>
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Discreet countdown: a dim track on black -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tk_discreet_surface" />
+    <corners android:radius="36dp" />
+</shape>

@@ -34,6 +34,8 @@ import org.owntracks.android.logging.TimberInMemoryLogTree
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.AppTheme
 import org.owntracks.android.services.MessageProcessor
+import org.owntracks.android.services.NOTIFICATION_CHANNEL_CRASH_CHECK
+import org.owntracks.android.services.NOTIFICATION_CHANNEL_SOS
 import org.owntracks.android.support.RunThingsOnOtherThreads
 import org.owntracks.android.support.receiver.StartBackgroundServiceReceiver
 import timber.log.Timber
@@ -254,6 +256,33 @@ open class BaseApp :
               NotificationManager.IMPORTANCE_LOW,
           )
           .apply { lockscreenVisibility = Notification.VISIBILITY_PRIVATE }
+          .run { notificationManager.createNotificationChannel(this) }
+
+      NotificationChannel(
+              NOTIFICATION_CHANNEL_SOS,
+              getString(R.string.notificationChannelSos),
+              NotificationManager.IMPORTANCE_HIGH,
+          )
+          .apply {
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            description = getString(R.string.notificationChannelSosDescription)
+            enableVibration(true)
+            setBypassDnd(true) // only takes effect if the user grants it in channel settings
+          }
+          .run { notificationManager.createNotificationChannel(this) }
+
+      // Silent: CrashAlert plays its own alarm on the alarm stream
+      NotificationChannel(
+              NOTIFICATION_CHANNEL_CRASH_CHECK,
+              getString(R.string.notificationChannelCrashCheck),
+              NotificationManager.IMPORTANCE_HIGH,
+          )
+          .apply {
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            description = getString(R.string.notificationChannelCrashCheckDescription)
+            enableVibration(false)
+            setSound(null, null)
+          }
           .run { notificationManager.createNotificationChannel(this) }
     }
   }

@@ -47,7 +47,7 @@ interface DefaultsProvider {
       Preferences::useGNSSInSignificantMonitoringMode -> false
       Preferences::maxImplausibleSpeedKmh -> 0
       Preferences::mode -> ConnectionMode.MQTT
-      Preferences::monitoring -> MonitoringMode.Significant
+      Preferences::monitoring -> MonitoringMode.Auto
       Preferences::moveModeLocatorInterval -> 10
       Preferences::mqttProtocolLevel -> MqttProtocolLevel.MQTT_3_1
       Preferences::notificationEvents -> true

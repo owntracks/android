@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trailkeep: group switcher and invites (kept apart from strings.xml) -->
+<resources>
+    <plurals name="group_with_count">
+        <item quantity="one">%1$s, %2$d person</item>
+        <item quantity="other">%1$s, %2$d people</item>
+    </plurals>
+    <string name="group_all">All groups</string>
+    <string name="group_switch_hint">Group shown on the map: %1$s. Tap to switch.</string>
+    <string name="show_everyone">Zoom out to everyone</string>
+    <string name="qr_scan">Scan QR code</string>
+    <string name="qr_scan_prompt">Point at an invite or phone setup code</string>
+    <string name="qr_unknown">This QR code isn\'t a Trailkeep invite or phone setup code.</string>
+    <string name="qr_joined">You joined %1$s. Its people will show on your map.</string>
+    <string name="qr_other_server_title">Invite to another server</string>
+    <string name="qr_other_server_body">This invite is for a server this phone isn\'t set up with. Open it to create an account there, then set up this phone from that account.</string>
+    <string name="qr_open_invite">Open invite</string>
+    <string name="group_new">New group…</string>
+    <string name="group_new_title">New group</string>
+    <string name="group_name_hint">Name, e.g. Climbing</string>
+    <string name="group_create">Create</string>
+    <string name="group_created">%1$s is ready</string>
+    <string name="group_created_next">You\'re its first member. Invite people to share locations in it.</string>
+    <string name="group_leave">Leave %1$s</string>
+    <string name="group_leave_title">Leave %1$s?</string>
+    <string name="group_leave_body">You\'ll stop seeing its people and they\'ll stop seeing you, unless you share another group.</string>
+    <string name="group_leave_confirm">Leave</string>
+    <string name="group_stay">Stay</string>
+    <string name="invite_which_group">Invite to which group?</string>
+</resources>

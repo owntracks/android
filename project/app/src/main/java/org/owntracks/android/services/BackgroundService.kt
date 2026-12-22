@@ -16,6 +16,7 @@ import android.graphics.Typeface
 import android.location.Location
 import android.os.Binder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
@@ -64,13 +65,13 @@ import org.owntracks.android.location.LocationCallback
 import org.owntracks.android.location.LocationProviderClient
 import org.owntracks.android.location.LocationRequest
 import org.owntracks.android.location.LocationResult
-import org.owntracks.android.location.LocatorPriority
 import org.owntracks.android.location.geofencing.Geofence
 import org.owntracks.android.location.geofencing.GeofencingClient
 import org.owntracks.android.location.geofencing.GeofencingEvent
 import org.owntracks.android.location.geofencing.GeofencingEvent.Companion.fromIntent
 import org.owntracks.android.location.geofencing.GeofencingRequest
 import org.owntracks.android.location.toLatLng
+import org.owntracks.android.model.BatteryStatus
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.preferences.Preferences
@@ -80,6 +81,7 @@ import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.preferences.types.MonitoringMode.Companion.getByValue
 import org.owntracks.android.services.worker.Scheduler
 import org.owntracks.android.support.DateFormatter.formatDate
+import org.owntracks.android.support.DeviceMetricsProvider
 import org.owntracks.android.support.RequirementsChecker
 import org.owntracks.android.support.RunThingsOnOtherThreads
 import org.owntracks.android.test.SimpleIdlingResource
@@ -97,6 +99,16 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   @Inject lateinit var scheduler: Scheduler
 
   @Inject lateinit var locationProcessor: LocationProcessor
+
+  @Inject lateinit var activityDetector: ActivityDetector
+
+  @Inject lateinit var sosState: SosState
+
+  @Inject lateinit var crashMonitor: CrashMonitor
+
+  @Inject lateinit var sosSiren: SosSiren
+
+  @Inject lateinit var friendSosNotifier: FriendSosNotifier
 
   @Inject lateinit var geocoderProvider: GeocoderProvider
 
@@ -118,6 +130,8 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
 
   @Inject lateinit var requirementsChecker: RequirementsChecker
 
+  @Inject lateinit var deviceMetricsProvider: DeviceMetricsProvider
+
   @Inject
   @Named("contactsClearedIdlingResource")
   lateinit var contactsClearedIdlingResource: SimpleIdlingResource
@@ -127,7 +141,9 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   private val callbackForReportType =
       mutableMapOf<MessageLocation.ReportType, Lazy<LocationCallbackWithReportType>>().apply {
         MessageLocation.ReportType.entries.forEach {
-          this[it] = lazy { LocationCallbackWithReportType(it, locationProcessor, lifecycleScope) }
+          this[it] = lazy {
+            LocationCallbackWithReportType(it, locationProcessor, lifecycleScope, ::onFix)
+          }
         }
       }
 
@@ -147,6 +163,13 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
 
   // Significant motion sensor for triggering location requests when device movement is detected
   private lateinit var significantMotionSensor: SignificantMotionSensor
+
+  // All tracking-policy state is only touched on this handler's (background) thread, which is
+  // also where location callbacks arrive.
+  private val trackingHandler by lazy { Handler(runThingsOnOtherThreads.getBackgroundLooper()) }
+  private val applyTrackingPolicyRunnable = Runnable { applyTrackingPolicy() }
+  private var appliedDecision: TrackingDecision? = null
+  private var lastHeartbeatAt = SystemClock.elapsedRealtime()
 
   @EntryPoint
   @InstallIn(SingletonComponent::class)
@@ -191,7 +214,12 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
             requirementsChecker,
             callbackForReportType[MessageLocation.ReportType.SIGNIFICANT_MOTION]!!.value,
             runThingsOnOtherThreads.getBackgroundLooper(),
-        )
+        ) {
+          activityDetector.markMoving()
+          reevaluateTracking()
+        }
+    activityDetector.onSetOff = ::reevaluateTracking
+    activityDetector.onStep = crashMonitor::onStep
 
     registerReceiver(
         powerBroadcastReceiver,
@@ -248,6 +276,8 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
             )
           }
         }
+        launch { sosState.active.collect(::onSosChanged) }
+        launch { contactsRepo.repoChangedEvent.collect(friendSosNotifier::onChange) }
         endpointStateRepo.setServiceStartedNow()
       }
     }
@@ -258,6 +288,11 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
     stopForeground(STOP_FOREGROUND_REMOVE)
     unregisterReceiver(powerBroadcastReceiver)
     significantMotionSensor.cancel()
+    activityDetector.onSetOff = null
+    activityDetector.onStep = null
+    activityDetector.stop()
+    crashMonitor.update(null)
+    trackingHandler.removeCallbacks(applyTrackingPolicyRunnable)
     preferences.unregisterOnPreferenceChangedListener(this)
     messageProcessor.stopSendingMessages()
     super.onDestroy()
@@ -441,9 +476,12 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   private fun setupAndStartService() {
     Timber.v("setupAndStartService")
     startForegroundService()
+    // Measure for a few minutes after (re)start rather than assuming the user is asleep
+    activityDetector.markMoving()
     setupLocationRequest()
     scheduler.scheduleLocationPing()
     significantMotionSensor.setup()
+    setupActivityDetector()
     messageProcessor.initialize()
   }
 
@@ -628,69 +666,173 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
     }
   }
 
+  /** Forces the location request to be re-made from the current preferences. */
   private fun setupLocationRequest(): Result<Unit> {
     Timber.v("setupLocationRequest")
-    if (requirementsChecker.hasLocationPermissions()) {
-      val monitoring = preferences.monitoring
-      var interval: Duration? = null
-      var smallestDisplacement: Float? = null
-      val priority: LocatorPriority
-      when (monitoring) {
-        MonitoringMode.Quiet,
-        MonitoringMode.Manual -> {
-          interval = Duration.ofSeconds(preferences.locatorInterval.toLong())
-          smallestDisplacement = preferences.locatorDisplacement.toFloat()
-          priority = preferences.locatorPriority ?: LocatorPriority.LowPower
-        }
+    if (!requirementsChecker.hasLocationPermissions()) {
+      return Result.failure(Exception("Missing location permission"))
+    }
+    trackingHandler.post {
+      appliedDecision = null
+      applyTrackingPolicy()
+    }
+    return Result.success(Unit)
+  }
 
-        MonitoringMode.Significant -> {
-          interval = Duration.ofSeconds(preferences.locatorInterval.toLong())
-          smallestDisplacement = preferences.locatorDisplacement.toFloat()
-          // QPR1 (where balanced-accuracy stopped using GNSS, per #2155) isn't separately
-          // detectable from the Android 16 GA release, so we gate on Android 16+ generally.
-          val useGnss =
-              Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
-                  preferences.useGNSSInSignificantMonitoringMode
-          priority =
-              preferences.locatorPriority
-                  ?: if (useGnss) {
-                    LocatorPriority.HighAccuracy
-                  } else {
-                    LocatorPriority.BalancedPowerAccuracy
-                  }
-        }
+  /** Safe from any thread; coalesces bursts of events into one evaluation. */
+  fun reevaluateTracking() {
+    trackingHandler.removeCallbacks(applyTrackingPolicyRunnable)
+    trackingHandler.post(applyTrackingPolicyRunnable)
+  }
 
-        MonitoringMode.Move -> {
-          interval = Duration.ofSeconds(preferences.moveModeLocatorInterval.toLong())
-          priority = preferences.locatorPriority ?: LocatorPriority.HighAccuracy
+  /** Every fix is evidence for the activity classifier, whatever asked for it. */
+  private fun onFix(location: Location) {
+    activityDetector.classify(location)
+    crashMonitor.onFix(location)
+    reevaluateTracking()
+  }
+
+  /**
+   * SOS started (also on every service start while one is active): send the best fix there is now,
+   * then the tracking override takes over. Ended: publish one location carrying `sos: false`.
+   */
+  private fun onSosChanged(reason: SosReason?) {
+    sosSiren.onSosChanged(reason)
+    reevaluateTracking()
+    if (!requirementsChecker.hasLocationPermissions()) return
+    if (reason != null) {
+      listOfNotNull(
+              locationProviderClient.getLastLocation(),
+              locationRepo.currentPublishedLocation.value,
+          )
+          .maxByOrNull { it.time }
+          ?.let { lifecycleScope.launch { locationProcessor.onLocationChanged(it, MessageLocation.ReportType.USER) } }
+      requestOnDemandLocationUpdate(MessageLocation.ReportType.USER)
+    } else if (sosState.pendingSafe) {
+      lifecycleScope.launch {
+        if (locationProcessor.publishLocationMessage(MessageLocation.ReportType.USER) == null) {
+          requestOnDemandLocationUpdate(MessageLocation.ReportType.USER)
         }
       }
-      val fastestInterval =
-          if (preferences.pegLocatorFastestIntervalToInterval) {
-            interval
-          } else {
-            Duration.ofSeconds(1)
-          }
-      val request =
-          LocationRequest(
-              fastestInterval,
-              smallestDisplacement,
-              null,
-              null,
-              priority,
-              interval,
-              null,
-          )
-      Timber.d("location update request params: $request")
-      locationProviderClient.flushLocations()
-      locationProviderClient.requestLocationUpdates(
-          request,
-          callbackForReportType[MessageLocation.ReportType.DEFAULT]!!.value,
-          runThingsOnOtherThreads.getBackgroundLooper(),
-      )
-      return Result.success(Unit)
-    } else {
-      return Result.failure(Exception("Missing location permission"))
+    }
+  }
+
+  /**
+   * Called by the periodic ping worker. In Auto this is the heartbeat clock.
+   *
+   * @return true if handled here, false if the caller should send the usual ping
+   */
+  // shortcut: heartbeat granularity is the ping interval (15 min default) and WorkManager defers
+  // it in Doze, so heartbeats land 60-75+ min apart; use an exact alarm if that's not enough.
+  fun onLocationPing(): Boolean {
+    if (preferences.monitoring != MonitoringMode.Auto) return false
+    reevaluateTracking()
+    return true
+  }
+
+  private fun setupActivityDetector() {
+    if (preferences.monitoring == MonitoringMode.Paused) activityDetector.stop()
+    else activityDetector.start()
+  }
+
+  private fun applyTrackingPolicy() {
+    if (!requirementsChecker.hasLocationPermissions()) return
+    val now = SystemClock.elapsedRealtime()
+    val monitoring = preferences.monitoring
+    val secondsStill = activityDetector.secondsStill()
+    val sos = sosState.reason != null
+    var decision =
+        TrackingPolicy.decide(
+            TrackingInputs(
+                mode = monitoring,
+                activity = activityDetector.activity,
+                batteryPercent = deviceMetricsProvider.batteryLevel,
+                charging =
+                    deviceMetricsProvider.batteryStatus.let {
+                      it == BatteryStatus.CHARGING || it == BatteryStatus.FULL
+                    },
+                secondsStill = secondsStill,
+                secondsSinceHeartbeat = (now - lastHeartbeatAt) / 1000,
+                knobs =
+                    LocatorKnobs(
+                        intervalSeconds = preferences.locatorInterval,
+                        displacementMeters = preferences.locatorDisplacement,
+                        priority = preferences.locatorPriority,
+                        moveModeIntervalSeconds = preferences.moveModeLocatorInterval,
+                        // QPR1 (where balanced-accuracy stopped using GNSS, per #2155) isn't
+                        // separately detectable from the Android 16 GA release, so we gate on
+                        // Android 16+ generally.
+                        significantUsesGnss =
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+                                preferences.useGNSSInSignificantMonitoringMode,
+                    ),
+                sos = sos,
+            ),
+        )
+    if (decision is TrackingDecision.Heartbeat) {
+      Timber.i("Auto heartbeat: one precise fix")
+      lastHeartbeatAt = now
+      requestOnDemandLocationUpdate(MessageLocation.ReportType.PING)
+      locationProcessor.publishStatusMessage()
+      decision = TrackingDecision.Sleep(decision.reportedMode)
+    }
+    if (decision is TrackingDecision.Track) lastHeartbeatAt = now // heartbeats are for sleep only
+    locationProcessor.reportedMonitoringMode = decision.reportedMode
+    // Crash detection: only while moving fast enough to crash or fall, never during an SOS
+    val crashArmed =
+        !sos &&
+            monitoring != MonitoringMode.Paused &&
+            decision is TrackingDecision.Track &&
+            secondsStill < TrackingPolicy.SLEEP_AFTER_STILL_SECONDS &&
+            activityDetector.activity in CRASH_DETECTION_ACTIVITIES
+    // Falls at home too (walking, standing, sitting), unless switched off, in every mode but Paused
+    val homeArmed = !sos && monitoring != MonitoringMode.Paused && crashMonitor.everywhere
+    crashMonitor.update(
+        when {
+          crashArmed -> activityDetector.activity
+          homeArmed -> activityDetector.activity.takeUnless { it in CRASH_DETECTION_ACTIVITIES } ?: MotionActivity.WALKING
+          else -> null
+        },
+    )
+    trackingHandler.removeCallbacks(applyTrackingPolicyRunnable)
+    if (
+        !sos &&
+            (crashArmed || (monitoring == MonitoringMode.Auto && decision is TrackingDecision.Track))
+    ) {
+      // Wake up when the still timer would run out; fixes and steps re-evaluate sooner.
+      // shortcut: Handler delays stop while the CPU is suspended, so going to sleep can lag until
+      // the next fix or wake-up; move to an AlarmManager alarm if field logs show GPS left on.
+      val secondsLeft = (TrackingPolicy.SLEEP_AFTER_STILL_SECONDS - secondsStill).coerceAtLeast(1)
+      trackingHandler.postDelayed(applyTrackingPolicyRunnable, secondsLeft * 1000)
+    }
+    if (decision == appliedDecision) return
+    Timber.i("Tracking decision changed from $appliedDecision to $decision")
+    appliedDecision = decision
+    val callback = callbackForReportType[MessageLocation.ReportType.DEFAULT]!!.value
+    when (decision) {
+      is TrackingDecision.Track -> {
+        val interval = Duration.ofSeconds(decision.intervalSeconds)
+        val request =
+            LocationRequest(
+                // During an SOS each fix is published, so no faster than the interval
+                if (preferences.pegLocatorFastestIntervalToInterval || sos) interval
+                else Duration.ofSeconds(1),
+                decision.displacementMeters,
+                null,
+                null,
+                decision.priority,
+                interval,
+                null,
+            )
+        Timber.d("location update request params: $request")
+        locationProviderClient.flushLocations()
+        locationProviderClient.requestLocationUpdates(
+            request,
+            callback,
+            runThingsOnOtherThreads.getBackgroundLooper(),
+        )
+      }
+      else -> locationProviderClient.removeLocationUpdates(callback)
     }
   }
 
@@ -765,25 +907,17 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
       setupLocationRequest()
     }
     if (properties.contains("monitoring")) {
+      activityDetector.markMoving() // a new mode starts by measuring
       setupLocationRequest()
+      significantMotionSensor.setup()
+      setupActivityDetector()
       ongoingNotification.setMonitoringMode(preferences.monitoring)
     }
     if (properties.intersect(PREFERENCES_THAT_WIPE_QUEUE_AND_CONTACTS).isNotEmpty()) {
       lifecycleScope.launch { contactsRepo.clearAll() }
     }
     if (properties.contains(Preferences::experimentalFeatures.name)) {
-      // Handle significant motion sensor based on experimental feature toggle
-      if (
-          preferences.experimentalFeatures.contains(
-              Preferences.EXPERIMENTAL_FEATURE_REQUEST_LOCATION_ON_SIGNIFICANT_MOTION,
-          )
-      ) {
-        Timber.d("Significant motion feature enabled, setting up sensor")
-        significantMotionSensor.setup()
-      } else {
-        Timber.d("Significant motion feature disabled, cancelling sensor")
-        significantMotionSensor.cancel()
-      }
+      significantMotionSensor.setup() // arms or cancels as the feature and mode require
     }
   }
 
@@ -837,6 +971,9 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
      */
     private val TASK_REMOVED_RESTART_DELAY = 5.seconds
 
+    private val CRASH_DETECTION_ACTIVITIES =
+        setOf(MotionActivity.VEHICLE, MotionActivity.CYCLING, MotionActivity.RUNNING)
+
     const val UPDATE_CURRENT_INTENT_FLAGS =
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
   }
@@ -845,6 +982,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
       private val reportType: MessageLocation.ReportType,
       private val locationProcessor: LocationProcessor,
       private val lifecycleCoroutineScope: LifecycleCoroutineScope,
+      private val onFix: (Location) -> Unit = {},
   ) : LocationCallback {
 
     override fun onLocationAvailability(locationAvailability: LocationAvailability) {
@@ -853,6 +991,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
 
     override fun onLocationResult(locationResult: LocationResult) {
       Timber.d("Location result received: $locationResult")
+      onFix(locationResult.lastLocation)
       onLocationChanged(locationResult.lastLocation, reportType)
     }
 

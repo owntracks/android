@@ -6,48 +6,68 @@ import org.owntracks.android.preferences.types.MonitoringMode
 
 class MonitoringModeTest {
 
+  // Stored OwnTracks ints migrate in place to the Trailkeep modes
   @Test
-  fun `Resolving quiet mode by value gets quiet mode`() {
-    assertEquals(MonitoringMode.Quiet, MonitoringMode.getByValue(-1))
+  fun `Stored quiet (-1) migrates to battery saver paused`() {
+    assertEquals(MonitoringMode.Paused, MonitoringMode.getByValue(-1))
   }
 
   @Test
-  fun `Resolving manual mode by value gets quiet mode`() {
+  fun `Stored manual (0) stays manual`() {
     assertEquals(MonitoringMode.Manual, MonitoringMode.getByValue(0))
   }
 
   @Test
-  fun `Resolving significant mode by value gets quiet mode`() {
-    assertEquals(MonitoringMode.Significant, MonitoringMode.getByValue(1))
+  fun `Stored significant (1) migrates to battery saver significant changes`() {
+    assertEquals(MonitoringMode.SignificantChanges, MonitoringMode.getByValue(1))
   }
 
   @Test
-  fun `Resolving move mode by value gets quiet mode`() {
-    assertEquals(MonitoringMode.Move, MonitoringMode.getByValue(2))
+  fun `Stored move (2) migrates to auto`() {
+    assertEquals(MonitoringMode.Auto, MonitoringMode.getByValue(2))
   }
 
   @Test
-  fun `Resolving unknown value gets default significant mode`() {
-    assertEquals(MonitoringMode.Significant, MonitoringMode.getByValue(50))
+  fun `Every 15 minutes round-trips through its stored value`() {
+    assertEquals(MonitoringMode.Every15Minutes, MonitoringMode.getByValue(3))
   }
 
   @Test
-  fun `The next mode after quiet is manual`() {
-    assertEquals(MonitoringMode.Manual, MonitoringMode.Quiet.next())
+  fun `Resolving unknown value gets default auto mode`() {
+    assertEquals(MonitoringMode.Auto, MonitoringMode.getByValue(50))
   }
 
   @Test
-  fun `The next mode after manual is significant`() {
-    assertEquals(MonitoringMode.Significant, MonitoringMode.Manual.next())
+  fun `Legacy OwnTracks mode names still resolve`() {
+    assertEquals(MonitoringMode.Paused, MonitoringMode.getByValue("quiet"))
+    assertEquals(MonitoringMode.SignificantChanges, MonitoringMode.getByValue("Significant"))
+    assertEquals(MonitoringMode.Auto, MonitoringMode.getByValue("move"))
+    assertEquals(MonitoringMode.Manual, MonitoringMode.getByValue("manual"))
+    assertEquals(MonitoringMode.Every15Minutes, MonitoringMode.getByValue("every15minutes"))
   }
 
   @Test
-  fun `The next mode after significant is move`() {
-    assertEquals(MonitoringMode.Move, MonitoringMode.Significant.next())
+  fun `Only OwnTracks values go on the wire`() {
+    assertEquals(MonitoringMode.SignificantChanges, MonitoringMode.Every15Minutes.legacy)
+    MonitoringMode.entries.forEach { assert(it.legacy.value in -1..2) }
   }
 
   @Test
-  fun `The next mode after move is quiet`() {
-    assertEquals(MonitoringMode.Quiet, MonitoringMode.Move.next())
+  fun `Battery saver covers its three sub-modes only`() {
+    assertEquals(
+        setOf(
+            MonitoringMode.SignificantChanges,
+            MonitoringMode.Every15Minutes,
+            MonitoringMode.Paused,
+        ),
+        MonitoringMode.entries.filter { it.isBatterySaver }.toSet(),
+    )
+  }
+
+  @Test
+  fun `Next cycles through every mode once`() {
+    val seen = generateSequence(MonitoringMode.Auto) { it.next() }.take(5).toList()
+    assertEquals(MonitoringMode.entries.toSet(), seen.toSet())
+    assertEquals(MonitoringMode.Auto, seen.last().next())
   }
 }

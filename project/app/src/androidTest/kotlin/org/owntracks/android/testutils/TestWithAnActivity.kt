@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
+import com.adevinta.android.barista.interaction.BaristaMenuClickInteractions.clickMenu
 import com.adevinta.android.barista.rule.BaristaRule
 import com.adevinta.android.barista.rule.cleardata.ClearDatabaseRule
 import com.adevinta.android.barista.rule.cleardata.ClearFilesRule
@@ -190,7 +191,7 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
   internal fun setupTestActivity(configureConnection: () -> Unit) {
     PreferenceManager.getDefaultSharedPreferences(app)
         .edit()
-        .putInt(Preferences::monitoring.name, MonitoringMode.Quiet.value)
+        .putInt(Preferences::monitoring.name, MonitoringMode.Paused.value)
         .putString(Preferences::reverseGeocodeProvider.name, "None")
         .apply()
     setNotFirstStartPreferences()
@@ -236,16 +237,16 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
     clickOn(R.id.menu_monitoring)
     // If dialog didn't open (e.g., tap became long press under GC pressure), retry once
     try {
-      waitUntilViewDisplayed(R.id.fabMonitoringModeMove, timeout = 2.seconds)
+      waitUntilViewDisplayed(R.id.rowTrackingAuto, timeout = 2.seconds)
     } catch (_: Throwable) {
       clickOn(R.id.menu_monitoring)
     }
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    waitAndClickWithMinVisibility(R.id.rowTrackingAuto)
     mockLocationFunction()
 
     locationIdlingResource.use(5.seconds) {
       clickOn(R.id.fabMyLocation)
-      clickOn(R.id.menu_report)
+      clickMenu(R.id.menu_report) // toolbar in Manual, overflow otherwise
     }
   }
 }

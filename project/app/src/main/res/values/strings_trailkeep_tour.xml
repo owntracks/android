@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tour_menu">App tour</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Done</string>
+    <string name="tour_skip">Skip tour</string>
+    <string name="tour_step_count">%1$d of %2$d</string>
+    <string name="tour_people_title">Your people</string>
+    <string name="tour_people_body">See where everyone is and what they\'re doing. Tap someone to follow them on the map.</string>
+    <string name="tour_groups_title">Groups</string>
+    <string name="tour_groups_body">Choose which group shows on the map, start a new one, or join one by scanning a QR code.</string>
+    <string name="tour_everyone_title">See everyone</string>
+    <string name="tour_everyone_body">Zoom out to see everyone at once.</string>
+    <string name="tour_invite_title">Invite people</string>
+    <string name="tour_invite_body">Invite people with a QR code or a link.</string>
+    <string name="tour_sos_title">SOS</string>
+    <string name="tour_sos_body">Tap it if you need help. Your phone stays silent and your groups get an alert with your location. Not thoroughly tested: call your emergency services if you can. More in the menu under How SOS works.</string>
+    <string name="tour_mode_title">Tracking mode</string>
+    <string name="tour_mode_body">Auto saves battery when you\'re still and tracks closely when you move.</string>
+    <string name="tour_location_title">Your location</string>
+    <string name="tour_location_body">Jump back to where you are.</string>
+</resources>

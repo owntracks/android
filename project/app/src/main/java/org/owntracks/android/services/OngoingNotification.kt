@@ -17,6 +17,7 @@ import org.owntracks.android.R
 import org.owntracks.android.data.EndpointState
 import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.preferences.types.MonitoringMode
+import org.owntracks.android.ui.map.labelRes
 import org.owntracks.android.ui.map.MapActivity
 import timber.log.Timber
 
@@ -139,14 +140,8 @@ class OngoingNotification(private val context: Context, initialMode: MonitoringM
     updateNotification()
   }
 
-  private fun getMonitoringLabel(monitoringMode: MonitoringMode) = context.run {
-    when (monitoringMode) {
-      MonitoringMode.Quiet -> getString(R.string.monitoring_quiet)
-      MonitoringMode.Manual -> getString(R.string.monitoring_manual)
-      MonitoringMode.Significant -> getString(R.string.monitoring_significant)
-      MonitoringMode.Move -> getString(R.string.monitoring_move)
-    }
-  }
+  private fun getMonitoringLabel(monitoringMode: MonitoringMode) =
+      context.getString(monitoringMode.labelRes)
 
   fun setMonitoringMode(monitoringMode: MonitoringMode) {
     serviceNotificationState =

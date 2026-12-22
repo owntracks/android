@@ -40,6 +40,8 @@ materialdrawer = "6.1.2"
 materialize = "1.2.1"
 mockito-kotlin = "6.4.0"
 okhttp = "5.5.1"
+zxing = "3.5.3"
+zxing-embedded = "4.3.0"
 osmdroid = "6.1.20"
 paho-mqtt = "1.2.5"
 play-services-location = "21.4.0"
@@ -126,6 +128,8 @@ timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 
 square-tape2 = { module = "com.squareup.tape2:tape", version.ref = "square-tape2" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+zxing-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing-embedded" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 widgets-materialdrawer = { module = "com.mikepenz:materialdrawer", version.ref = "materialdrawer" }
 widgets-materialize = { module = "com.mikepenz:materialize", version.ref = "materialize" }

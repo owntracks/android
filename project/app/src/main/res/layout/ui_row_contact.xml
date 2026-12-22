@@ -6,6 +6,8 @@
 
         <import type="android.view.View" />
 
+        <import type="org.owntracks.android.model.ContactStatus" />
+
         <variable
             name="contact"
             type="org.owntracks.android.model.Contact" />
@@ -39,7 +41,7 @@
 
         <TextView
             android:id="@+id/name"
-            style="@style/ListItemPrimary"
+            style="@style/TkName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
@@ -48,14 +50,31 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:text="@{contact.displayName}"
-            app:layout_constraintEnd_toStartOf="@+id/locationDate"
+            app:layout_constraintEnd_toStartOf="@+id/sosBadge"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/sosBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/sos_badge_background"
+            android:fontFamily="@font/barlow_bold"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:text="@string/sosBadge"
+            android:textColor="@color/tk_on_alert"
+            android:textSize="13sp"
+            android:visibility="@{contact.sos ? View.VISIBLE : View.GONE}"
+            app:layout_constraintEnd_toStartOf="@+id/locationDate"
             app:layout_constraintTop_toTopOf="parent" />
 
 
         <TextView
             android:id="@+id/locationDate"
-            style="@style/ListItemSecondary"
+            style="@style/TkMeta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -69,14 +88,15 @@
 
         <TextView
             android:id="@+id/location"
-            style="@style/ListItemSecondary"
+            style="@style/TkStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="72dp"
             android:layout_marginEnd="16dp"
             android:ellipsize="end"
             android:singleLine="true"
-            android:text="@{contact.inRegionsDisplay != null ? contact.inRegionsDisplay : (contact.geocodedLocation != null ? contact.geocodedLocation : @string/na)}"
+            android:text="@{ContactStatus.line(context, contact.activity, contact.velocity, contact.inregions, contact.locationTimestamp) ?? (contact.inRegionsDisplay != null ? contact.inRegionsDisplay : (contact.geocodedLocation != null ? contact.geocodedLocation : @string/na))}"
+            android:textColor="@{ContactStatus.isDriving(contact.activity, contact.locationTimestamp) ? @color/tk_moving : @color/tk_ink}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"

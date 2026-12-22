@@ -65,8 +65,11 @@ class Contact(id: String) : BaseObservable() {
     locationAccuracy = messageLocation.accuracy
     altitude = messageLocation.altitude
     velocity = messageLocation.velocity
+    activity = messageLocation.activity
     battery = messageLocation.battery
     inregions = messageLocation.inregions ?: emptyList()
+    // Every location sent during an SOS carries sos=true, so its absence means none is active
+    sosReason = if (messageLocation.sos == true) messageLocation.sosReason ?: "manual" else null
     return true
   }
 
@@ -103,11 +106,31 @@ class Contact(id: String) : BaseObservable() {
     }
 
   @get:Bindable
+  var activity: String? = null
+    private set(value) {
+      field = value
+      notifyPropertyChanged(BR.activity)
+    }
+
+  @get:Bindable
   var battery: Int? = null
     private set(value) {
       field = value
       notifyPropertyChanged(BR.battery)
     }
+
+  /** manual|crash|fall while this person's SOS is active, else null */
+  @get:Bindable
+  var sosReason: String? = null
+    private set(value) {
+      field = value
+      notifyPropertyChanged(BR.sosReason)
+      notifyPropertyChanged(BR.sos)
+    }
+
+  @get:Bindable
+  val sos: Boolean
+    get() = sosReason != null
 
   @get:Bindable
   var geocodedLocation: String? = null

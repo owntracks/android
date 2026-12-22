@@ -12,4 +12,25 @@
         android:title="@string/publish"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/menu_scan_qr"
+        android:title="@string/qr_scan"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_tour"
+        android:title="@string/tour_menu"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_fall_everywhere"
+        android:checkable="true"
+        android:title="@string/fallEverywhere"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_sos_help"
+        android:title="@string/sosHelpTitle"
+        app:showAsAction="never" />
+
 </menu>

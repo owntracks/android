@@ -2,13 +2,25 @@
 
     <style name="Theme.Owntracks" parent="@style/Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/OTPrimaryBlue</item>
-        <item name="colorOnPrimary">@color/md_white_1000</item>
+        <item name="colorOnPrimary">@color/tk_on_overprint</item>
         <item name="colorSecondary">@color/OTPrimaryBlue</item>
-        <item name="colorOnSecondary">@color/md_white_1000</item>
+        <item name="colorOnSecondary">@color/tk_on_overprint</item>
         <item name="colorAccent">@color/OTPrimaryBlue</item>
+        <item name="colorSurface">@color/tk_paper</item>
+        <item name="colorOnSurface">@color/tk_ink</item>
+        <item name="colorError">@color/tk_ink</item>
+        <item name="android:colorBackground">@color/tk_paper</item>
+        <item name="android:windowBackground">@color/tk_paper</item>
+        <item name="android:textColorPrimary">@color/tk_ink</item>
+        <item name="android:textColorSecondary">@color/tk_ink_muted</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="fontFamily">@font/barlow</item>
+        <!-- Sentence case on every button, dialogs included (design system: no all-caps labels) -->
+        <item name="textAppearanceButton">@style/TkButtonText</item>
 
         <item name="preferenceTheme">@style/Theme.Owntracks.Preferences</item>
         <item name="toolbarStyle">@style/Theme.Owntracks.Toolbar</item>
+        <item name="appBarLayoutStyle">@style/Widget.MaterialComponents.AppBarLayout.Surface</item>
         <item name="toolbarNavigationButtonStyle">
             @style/Theme.Owntracks.ToolbarNavigationButton
         </item>
@@ -16,8 +28,8 @@
         <item name="actionOverflowButtonStyle">@style/Theme.Owntracks.Overflow</item>
         <item name="materialAlertDialogTheme">@style/Theme.Owntracks.AlertDialog</item>
         <item name="colorRegion">@color/MapRegion</item>
-        <item name="actionMenuTextColor">?attr/colorOnPrimary</item>
-        <item name="android:actionMenuTextColor">?attr/colorOnPrimary</item>
+        <item name="actionMenuTextColor">?attr/colorOnSurface</item>
+        <item name="android:actionMenuTextColor">?attr/colorOnSurface</item>
 
         <!-- Navigation drawer styling -->
         <item name="navigationViewStyle">@style/Theme.Owntracks.NavigationView</item>
@@ -32,29 +44,29 @@
 
     <!-- Hamburger theme -->
     <style name="Theme.Owntracks.ToolbarDrawerArrowStyle" parent="Widget.AppCompat.DrawerArrowToggle">
-        <item name="color">?attr/colorOnPrimary</item>
+        <item name="color">?attr/colorOnSurface</item>
     </style>
 
     <!-- Navigation Arrow Theme theme -->
     <style name="Theme.Owntracks.ToolbarNavigationButton" parent="Widget.AppCompat.Toolbar.Button.Navigation">
-        <item name="tint">?attr/colorOnPrimary</item>
+        <item name="tint">?attr/colorOnSurface</item>
     </style>
 
     <!-- Toolbar Text -->
-    <style name="Theme.Owntracks.Toolbar" parent="@style/Widget.MaterialComponents.Toolbar.Primary">
-        <item name="titleTextColor">?attr/colorOnPrimary</item>
+    <style name="Theme.Owntracks.Toolbar" parent="@style/Widget.MaterialComponents.Toolbar.Surface">
+        <item name="titleTextColor">?attr/colorOnSurface</item>
     </style>
 
     <!-- Overflow menu button -->
     <style name="Theme.Owntracks.Overflow" parent="Widget.AppCompat.Light.ActionButton.Overflow">
-        <item name="tint">?attr/colorOnPrimary</item>
+        <item name="tint">?attr/colorOnSurface</item>
     </style>
 
 
     <!-- The welcome screen is Compose and draws its own colours. This only stops a white flash
          before it does. -->
     <style name="Theme.Owntracks.Welcome">
-        <item name="android:windowBackground">@color/OTPrimaryBlue</item>
+        <item name="android:windowBackground">@color/tk_paper</item>
     </style>
 
     <style name="Theme.Owntracks.Preferences" parent="@style/PreferenceThemeOverlay">
@@ -78,5 +90,38 @@
 
     <style name="Theme.Owntracks.AlertDialog" parent="@style/ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="android:tint">?attr/colorPrimary</item>
+    </style>
+    <!-- Trailkeep people-and-data type -->
+    <style name="TkName" parent="@style/TextAppearance.AppCompat.Subhead">
+        <item name="android:fontFamily">@font/barlow_semi_condensed_semibold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/tk_ink</item>
+    </style>
+
+    <style name="TkStatus" parent="@style/TextAppearance.AppCompat.Body1">
+        <item name="android:fontFamily">@font/barlow_semi_condensed_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/tk_ink</item>
+    </style>
+
+    <style name="TkMeta" parent="@style/TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/tk_ink_muted</item>
+    </style>
+    <style name="TkButtonText" parent="@style/TextAppearance.MaterialComponents.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="fontFamily">@font/barlow_semibold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <!-- Crash/fall check: drawn over whatever is behind it (the layout supplies the scrim) -->
+    <style name="Theme.Trailkeep.CrashAlert" parent="Theme.Owntracks">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>
