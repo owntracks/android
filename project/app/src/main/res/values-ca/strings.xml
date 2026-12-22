@@ -33,7 +33,7 @@
     <string name="CONNECTING">"Connectant"</string>
     <string name="contact_image">"Imatge de contacte"</string>
     <string name="contactDetailsAccuracy">"Precisió"</string>
-    <string name="contactDetailsAccuracyValue">"%d m"</string>
+    <string name="contactDetailsAccuracyValue">"%,d m"</string>
     <string name="contactDetailsAltitude">"Alçada"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
     <string name="contactDetailsBattery">"Bateria"</string>
@@ -313,7 +313,7 @@ La política de privadesa d'OpenCage es pot trobar &lt;a href=\"https://opencage
     <string name="preferencesWebsocket">"Utilitza WebSockets"</string>
 
     <!-- Fuzzy -->
-    <string name="publish">"Informar de la ubicació"</string>
+    <string name="publish">"Envia la ubicació ara"</string>
 
     <!-- Fuzzy -->
     <string name="radius">"Radi (m)"</string>
@@ -321,7 +321,7 @@ La política de privadesa d'OpenCage es pot trobar &lt;a href=\"https://opencage
     <string name="reconnecting">"Reconnectant"</string>
 
     <!-- Fuzzy -->
-    <string name="requestLocationSent">"S'ha enviat l'ordre de sol·licitud d'ubicació"</string>
+    <string name="requestLocationSent">"S'ha enviat la sol·licitud d'ubicació a %s"</string>
     <string name="save">"Desa"</string>
     <string name="select">"Seleccionar"</string>
     <string name="shareContactBody">"
@@ -440,4 +440,20 @@ Es mostrarà una notificació permanent per mantenir el seguiment de la ubicaci�
 Consulteu el registre per tenir més detalls."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Obriu la configuració de l'aplicació"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Error d'inicialització"</string>
+    <string name="aboutCommit">"Commit"</string>
+    <string name="aboutCommitCopied">"S'ha copiat el commit al porta-retalls"</string>
+    <string name="navigateUp">"Navega amunt"</string>
+    <string name="logViewerClearMessage">"També els elimina de qualsevol registre que compartiu després."</string>
+    <string name="logViewerClearTitle">"Voleu esborrar tots els registres?"</string>
+    <string name="logViewerCloseSearch">"Tanca la cerca"</string>
+    <string name="logViewerJumpToLatestDescription">"Ves a l'entrada de registre més recent"</string>
+    <string name="logViewerLevelDebug">"Depuració"</string>
+    <string name="logViewerLevelError">"Error"</string>
+    <string name="logViewerLevelInfo">"Informació"</string>
+    <string name="logViewerLevelWarning">"Avís"</string>
+    <string name="logViewerMoreOptions">"Més opcions"</string>
+    <string name="logViewerNoMatches">"Cap entrada de registre coincideix amb aquests filtres"</string>
+    <string name="logViewerSearch">"Cerca als registres"</string>
+    <string name="shareLogs">"Comparteix els registres"</string>
+    <string name="preferencesRegionTransitionDwellSeconds">"Temps de permanència en la transició de regió"</string>
 </resources>

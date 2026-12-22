@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="geocoders">
+        <item>Ништа</item>
+        <item>Уређај (Google)</item>
+        <item>OpenCage</item>
+    </string-array>
+    <string-array name="themeLabels">
+        <item>Увек светла тема</item>
+        <item>Увек тамна тема</item>
+        <item>Као на уређају</item>
+    </string-array>
+</resources>

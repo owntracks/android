@@ -32,7 +32,7 @@
     <string name="contactDetailsAccuracy">"精度"</string>
 
     <!-- Fuzzy -->
-    <string name="contactDetailsAccuracyValue">"%d m"</string>
+    <string name="contactDetailsAccuracyValue">%,d m</string>
     <string name="contactDetailsAltitude">"海拔"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
     <string name="contactDetailsBattery">"电池"</string>
@@ -70,7 +70,7 @@
     <string name="ERROR_CONFIGURATION">"配置未完成"</string>
 
     <!-- Fuzzy -->
-    <string name="errorPreferencesImportFailed">"导入失败"</string>
+    <string name="errorPreferencesImportFailed">导入失败：%s</string>
     <string name="events">"事件"</string>
     <string name="exportConfiguration">"导出"</string>
     <string name="exportLogFilePrompt">"导出日志文件"</string>
@@ -252,7 +252,7 @@ OpenCage 隐私政策可以在&lt;a href=\"https://opencagedata.com/api#privacy\
     <!-- Fuzzy -->
     <string name="preferencesUsername">"用户名"</string>
     <string name="preferencesWebsocket">"使用 WebSockets"</string>
-    <string name="publish">"上报位置"</string>
+    <string name="publish">立即发送位置</string>
 
     <!-- Fuzzy -->
     <string name="radius">"半径"</string>
@@ -375,4 +375,80 @@ OpenCage 隐私政策可以在&lt;a href=\"https://opencagedata.com/api#privacy\
 请查看日志以了解详细信息。"</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"打开应用设置"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"初始化错误"</string>
+    <string name="aboutCommit">提交</string>
+    <string name="aboutCommitCopied">已将提交复制到剪贴板</string>
+    <string name="backgroundLocationPermissionRequestDialogText">如果你希望 OwnTracks 在后台运行时也能收集位置数据，需要授予额外权限，允许 OwnTracks“始终”获取位置。</string>
+    <string name="backgroundLocationPermissionRequestDialogTitle">后台位置权限</string>
+    <string name="navigateUp">向上导航</string>
+    <string name="logViewerClearMessage">这也会将它们从你之后分享的日志中移除。</string>
+    <string name="logViewerClearTitle">清除所有日志？</string>
+    <string name="logViewerCloseSearch">关闭搜索</string>
+    <string name="logViewerJumpToLatestDescription">跳到最新的日志条目</string>
+    <string name="logViewerLevelDebug">调试</string>
+    <string name="logViewerLevelError">错误</string>
+    <string name="logViewerLevelInfo">信息</string>
+    <string name="logViewerLevelWarning">警告</string>
+    <string name="logViewerMoreOptions">更多选项</string>
+    <string name="logViewerNoMatches">没有符合这些筛选条件的日志条目</string>
+    <string name="logViewerSearch">搜索日志</string>
+    <string name="shareLogs">分享日志</string>
+    <string name="copyText">复制</string>
+    <string name="invalidLatitudeError">纬度无效</string>
+    <string name="invalidLongitudeError">经度无效</string>
+    <string name="loadActivityApply">应用</string>
+    <string name="loadActivitySectionSettings">设置</string>
+    <string name="loadActivitySectionWaypoints">航点</string>
+    <string name="loadActivityErrorInvalidConfigMessage">该消息不是有效的配置消息</string>
+    <string name="loadActivityErrorExternalConfigDisabled">已禁用加载外部配置</string>
+    <string name="loadActivityErrorFetchFailed">无法从远程 URL 获取配置</string>
+    <string name="loadActivityErrorUnexpectedStatusCode">意外的状态码：%s</string>
+    <string name="loadActivityErrorInvalidConfigUrl">配置 URL 无效</string>
+    <plurals name="loadActivityUnchangedSettingsCount">
+        <item quantity="other">%d 项设置未更改</item>
+    </plurals>
+    <string name="menuContactRequestLocation">请求位置</string>
+    <string name="openInAnotherApp">在其他应用中打开</string>
+    <string name="preferencesAllowIntentControl">允许 Intent 控制</string>
+    <string name="preferencesAllowIntentControlSummary">允许其他应用（例如 Tasker）通过 Intent 触发位置发送并更改监控模式。请务必在 Intent 的附加数据中发送 Intent 授权密钥（见下方）。</string>
+    <string name="preferencesIntentAuthKey">Intent 授权密钥</string>
+    <string name="preferencesIntentAuthKeySummary">在你想允许进行 Intent 控制的应用中，将此值加入 Intent 附加数据</string>
+    <string name="intentAuthKeyCopied">已将 Intent 授权密钥复制到剪贴板</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFile">允许外部配置</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">允许从 owntracks: 协议的 URI 和配置文件加载配置</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningTitle">允许外部配置？</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningMessage">任何 owntracks: URL 或配置文件都能完全重新配置此应用，包括更改代理服务器、凭据和追踪设置。只有在你信任所有可能向此设备发送此类 URL 的来源时才启用。</string>
+    <string name="enable">启用</string>
+    <string name="preferencesConnectionTimeoutSeconds">连接超时</string>
+    <string name="preferencesDiscardNetworkLocationThresholdSeconds">丢弃网络位置的阈值</string>
+    <string name="preferencesDontReuseHttpClient">不重复使用 HTTP 客户端</string>
+    <string name="preferencesExperimentalFeatures">实验性功能</string>
+    <string name="preferencesFusedRegionDetection">融合区域检测</string>
+    <string name="preferencesIgnoreStaleLocations">忽略过时的位置</string>
+    <string name="preferencesInfo">MQTT 信息</string>
+    <string name="preferencesLocatorPriority">定位优先级</string>
+    <string name="preferencesMapLayerStyle">地图图层</string>
+    <string name="preferencesMaxImplausibleSpeedKmh">最大合理速度</string>
+    <string name="preferencesMonitoring">监控模式</string>
+    <string name="preferencesMqttProtocolLevel">MQTT 协议版本</string>
+    <string name="preferencesNotificationHigherPriority">高优先级通知</string>
+    <string name="preferencesOsmTileScaleFactor">OSM 瓦片缩放系数</string>
+    <string name="preferencesPing">MQTT ping</string>
+    <string name="preferencesPubQos">发布 QoS</string>
+    <string name="preferencesPubRetain">发布保留</string>
+    <string name="preferencesPubTopicBase">发布主题</string>
+    <string name="preferencesRegionTransitionDwellSeconds">区域切换停留时间</string>
+    <string name="preferencesSub">MQTT 订阅</string>
+    <string name="preferencesSubQos">订阅 QoS</string>
+    <string name="preferencesSubTopic">订阅主题</string>
+    <string name="preferencesCategoryRemoteControlDevice">来自设备</string>
+    <string name="preferencesCategoryRemoteControlEndpoint">来自终端节点</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringMode">在显著变化模式中使用 GNSS</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">在显著变化监控模式中请求 GPS 级精度。部分 Android 16 版本（从 QPR1 起）在默认精度模式下不再使用 GNSS，因此在这些版本上需要开启此项才能获得准确位置。关闭可节省电量，但精度会降低。</string>
+    <string name="preferencesRemoteControl">远程控制</string>
+    <string name="reconnecting">正在重新连接</string>
+    <string name="requestLocationSent">已向 %s 发送位置请求</string>
+    <string name="welcome_background_location_permission_request">请求后台权限</string>
+    <string name="welcome_notification_permission_request">请求权限</string>
+    <string name="navigation_drawer_open">打开抽屉式导航栏</string>
+    <string name="navigation_drawer_close">关闭抽屉式导航栏</string>
 </resources>

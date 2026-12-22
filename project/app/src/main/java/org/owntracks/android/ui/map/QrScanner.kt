@@ -43,8 +43,19 @@ class QrScanner(
     val prefs = preferences()
     val code = TrailkeepApi.inviteCode(text)
     when {
-      text.startsWith("owntracks:///config") ->
-          activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(text)).setPackage(activity.packageName))
+      text.startsWith("owntracks:///config") && !prefs.allowConfigurationByURIAndConfigFile ->
+          // Off by default so links from elsewhere can't reconfigure the app; scanning here is the
+          // person's own action, so ask once instead of failing
+          MaterialAlertDialogBuilder(activity)
+              .setTitle(R.string.qr_allow_setup_title)
+              .setMessage(R.string.qr_allow_setup_body)
+              .setPositiveButton(R.string.qr_allow_setup_yes) { _, _ ->
+                prefs.allowConfigurationByURIAndConfigFile = true
+                importConfig(text)
+              }
+              .setNegativeButton(android.R.string.cancel, null)
+              .show()
+      text.startsWith("owntracks:///config") -> importConfig(text)
       code == null -> say(activity.getString(R.string.qr_unknown))
       prefs.mode == ConnectionMode.HTTP && TrailkeepApi.sameServer(text, prefs.url) -> join(prefs, code)
       // Not set up yet, or another server: the invite page there creates the account
@@ -59,6 +70,9 @@ class QrScanner(
               .show()
     }
   }
+
+  private fun importConfig(link: String) =
+      activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(activity.packageName))
 
   private fun join(prefs: Preferences, code: String) {
     val api = TrailkeepApi(OkHttpClient(), prefs.url, prefs.username, prefs.password)

@@ -31,7 +31,7 @@
     <string name="contactDetailsAccuracy">"Præcision"</string>
 
     <!-- Fuzzy -->
-    <string name="contactDetailsAccuracyValue">"%d m"</string>
+    <string name="contactDetailsAccuracyValue">%,d m</string>
     <string name="contactDetailsAltitude">"Højde"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
     <string name="contactDetailsBattery">"Batteri"</string>
@@ -67,7 +67,7 @@ Slå venligst position til i enhedsindstillingerne for at løse dette."</string>
     <string name="ERROR_CONFIGURATION">"Konfiguration er ufuldstændig"</string>
 
     <!-- Fuzzy -->
-    <string name="errorPreferencesImportFailed">"Import fejlet"</string>
+    <string name="errorPreferencesImportFailed">Import fejlede: %s</string>
     <string name="events">"Begivenheder"</string>
     <string name="exportConfiguration">"Eksportér"</string>
     <string name="exportLogFilePrompt">"Eksportér logfil"</string>
@@ -241,7 +241,7 @@ Slå venligst position til i enhedsindstillingerne for at løse dette."</string>
     <string name="preferencesWebsocket">"Brug WebSockets"</string>
 
     <!-- Fuzzy -->
-    <string name="publish">"Rapportér"</string>
+    <string name="publish">Send position nu</string>
 
     <!-- Fuzzy -->
     <string name="radius">"Radius"</string>
@@ -319,4 +319,123 @@ For flere detaljer, læs OwnTracks Booklet."</string>
 Tjek venligst loggen for flere detaljer."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Åbn Appindstillinger"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Startfejl"</string>
+    <string name="aboutCommit">Commit</string>
+    <string name="aboutCommitCopied">Commit kopieret til udklipsholderen</string>
+    <string name="backgroundLocationPermissionRequestDialogText">Hvis du vil have, at OwnTracks indsamler positionsdata, også når appen kører i baggrunden, kræves en ekstra tilladelse, så OwnTracks kan modtage positioner \"hele tiden\".</string>
+    <string name="backgroundLocationPermissionRequestDialogTitle">Tilladelse til position i baggrunden</string>
+    <string name="navigateUp">Naviger op</string>
+    <string name="certificateMigrationRequiredNotificationText">OwnTracks bruger nu TLS-certifikater fra enhedens certifikatlager.\n\nHvis du brugte en egen CA eller TLS-klientcertifikater, skal du tilføje dem til enhedens certifikatlager.</string>
+    <string name="certificateMigrationRequiredNotificationTitle">Certifikatmigrering påkrævet</string>
+    <string name="logViewerClearMessage">Det fjerner dem også fra logs, du deler bagefter.</string>
+    <string name="logViewerClearTitle">Ryd alle logs?</string>
+    <string name="logViewerCloseSearch">Luk søgning</string>
+    <string name="logViewerJumpToLatestDescription">Gå til den nyeste logpost</string>
+    <string name="logViewerLevelDebug">Debug</string>
+    <string name="logViewerLevelError">Fejl</string>
+    <string name="logViewerLevelInfo">Info</string>
+    <string name="logViewerLevelWarning">Advarsel</string>
+    <string name="logViewerMoreOptions">Flere muligheder</string>
+    <string name="logViewerNoMatches">Ingen logposter matcher disse filtre</string>
+    <string name="logViewerSearch">Søg i logs</string>
+    <string name="shareLogs">Del logs</string>
+    <string name="copyText">Kopiér</string>
+    <string name="invalidLatitudeError">Ugyldig breddegrad</string>
+    <string name="invalidLongitudeError">Ugyldig længdegrad</string>
+    <string name="loadActivityNoFileExplorerFound">Ingen filhåndteringsapp fundet</string>
+    <string name="loadActivityApply">Anvend</string>
+    <string name="loadActivitySectionSettings">Indstillinger</string>
+    <string name="loadActivitySectionWaypoints">Rutepunkter</string>
+    <string name="loadActivityErrorInvalidConfigMessage">Beskeden er ikke en gyldig konfigurationsbesked</string>
+    <string name="loadActivityErrorExternalConfigDisabled">Indlæsning af ekstern konfiguration er slået fra</string>
+    <string name="loadActivityErrorFetchFailed">Kunne ikke hente konfiguration fra fjern-URL</string>
+    <string name="loadActivityErrorUnexpectedStatusCode">Uventet statuskode: %s</string>
+    <string name="loadActivityErrorInvalidConfigUrl">Ugyldig konfigurations-URL</string>
+    <plurals name="loadActivityUnchangedSettingsCount">
+        <item quantity="one">%d indstilling uændret</item>
+        <item quantity="other">%d indstillinger uændret</item>
+    </plurals>
+    <string name="menuContactRequestLocation">Anmod om position</string>
+    <string name="openInAnotherApp">Åbn i en anden app</string>
+    <string name="preferencesAdvancedOpencagePrivacy"><a href="%s">OpenCages privatlivspolitik</a></string>
+    <string name="preferencesAdvancedOpencagePrivacyDialogMessage">For at bruge OpenCage-geokoderen sender OwnTracks hver position, den behandler, til OpenCage over en TLS-krypteret forbindelse.\n\nOpenCages privatlivspolitik finder du <a href="https://opencagedata.com/api#privacy">på deres hjemmeside</a>.</string>
+    <string name="preferencesAllowIntentControl">Tillad styring via intents</string>
+    <string name="preferencesAllowIntentControlSummary">Tillad andre apps (f.eks. Tasker) at udløse afsendelse af position og skifte overvågningstilstand via intents. Husk at sende intent-godkendelsesnøglen (nedenfor) i intentens ekstra data.</string>
+    <string name="preferencesIntentAuthKey">Intent-godkendelsesnøgle</string>
+    <string name="preferencesIntentAuthKeySummary">Medtag denne værdi i intent-ekstradata fra de apps, du vil tillade styring fra</string>
+    <string name="intentAuthKeyCopied">Intent-godkendelsesnøgle kopieret til udklipsholderen</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFile">Tillad ekstern konfiguration</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">Tillad indlæsning af konfiguration fra URI\'er med owntracks:-skemaet og konfigurationsfiler</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningTitle">Tillad ekstern konfiguration?</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningMessage">Enhver owntracks:-URL eller konfigurationsfil kan konfigurere appen helt om, herunder skifte broker, loginoplysninger og sporingsindstillinger. Slå det kun til, hvis du stoler på alle kilder, der kan sende sådanne URL\'er til denne enhed.</string>
+    <string name="enable">Slå til</string>
+    <string name="preferencesConnectionTimeoutSeconds">Timeout for forbindelse</string>
+    <string name="preferencesDiscardNetworkLocationThresholdSeconds">Grænse for at kassere netværksposition</string>
+    <string name="preferencesDontReuseHttpClient">Genbrug ikke HTTP-klient</string>
+    <string name="preferencesExperimentalFeatures">Eksperimentelle funktioner</string>
+    <string name="preferencesFusedRegionDetection">Fused regionsregistrering</string>
+    <string name="preferencesIgnoreStaleLocations">Ignorér forældede positioner</string>
+    <string name="preferencesInfo">MQTT-info</string>
+    <string name="preferencesLocatorPriority">Lokaliseringsprioritet</string>
+    <string name="preferencesMapLayerStyle">Kortlag</string>
+    <string name="preferencesMaxImplausibleSpeedKmh">Maksimal realistisk hastighed</string>
+    <string name="preferencesMonitoring">Overvågningstilstand</string>
+    <string name="preferencesMqttProtocolLevel">MQTT-protokolniveau</string>
+    <string name="preferencesNotificationHigherPriority">Notifikation med høj prioritet</string>
+    <string name="preferencesOsmTileScaleFactor">Skaleringsfaktor for OSM-fliser</string>
+    <string name="preferencesPing">MQTT-ping</string>
+    <string name="preferencesPubQos">QoS for publicering</string>
+    <string name="preferencesPubRetain">Retain ved publicering</string>
+    <string name="preferencesPubTopicBase">Publiceringsemne</string>
+    <string name="preferencesRegionTransitionDwellSeconds">Opholdstid ved regionsskift</string>
+    <string name="preferencesSub">MQTT-abonnement</string>
+    <string name="preferencesSubQos">QoS for abonnement</string>
+    <string name="preferencesSubTopic">Abonnementsemne</string>
+    <string name="preferencesCategoryConnectionEndpoint">Server</string>
+    <string name="preferencesCategoryRemoteControlDevice">Fra enhed</string>
+    <string name="preferencesCategoryRemoteControlEndpoint">Fra server</string>
+    <string name="preferencesImportNoURIGiven">Ingen URI angivet til import af konfiguration</string>
+    <string name="preferencesKeepaliveDialogMessage">Hvor ofte klienten skal sende en keepalive-besked til brokeren (sekunder)</string>
+    <string name="preferencesNotificationPermissionRequestSummary">Tryk her for at anmode om tilladelse til notifikationer</string>
+    <string name="preferencesNotificationPermissionRequest">Tilladelse til notifikationer er slået fra</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringMode">Brug GNSS i betydelig-tilstand</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">Anmod om GPS-præcision i overvågningstilstanden for betydelige ændringer. Nogle Android 16-versioner (fra QPR1) holder op med at bruge GNSS i standardpræcisionen, så det er nødvendigt for en præcis position på de versioner. Slå fra for at spare batteri på bekostning af præcision.</string>
+    <string name="preferencesPortValidationError">Porten skal være et tal mellem 1 og 65535</string>
+    <string name="preferencesRemoteControl">Fjernstyring</string>
+    <string name="preferencesRepublishOnReconnect">Send position ved MQTT-forbindelse</string>
+    <string name="preferencesRepublishOnReconnectSummary">Send den sidst kendte position og aktuelle udvidede data straks ved forbindelse til MQTT</string>
+    <string name="reconnecting">Genopretter forbindelse</string>
+    <string name="requestLocationSent">Anmodning om position sendt til %s</string>
+    <string name="statusEndpointStateMessageAuthenticationFailed">Godkendelse mislykkedes</string>
+    <string name="statusEndpointStateMessageClientTimeout">Klient-timeout</string>
+    <string name="statusEndpointStateMessageEOFError">EOFException fra serveren – forventer serveren TLS?</string>
+    <string name="statusEndpointStateMessageEndpointDoesNotSupportWebsockets">Serveren understøtter ikke WebSockets</string>
+    <string name="statusEndpointStateMessageMalformedHostPort">Ugyldigt værtsnavn og port</string>
+    <string name="statusEndpointStateMessageMissingHost">Ingen vært angivet</string>
+    <string name="statusEndpointStateMessageNotAuthorized">Ikke godkendt</string>
+    <string name="statusEndpointStateMessageServerTimeout">Timeout ved skrivning til server</string>
+    <string name="statusEndpointStateMessageSocketTimeout">Forbindelsen fik timeout</string>
+    <string name="statusEndpointStateMessageSubscribeFailed">Abonnement mislykkedes</string>
+    <string name="statusEndpointStateMessageTLSConfigError">Fejl i TLS-konfiguration</string>
+    <string name="statusEndpointStateMessageTLSConnectionClosed">TLS-forbindelse lukket</string>
+    <string name="statusEndpointStateMessageTLSEndpointCANotTrustedError">Serverens TLS-CA er ikke betroet</string>
+    <string name="statusEndpointStateMessageTLSEndpointClientCertsRequired">Serveren kræver TLS-klientcertifikater</string>
+    <string name="statusEndpointStateMessageUnknownHost">Ukendt vært</string>
+    <string name="statusLocationPermissions">Positionstilladelser givet</string>
+    <string name="statusLocationPermissionsCoarseForeground">Omtrentlig</string>
+    <string name="statusLocationPermissionsCoarseBackground">Omtrentlig (tilgængelig i baggrunden)</string>
+    <string name="statusLocationPermissionsFineBackground">Præcis (tilgængelig i baggrunden)</string>
+    <string name="statusLocationPermissionsPromptText">Hvis du vil spore positioner automatisk i baggrunden, kan du slå tilladelse til position i baggrunden til ved at give OwnTracks adgang til din position \"hele tiden\".</string>
+    <string name="welcome_background_location_permission_request">Anmod om baggrundstilladelse</string>
+    <string name="welcome_location_permission_title">Positionstilladelser</string>
+    <string name="welcome_location_permission_description">For at få din aktuelle position og sende den til din OwnTracks-server skal OwnTracks have tilladelse til at bruge enhedens position.\n\nDu kan se denne tilladelse på siden Status.\n\nTilladelse til position i baggrunden kan gøre positionsdata hyppigere og mere pålidelige, afhængigt af din enhed og konfiguration.</string>
+    <string name="welcome_location_permission_granted">Positionstilladelser givet</string>
+    <string name="welcome_location_permission_request">Anmod om tilladelse</string>
+    <string name="welcome_notification_permission_title">Notifikationstilladelser</string>
+    <string name="welcome_notification_permission_description">For at fungere fuldt ud skal OwnTracks have tilladelse til at vise nogle notifikationer.\n\nEn permanent notifikation holder positionssporingen og forbindelsen i gang, og du kan også slå notifikationer til, når kontakter bevæger sig mellem rutepunkter.</string>
+    <string name="welcome_notification_permission_granted">Notifikationstilladelser givet</string>
+    <string name="welcome_notification_permission_request">Anmod om tilladelse</string>
+    <string name="waypointMigrationErrorNotificationTitle">Fejl ved migrering af rutepunkter</string>
+    <string name="waypointMigrationErrorNotificationText">Der opstod en fejl under migrering af rutepunkter. Nogle er måske ikke blevet migreret, så tjek logs og tilføj dem igen.</string>
+    <string name="navigation_drawer_open">Åbn navigationsmenu</string>
+    <string name="navigation_drawer_close">Luk navigationsmenu</string>
 </resources>

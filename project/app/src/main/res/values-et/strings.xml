@@ -297,13 +297,13 @@ OpenCage'i andmekautsereeglid leiduvad &lt;a href=\"https://opencagedata.com/api
     <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">"Eelda GPS-tasemel täpsust olulise seire režiimis. Mõned Android 16 versioonid (alates QPR1-st) ei kasuta enam GNSS-i vaikimisi täpsusrežiimis, seega on see nendes versioonides täpse asukoha määramiseks vajalik. Aku säästmiseks lülita see seadistus välja, kuid see vähendab täpsust."</string>
     <string name="preferencesUsername">"Kasutajanimi"</string>
     <string name="preferencesWebsocket">"Kasuta WebSockets-liidestust"</string>
-    <string name="publish">"Teata asukohast"</string>
+    <string name="publish">"Saada asukoht kohe"</string>
     <string name="radius">"Raadius (m)"</string>
     <string name="reconnect">"Ühenda uuesti"</string>
     <string name="reconnecting">"Ühendan uuesti"</string>
 
     <!-- Fuzzy -->
-    <string name="requestLocationSent">"Asukoha tuvastamise käsk on saadetud"</string>
+    <string name="requestLocationSent">"Asukohapäring on saadetud: %s"</string>
     <string name="save">"Salvesta"</string>
     <string name="select">"Vali"</string>
     <string name="shareContactBody">"Kasutaja %1$s viimane asukoht: %2$s (%3$s), %4$s"</string>
@@ -402,4 +402,20 @@ Selleks, et asukoha tuvastamise lahendus ja vajalik ühendus toimiksid, kuvataks
 Üksikasjalikumat teavet leida logidest."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Ava rakenduse seadistused"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Valmenduse viga"</string>
+    <string name="aboutCommit">"Commit"</string>
+    <string name="aboutCommitCopied">"Commit on lõikelauale kopeeritud"</string>
+    <string name="navigateUp">"Liigu üles"</string>
+    <string name="logViewerClearMessage">"See eemaldab need ka logidest, mida hiljem jagad."</string>
+    <string name="logViewerClearTitle">"Kas kustutada kõik logid?"</string>
+    <string name="logViewerCloseSearch">"Sulge otsing"</string>
+    <string name="logViewerJumpToLatestDescription">"Mine uusima logikirje juurde"</string>
+    <string name="logViewerLevelDebug">"Silumine"</string>
+    <string name="logViewerLevelError">"Viga"</string>
+    <string name="logViewerLevelInfo">"Info"</string>
+    <string name="logViewerLevelWarning">"Hoiatus"</string>
+    <string name="logViewerMoreOptions">"Rohkem valikuid"</string>
+    <string name="logViewerNoMatches">"Ükski logikirje ei vasta nendele filtritele"</string>
+    <string name="logViewerSearch">"Otsi logidest"</string>
+    <string name="shareLogs">"Jaga logisid"</string>
+    <string name="preferencesRegionTransitionDwellSeconds">"Piirkonda sisenemise viiteaeg"</string>
 </resources>

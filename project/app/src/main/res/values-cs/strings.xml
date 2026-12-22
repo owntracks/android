@@ -32,7 +32,7 @@
     <string name="contactDetailsAccuracy">"Přesnost"</string>
 
     <!-- Fuzzy -->
-    <string name="contactDetailsAccuracyValue">"%d m"</string>
+    <string name="contactDetailsAccuracyValue">%,d m</string>
     <string name="contactDetailsAltitude">"Výška"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
     <string name="contactDetailsBattery">"Baterie"</string>
@@ -63,7 +63,7 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="ERROR_CONFIGURATION">"Neúplná konfigurace"</string>
 
     <!-- Fuzzy -->
-    <string name="errorPreferencesImportFailed">"Import selhal"</string>
+    <string name="errorPreferencesImportFailed">Import selhal: %s</string>
     <string name="events">"Události"</string>
     <string name="exportConfiguration">"Export"</string>
     <string name="exportLogFilePrompt">"Exportovat soubor protokolu"</string>
@@ -234,7 +234,7 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="preferencesWebsocket">"Použít WebSockets"</string>
 
     <!-- Fuzzy -->
-    <string name="publish">"Ohlásit"</string>
+    <string name="publish">Odeslat polohu hned</string>
 
     <!-- Fuzzy -->
     <string name="radius">"Poloměr"</string>
@@ -305,4 +305,143 @@ Další podrobnosti najdete v brožuře OwnTracks."</string>
 Další podrobnosti naleznete v protokolech."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Otevřete Nastavení aplikace"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Chyba inicializace"</string>
+    <string name="aboutCommit">Commit</string>
+    <string name="aboutCommitCopied">Commit zkopírován do schránky</string>
+    <string name="backgroundLocationPermissionRequestDialogText">Pokud chceš, aby OwnTracks zaznamenával polohu i na pozadí, je potřeba další oprávnění, které OwnTracks umožní získávat polohu \"pořád\".</string>
+    <string name="backgroundLocationPermissionRequestDialogTitle">Oprávnění k poloze na pozadí</string>
+    <string name="navigateUp">Přejít zpět</string>
+    <string name="certificateMigrationRequiredNotificationText">OwnTracks nyní používá TLS certifikáty z úložiště certifikátů zařízení.\n\nPokud jsi používal(a) vlastní CA nebo klientské TLS certifikáty, přidej je prosím do úložiště certifikátů zařízení.</string>
+    <string name="certificateMigrationRequiredNotificationTitle">Je nutná migrace certifikátů</string>
+    <string name="logViewerClearMessage">Tím je odstraníš i ze všech logů, které budeš sdílet později.</string>
+    <string name="logViewerClearTitle">Vymazat všechny logy?</string>
+    <string name="logViewerCloseSearch">Zavřít hledání</string>
+    <string name="logViewerJumpToLatestDescription">Přejít na nejnovější záznam</string>
+    <string name="logViewerLevelDebug">Ladění</string>
+    <string name="logViewerLevelError">Chyba</string>
+    <string name="logViewerLevelInfo">Info</string>
+    <string name="logViewerLevelWarning">Varování</string>
+    <string name="logViewerMoreOptions">Další možnosti</string>
+    <string name="logViewerNoMatches">Těmto filtrům neodpovídají žádné záznamy</string>
+    <string name="logViewerSearch">Hledat v logu</string>
+    <string name="shareLogs">Sdílet logy</string>
+    <string name="contactDetailsCoordinates">Souřadnice</string>
+    <string name="contactsListPlaceholder">Žádné kontakty nenalezeny</string>
+    <string name="copyText">Kopírovat</string>
+    <string name="deleteWaypointConfirmationText">Chceš smazat tento bod na trase?</string>
+    <string name="deleteWaypointConfirmationButtonLabel">Smazat</string>
+    <string name="deleteWaypointTitle">Smazat bod na trase</string>
+    <string name="invalidLatitudeError">Neplatná zeměpisná šířka</string>
+    <string name="invalidLongitudeError">Neplatná zeměpisná délka</string>
+    <string name="loadActivityNoFileExplorerFound">Nenalezena žádná aplikace pro správu souborů</string>
+    <string name="loadActivityApply">Použít</string>
+    <string name="loadActivitySectionSettings">Nastavení</string>
+    <string name="loadActivitySectionWaypoints">Body na trase</string>
+    <string name="loadActivityErrorInvalidConfigMessage">Zpráva není platná konfigurační zpráva</string>
+    <string name="loadActivityErrorExternalConfigDisabled">Načítání externí konfigurace je vypnuté</string>
+    <string name="loadActivityErrorFetchFailed">Nepodařilo se stáhnout konfiguraci ze vzdálené URL</string>
+    <string name="loadActivityErrorUnexpectedStatusCode">Neočekávaný stavový kód: %s</string>
+    <string name="loadActivityErrorInvalidConfigUrl">Neplatná URL konfigurace</string>
+    <plurals name="loadActivityUnchangedSettingsCount">
+        <item quantity="one">%d nastavení beze změny</item>
+        <item quantity="few">%d nastavení beze změny</item>
+        <item quantity="many">%d nastavení beze změny</item>
+        <item quantity="other">%d nastavení beze změny</item>
+    </plurals>
+    <string name="menuContactRequestLocation">Vyžádat polohu</string>
+    <string name="notificationEndpointStateConnected">%1$s k %2$s</string>
+    <string name="openInAnotherApp">Otevřít v jiné aplikaci</string>
+    <string name="preferencesAdvancedOpencagePrivacy"><a href="%s">Zásady ochrany soukromí OpenCage</a></string>
+    <string name="preferencesAdvancedOpencagePrivacyDialogMessage">Pro použití geokodéru OpenCage bude OwnTracks posílat každou zpracovanou polohu do OpenCage přes šifrované spojení TLS.\n\nZásady ochrany soukromí OpenCage najdeš <a href="https://opencagedata.com/api#privacy">na jejich webu</a>.</string>
+    <string name="preferencesAdvancedOpencagePrivacyDialogTitle">Zásady ochrany soukromí OpenCage</string>
+    <string name="preferencesAdvancedOpencagePrivacyDialogAccept">Přijmout</string>
+    <string name="preferencesAdvancedOpencagePrivacyDialogCancel">Zrušit</string>
+    <string name="preferencesAllowIntentControl">Povolit ovládání přes intenty</string>
+    <string name="preferencesAllowIntentControlSummary">Povolí jiným aplikacím (např. Tasker) spouštět odeslání polohy a měnit režim sledování pomocí intentů. Nezapomeň v extra datech intentu posílat autorizační klíč (níže).</string>
+    <string name="preferencesIntentAuthKey">Autorizační klíč intentu</string>
+    <string name="preferencesIntentAuthKeySummary">Vlož tuto hodnotu do extra dat intentu v aplikacích, kterým chceš povolit ovládání</string>
+    <string name="intentAuthKeyCopied">Autorizační klíč intentu zkopírován do schránky</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFile">Povolit externí konfiguraci</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">Povolí načítání konfigurace z URI se schématem owntracks: a z konfiguračních souborů</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningTitle">Povolit externí konfiguraci?</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningMessage">Jakákoli URL owntracks: nebo konfigurační soubor může tuto aplikaci zcela přenastavit, včetně změny brokeru, přihlašovacích údajů a nastavení sledování. Zapni to jen tehdy, pokud důvěřuješ všem zdrojům, které mohou takové URL do tohoto zařízení poslat.</string>
+    <string name="enable">Zapnout</string>
+    <string name="preferencesConnectionTimeoutSeconds">Časový limit připojení</string>
+    <string name="preferencesDiscardNetworkLocationThresholdSeconds">Práh pro zahození polohy ze sítě</string>
+    <string name="preferencesDontReuseHttpClient">Nepoužívat znovu HTTP klienta</string>
+    <string name="preferencesExperimentalFeatures">Experimentální funkce</string>
+    <string name="preferencesFusedRegionDetection">Fused detekce oblastí</string>
+    <string name="preferencesIgnoreStaleLocations">Ignorovat zastaralé polohy</string>
+    <string name="preferencesInfo">MQTT info</string>
+    <string name="preferencesLocatorPriority">Priorita lokátoru</string>
+    <string name="preferencesMapLayerStyle">Vrstva mapy</string>
+    <string name="preferencesMaxImplausibleSpeedKmh">Maximální věrohodná rychlost</string>
+    <string name="preferencesMonitoring">Mód sledování</string>
+    <string name="preferencesMqttProtocolLevel">Verze protokolu MQTT</string>
+    <string name="preferencesNotificationHigherPriority">Oznámení s vysokou prioritou</string>
+    <string name="preferencesOsmTileScaleFactor">Měřítko dlaždic OSM</string>
+    <string name="preferencesPing">MQTT ping</string>
+    <string name="preferencesPubQos">QoS publikování</string>
+    <string name="preferencesPubRetain">Retain při publikování</string>
+    <string name="preferencesPubTopicBase">Téma publikování</string>
+    <string name="preferencesRegionTransitionDwellSeconds">Doba setrvání pro přechod oblasti</string>
+    <string name="preferencesSub">MQTT odběr</string>
+    <string name="preferencesSubQos">QoS odběru</string>
+    <string name="preferencesSubTopic">Téma odběru</string>
+    <string name="preferencesCaCrtInstall">Nainstalovat certifikát CA</string>
+    <string name="preferencesCategoryConnectionEndpoint">Server</string>
+    <string name="preferencesCategoryConnectionIdentification">Identifikace</string>
+    <string name="preferencesCategoryRemoteControlDevice">Ze zařízení</string>
+    <string name="preferencesCategoryRemoteControlEndpoint">Ze serveru</string>
+    <string name="preferencesClientCrtInstall">Nainstalovat klientský certifikát</string>
+    <string name="preferencesClientCrt">Klientský certifikát</string>
+    <string name="preferencesExportError">Chyba při exportu konfigurace</string>
+    <string name="preferencesImportNoURIGiven">Pro import konfigurace nebyla zadána URI</string>
+    <string name="preferencesKeepaliveDialogMessage">Jak často má klient posílat brokeru zprávu keepalive (v sekundách)</string>
+    <string name="preferencesNotificationPermissionRequestSummary">Klepni sem a požádej o oprávnění k oznámením</string>
+    <string name="preferencesNotificationPermissionRequest">Oprávnění k oznámením vypnuto</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringMode">Používat GNSS v módu změn</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">Vyžaduje přesnost na úrovni GPS v módu změn. Některé verze Androidu 16 (od QPR1) přestaly ve výchozím režimu přesnosti používat GNSS, takže na těchto verzích je to nutné pro přesnou polohu. Vypni pro úsporu baterie na úkor přesnosti.</string>
+    <string name="preferencesRemoteControl">Vzdálené ovládání</string>
+    <string name="reconnecting">Znovu se připojuji</string>
+    <string name="requestLocationSent">Žádost o polohu odeslána: %s</string>
+    <string name="shareContactBody">Poslední poloha %1$s: %2$s (%3$s) v %4$s</string>
+    <string name="statusEndpointStateMessageClientTimeout">Vypršel časový limit klienta</string>
+    <string name="statusEndpointStateMessageConnectionRefused">Spojení odmítnuto</string>
+    <string name="statusEndpointStateMessageEOFError">EOFException ze serveru – očekává server TLS?</string>
+    <string name="statusEndpointStateMessageEndpointDoesNotSupportWebsockets">Server nepodporuje WebSockets</string>
+    <string name="statusEndpointStateMessageInvalidClientId">Neplatné ID klienta</string>
+    <string name="statusEndpointStateMessageInvalidProtocolVersion">Neplatná verze protokolu MQTT</string>
+    <string name="statusEndpointStateMessageMissingHost">Není zadán hostitel</string>
+    <string name="statusEndpointStateMessageNotAuthorized">Neautorizováno</string>
+    <string name="statusEndpointStateMessageServerTimeout">Vypršel časový limit zápisu na server</string>
+    <string name="statusEndpointStateMessageSocketTimeout">Vypršel časový limit spojení</string>
+    <string name="statusEndpointStateMessageSubscribeFailed">Odběr selhal</string>
+    <string name="statusEndpointStateMessageTLSConfigError">Chyba konfigurace TLS</string>
+    <string name="statusEndpointStateMessageTLSConnectionClosed">Spojení TLS uzavřeno</string>
+    <string name="statusEndpointStateMessageTLSError">Chyba TLS: %s</string>
+    <string name="statusEndpointStateMessageTLSEndpointCANotTrustedError">CA serveru pro TLS není důvěryhodná</string>
+    <string name="statusEndpointStateMessageTLSEndpointClientCertsRequired">Server vyžaduje klientské TLS certifikáty</string>
+    <string name="statusEndpointStateMessageUnableToConnect">Nelze se připojit</string>
+    <string name="statusEndpointStateMessageUnknownHost">Neznámý hostitel</string>
+    <string name="statusLocationPermissions">Udělená oprávnění k poloze</string>
+    <string name="statusLocationPermissionsCoarseBackground">Přibližná (dostupná na pozadí)</string>
+    <string name="statusLocationPermissionsFineBackground">Přesná (dostupná na pozadí)</string>
+    <string name="statusLocationPermissionsUnknown">Neznámé</string>
+    <string name="statusLocationPermissionsPromptTitle">Poloha na pozadí</string>
+    <string name="statusLocationPermissionsPromptText">Pokud chceš automaticky sledovat polohu na pozadí, můžeš povolit oprávnění k poloze na pozadí tak, že OwnTracks udělíš přístup k poloze \"pořád\".</string>
+    <string name="statusLocationPermissionsPromptPositiveButton">Nastavení aplikace</string>
+    <string name="waypointsImport">Importovat body na trase</string>
+    <string name="welcome_background_location_permission_request">Požádat o oprávnění na pozadí</string>
+    <string name="welcome_location_permission_title">Oprávnění k poloze</string>
+    <string name="welcome_location_permission_description">Aby OwnTracks mohl zjistit tvou aktuální polohu a poslat ji na tvůj server OwnTracks, potřebuje oprávnění k přístupu k poloze zařízení.\n\nToto oprávnění můžeš zkontrolovat na stránce Status.\n\nOprávnění k poloze na pozadí může podle zařízení a nastavení zlepšit četnost a spolehlivost údajů o poloze.</string>
+    <string name="welcome_location_permission_granted">Oprávnění k poloze uděleno</string>
+    <string name="welcome_location_permission_request">Požádat o oprávnění</string>
+    <string name="welcome_notification_permission_title">Oprávnění k oznámením</string>
+    <string name="welcome_notification_permission_description">Aby OwnTracks plně fungoval, potřebuje oprávnění zobrazovat některá oznámení.\n\nTrvalé oznámení udržuje sledování polohy a připojení v chodu. Můžeš také zapnout oznámení, když kontakty přecházejí mezi body na trase.</string>
+    <string name="welcome_notification_permission_granted">Oprávnění k oznámením uděleno</string>
+    <string name="welcome_notification_permission_request">Požádat o oprávnění</string>
+    <string name="waypointMigrationErrorNotificationTitle">Chyba při migraci bodů na trase</string>
+    <string name="waypointMigrationErrorNotificationText">Při migraci bodů na trase došlo k chybě. Některé možná nebyly převedeny, zkontroluj logy a přidej je znovu.</string>
+    <string name="navigation_drawer_open">Otevřít navigační panel</string>
+    <string name="navigation_drawer_close">Zavřít navigační panel</string>
 </resources>

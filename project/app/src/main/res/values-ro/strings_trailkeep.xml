@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tracking modes -->
+    <string name="trackingModeTitle">Mod de urmărire</string>
+    <string name="trackingAuto">Auto</string>
+    <string name="trackingAutoDescription">Urmărește când te miști, se oprește când stai pe loc</string>
+    <string name="trackingManual">Manual</string>
+    <string name="trackingManualDescription">Folosește setările tale de interval, distanță și precizie</string>
+    <string name="trackingBatterySaver">Economisire baterie</string>
+    <string name="trackingBatterySaverDescription">Partajează mai rar, ca bateria să țină mai mult</string>
+    <string name="trackingSignificantChanges">Schimbări semnificative</string>
+    <string name="trackingEvery15Minutes">La fiecare 15 min</string>
+    <string name="trackingPaused">Întrerupt</string>
+    <string name="trackingLabelSignificantChanges">Economisire baterie: schimbări semnificative</string>
+    <string name="trackingLabelEvery15Minutes">Economisire baterie: la fiecare 15 min</string>
+    <string name="trackingLabelPaused">Economisire baterie: întrerupt</string>
+
+    <!-- Status lines -->
+    <string name="status_driving">Conduce cu %1$d km/h</string>
+    <string name="status_cycling">Pe bicicletă cu %1$d km/h</string>
+    <string name="status_running">Aleargă</string>
+    <string name="status_walking">Merge pe jos</string>
+    <string name="status_at_place">La %1$s</string>
+    <string name="status_stopped">Oprit</string>
+    <string name="people_sheet_title">Persoane</string>
+    <string name="people_sheet_empty">Încă nu partajează nimeni locația cu tine. Persoanele apar aici după ce telefonul lor trimite o locație către serverul tău.</string>
+    <string name="everyone">Toată lumea</string>
+
+    <!-- Invites -->
+    <string name="invite">Invită</string>
+    <string name="invite_title">Invită pe cineva</string>
+    <string name="invite_making">Se creează invitația…</string>
+    <string name="invite_explainer">Persoana scanează codul cu camera telefonului, își alege un nume și o parolă, iar aplicația se configurează singură. Funcționează o singură dată, timp de 7 zile.</string>
+    <string name="invite_qr_description">Cod QR de invitație</string>
+    <string name="invite_share">Partajează linkul</string>
+    <string name="invite_done">Gata</string>
+    <string name="invite_share_text">Vino în Trailkeep, ca să vedem unde e fiecare dintre noi: %1$s</string>
+    <string name="invite_failed">Invitația nu a putut fi creată. Verifică dacă serverul tău este accesibil.</string>
+    <string name="invite_needs_http">Invitațiile au nevoie de conexiunea HTTP la serverul tău Trailkeep. Schimbă modul de conectare la HTTP în Preferințe.</string>
+
+    <!-- SOS and crash/fall detection -->
+    <string name="sosButtonDescription">SOS. Pornește o numărătoare inversă de 10 secunde înainte de a-ți alerta grupurile.</string>
+    <string name="sosCountdownTitle">Se trimite SOS</string>
+    <string name="sosSendNow">Trimite acum</string>
+    <string name="sosSlideToCancel">Glisează ca să anulezi</string>
+    <string name="sosCancel">Anulează SOS</string>
+    <string name="sosShortcut">Trimite SOS</string>
+    <string name="sosShortcutLong">Trimite SOS grupurilor tale</string>
+    <string name="sosTile">SOS</string>
+    <string name="sosCountdown">SOS se trimite în %1$d secunde</string>
+    <string name="sosCountdownBody">Telefonul tău rămâne silențios. Grupurile tale primesc o alertă cu locul în care te afli.</string>
+    <string name="sosBanner">SOS trimis. Grupurile tale văd unde te afli la fiecare 10 secunde. Telefonul tău rămâne silențios.</string>
+    <string name="sosBannerBeacon">SOS trimis. Grupurile tale văd unde te afli la fiecare 10 secunde. Telefonul tău emite bipuri, ca persoanele din apropiere să te poată găsi.</string>
+    <string name="sosSoundAlarm">Pornește alarma</string>
+    <string name="sosStopAlarm">Oprește alarma</string>
+    <string name="fallEverywhere">Detectarea căderilor și acasă</string>
+    <string name="safetyWarning">Aceste funcții de siguranță nu au fost testate temeinic și nu trebuie să te bazezi pe ele într-o situație de urgență. Fii mereu prudent și sună la serviciile de urgență dacă poți.\n\nTrailkeep este oferit ca atare, fără nicio garanție de niciun fel. Nu este certificat medical sau în alt mod și nu este un dispozitiv medical sau un serviciu de urgență: tratează-l ca atare. În măsura maximă permisă de lege, autorul său nu își asumă nicio răspundere pentru niciun prejudiciu, pierdere sau daună rezultată din utilizarea lui sau din încrederea acordată lui.</string>
+    <string name="disclaimer">Trailkeep este oferit ca atare, fără nicio garanție de niciun fel. Nu este certificat medical sau în alt mod și nu este un dispozitiv medical sau un serviciu de urgență: tratează-l ca atare. În măsura maximă permisă de lege, autorul său nu își asumă nicio răspundere pentru niciun prejudiciu, pierdere sau daună rezultată din utilizarea lui sau din încrederea acordată lui.</string>
+    <string name="sosHelpTitle">Cum funcționează SOS</string>
+    <string name="sosHelpBody">Atinge SOS, folosește dala SOS din Setări rapide sau apasă lung pe pictograma aplicației. Ai 10 secunde să anulezi prin glisare sau poți atinge Trimite acum.\n\nTelefonul tău rămâne silențios, așa că îl poți folosi în siguranță dacă o persoană periculoasă este aproape. Grupurile tale primesc o alertă puternică cu locația ta, actualizată la fiecare 10 secunde până când atingi Sunt în siguranță.\n\nDala și pictograma aplicației deschid o numărătoare inversă întunecată și simplă, care nu atrage atenția.\n\nVrei să atragi atenția? Atinge Pornește alarma după trimitere.\n\nDetectarea căderilor funcționează și acasă, când mergi sau stai jos, chiar și cu aplicația închisă; o poți dezactiva din meniu. Dacă este detectat un accident sau o cădere și nu răspunzi în 10 secunde, se trimite un SOS în locul tău, iar telefonul tău emite un bip la fiecare 15 secunde, ca persoanele din apropiere să te poată găsi.\n\nAceste funcții de siguranță nu au fost testate temeinic și nu trebuie să te bazezi pe ele într-o situație de urgență. Fii mereu prudent și sună la serviciile de urgență dacă poți.\n\nTrailkeep este oferit ca atare, fără nicio garanție de niciun fel. Nu este certificat medical sau în alt mod și nu este un dispozitiv medical sau un serviciu de urgență: tratează-l ca atare. În măsura maximă permisă de lege, autorul său nu își asumă nicio răspundere pentru niciun prejudiciu, pierdere sau daună rezultată din utilizarea lui sau din încrederea acordată lui.</string>
+    <string name="sosImSafe">Sunt în siguranță</string>
+    <string name="sosBadge">SOS</string>
+    <string name="crashTestMenu">Testează detectarea accidentelor</string>
+    <string name="crashTestHowTo">În următoarele 2 minute, detectarea accidentelor este activă ca și cum ai alerga. Lasă telefonul să cadă pe un pat sau pe o canapea de la aproximativ 1 metru, apoi nu-l atinge timp de 15 secunde. Mesajele de pe ecran îți spun ce a detectat. Vor apărea alarma și ecranul reale, dar nu se trimite niciun SOS.\n\nAceste funcții de siguranță nu au fost testate temeinic și nu trebuie să te bazezi pe ele într-o situație de urgență. Fii mereu prudent și sună la serviciile de urgență dacă poți.</string>
+    <string name="crashTestStart">Pornește testul</string>
+    <string name="crashTestBody">Doar test: nu se va trimite niciun SOS. %1$s</string>
+    <string name="crashTestWouldSend">Test de accident: acum s-ar fi trimis un SOS. Nu s-a trimis nimic.</string>
+    <string name="crashCheckTitle">Ești bine?</string>
+    <string name="crashCheckBodyCrash">Se pare că ai avut un accident. Dacă nu răspunzi în 10 secunde, Trailkeep trimite un SOS cu locația ta.</string>
+    <string name="crashCheckBodyFall">Se pare că ai căzut. Dacă nu răspunzi în 10 secunde, Trailkeep trimite un SOS cu locația ta.</string>
+    <string name="crashCheckImOk">Sunt bine</string>
+    <string name="crashCheckSendNow">Trimite SOS acum</string>
+    <string name="crashCheckCall">Sună la urgențe</string>
+    <string name="crashCheckSecondsLeft">Au mai rămas %1$d secunde</string>
+    <string name="friendSosTitle">SOS: %1$s are nevoie de ajutor</string>
+    <string name="friendSosTitleCrash">SOS: %1$s poate a avut un accident</string>
+    <string name="friendSosTitleFall">SOS: %1$s poate a căzut</string>
+    <string name="friendSosBody">Atinge ca să vezi unde se află.</string>
+    <string name="friendSafeTitle">%1$s este în siguranță</string>
+    <string name="notificationChannelSos">Alerte SOS</string>
+    <string name="notificationChannelSosDescription">Când cineva pe care îl urmărești trimite un SOS sau este din nou în siguranță</string>
+    <string name="notificationChannelCrashCheck">Verificare după accident sau cădere</string>
+    <string name="notificationChannelCrashCheckDescription">Te întreabă dacă ești bine după un posibil accident sau o posibilă cădere</string>
+
+    <!-- Groups and QR -->
+    <plurals name="group_with_count">
+        <item quantity="one">%1$s, %2$d persoană</item>
+        <item quantity="few">%1$s, %2$d persoane</item>
+        <item quantity="other">%1$s, %2$d de persoane</item>
+    </plurals>
+    <string name="group_all">Toate grupurile</string>
+    <string name="group_switch_hint">Grupul afișat pe hartă: %1$s. Atinge ca să schimbi.</string>
+    <string name="show_everyone">Micșorează ca să vezi pe toată lumea</string>
+    <string name="qr_scan">Scanează codul QR</string>
+    <string name="qr_scan_prompt">Îndreaptă camera spre o invitație sau spre un cod de configurare a telefonului</string>
+    <string name="qr_unknown">Acest cod QR nu este o invitație Trailkeep sau un cod de configurare a telefonului.</string>
+    <string name="qr_joined">Te-ai alăturat grupului %1$s. Membrii lui vor apărea pe harta ta.</string>
+    <string name="qr_other_server_title">Invitație pe alt server</string>
+    <string name="qr_other_server_body">Această invitație este pentru un server pe care acest telefon nu este configurat. Deschide-o ca să-ți creezi un cont acolo, apoi configurează acest telefon din acel cont.</string>
+    <string name="qr_open_invite">Deschide invitația</string>
+    <string name="qr_allow_setup_title">Configurezi aplicația din acest cod?</string>
+    <string name="qr_allow_setup_body">Înlocuiește setările de server și de conectare ale acestei aplicații. Continuă doar dacă acest cod vine din propriul tău cont Trailkeep. Astfel se activează și Permite configurarea externă (Preferințe → Control de la distanță).</string>
+    <string name="qr_allow_setup_yes">Permite și importă</string>
+    <string name="group_new">Grup nou…</string>
+    <string name="group_new_title">Grup nou</string>
+    <string name="group_name_hint">Nume, de ex. Cățărare</string>
+    <string name="group_create">Creează</string>
+    <string name="group_created">%1$s este gata</string>
+    <string name="group_created_next">Ești primul membru. Invită persoane ca să vă partajați locațiile în acest grup.</string>
+    <string name="group_leave">Părăsește %1$s</string>
+    <string name="group_leave_title">Părăsești %1$s?</string>
+    <string name="group_leave_body">Nu-i vei mai vedea pe membrii lui și nici ei nu te vor mai vedea pe tine, decât dacă aveți și alt grup în comun.</string>
+    <string name="group_leave_confirm">Părăsește</string>
+    <string name="group_stay">Rămâi</string>
+    <string name="invite_which_group">În ce grup inviți?</string>
+
+    <!-- App tour -->
+    <string name="tour_menu">Turul aplicației</string>
+    <string name="tour_next">Înainte</string>
+    <string name="tour_done">Gata</string>
+    <string name="tour_skip">Sari peste tur</string>
+    <string name="tour_step_count">%1$d din %2$d</string>
+    <string name="tour_people_title">Persoanele tale</string>
+    <string name="tour_people_body">Vezi unde e fiecare și ce face. Atinge pe cineva ca să-l urmărești pe hartă.</string>
+    <string name="tour_groups_title">Grupuri</string>
+    <string name="tour_groups_body">Alege ce grup apare pe hartă, creează unul nou sau alătură-te unuia scanând un cod QR.</string>
+    <string name="tour_everyone_title">Vezi pe toată lumea</string>
+    <string name="tour_everyone_body">Micșorează harta ca să vezi pe toată lumea deodată.</string>
+    <string name="tour_invite_title">Invită persoane</string>
+    <string name="tour_invite_body">Invită persoane cu un cod QR sau cu un link.</string>
+    <string name="tour_sos_title">SOS</string>
+    <string name="tour_sos_body">Atinge-l dacă ai nevoie de ajutor. Telefonul tău rămâne silențios, iar grupurile tale primesc o alertă cu locația ta. Nu a fost testat temeinic: sună la serviciile de urgență dacă poți. Mai multe în meniu, la Cum funcționează SOS.</string>
+    <string name="tour_mode_title">Mod de urmărire</string>
+    <string name="tour_mode_body">Auto economisește bateria când stai pe loc și urmărește îndeaproape când te miști.</string>
+    <string name="tour_location_title">Locația ta</string>
+    <string name="tour_location_body">Revino la locul în care te afli.</string>
+</resources>

@@ -15,6 +15,9 @@
     <string name="qr_other_server_title">Invite to another server</string>
     <string name="qr_other_server_body">This invite is for a server this phone isn\'t set up with. Open it to create an account there, then set up this phone from that account.</string>
     <string name="qr_open_invite">Open invite</string>
+    <string name="qr_allow_setup_title">Set up the app from this code?</string>
+    <string name="qr_allow_setup_body">It replaces this app\'s server and sign-in settings. Only continue if the code comes from your own Trailkeep account. This also turns on Allow external configuration (Preferences → Remote Control).</string>
+    <string name="qr_allow_setup_yes">Allow and import</string>
     <string name="group_new">New group…</string>
     <string name="group_new_title">New group</string>
     <string name="group_name_hint">Name, e.g. Climbing</string>

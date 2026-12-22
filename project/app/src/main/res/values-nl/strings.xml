@@ -247,14 +247,14 @@ Het privacybeleid van OpenCage is te vinden op &lt;a href=\"https://opencagedata
     <string name="preferencesWebsocket">"Gebruik WebSockets"</string>
 
     <!-- Fuzzy -->
-    <string name="publish">"Rapporteer"</string>
+    <string name="publish">Locatie nu versturen</string>
 
     <!-- Fuzzy -->
     <string name="radius">"Diameter"</string>
     <string name="reconnect">"Opnieuw verbinden"</string>
 
     <!-- Fuzzy -->
-    <string name="requestLocationSent">"Commando voor locatie-aanvraag verzonden"</string>
+    <string name="requestLocationSent">Locatieverzoek verstuurd naar %s</string>
     <string name="save">"Opslaan"</string>
     <string name="select">"Selecteer"</string>
     <string name="shareContactBody">"%1$s laatste locatie: %2$s (%3$s) bij %4$s"</string>
@@ -359,4 +359,73 @@ Er wordt een permanente melding weergegeven om de locatiebepaling en verbinding 
 Controleer de logboeken voor meer details."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Open instellingen van app"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialisatiefout"</string>
+    <string name="aboutCommit">Commit</string>
+    <string name="aboutCommitCopied">Commit gekopieerd naar klembord</string>
+    <string name="navigateUp">Omhoog navigeren</string>
+    <string name="logViewerClearMessage">Ze worden dan ook verwijderd uit logs die je daarna deelt.</string>
+    <string name="logViewerClearTitle">Alle logs wissen?</string>
+    <string name="logViewerCloseSearch">Zoeken sluiten</string>
+    <string name="logViewerJumpToLatestDescription">Naar de nieuwste logregel springen</string>
+    <string name="logViewerLevelDebug">Debug</string>
+    <string name="logViewerLevelError">Fout</string>
+    <string name="logViewerLevelInfo">Info</string>
+    <string name="logViewerLevelWarning">Waarschuwing</string>
+    <string name="logViewerMoreOptions">Meer opties</string>
+    <string name="logViewerNoMatches">Geen logregels die aan deze filters voldoen</string>
+    <string name="logViewerSearch">Logs doorzoeken</string>
+    <string name="shareLogs">Logs delen</string>
+    <string name="copyText">Kopiëren</string>
+    <string name="loadActivityApply">Toepassen</string>
+    <string name="loadActivitySectionSettings">Instellingen</string>
+    <string name="loadActivitySectionWaypoints">Tussenpunten</string>
+    <string name="loadActivityErrorInvalidConfigMessage">Bericht is geen geldig configuratiebericht</string>
+    <string name="loadActivityErrorExternalConfigDisabled">Laden van externe configuratie is uitgeschakeld</string>
+    <string name="loadActivityErrorFetchFailed">Ophalen van configuratie via externe URL mislukt</string>
+    <string name="loadActivityErrorUnexpectedStatusCode">Onverwachte statuscode: %s</string>
+    <string name="loadActivityErrorInvalidConfigUrl">Ongeldige configuratie-URL</string>
+    <plurals name="loadActivityUnchangedSettingsCount">
+        <item quantity="one">%d instelling ongewijzigd</item>
+        <item quantity="other">%d instellingen ongewijzigd</item>
+    </plurals>
+    <string name="openInAnotherApp">Openen in andere app</string>
+    <string name="preferencesAllowIntentControl">Bediening via intents toestaan</string>
+    <string name="preferencesAllowIntentControlSummary">Sta externe apps (bijv. Tasker) toe om via intents locatieberichten te versturen en de controlemodus te wijzigen. Stuur de intent-authenticatiesleutel (hieronder) mee in de extra gegevens van het intent.</string>
+    <string name="preferencesIntentAuthKey">Intent-authenticatiesleutel</string>
+    <string name="preferencesIntentAuthKeySummary">Neem deze waarde op in de intent-extra\'s van apps die je bediening via intents wilt toestaan</string>
+    <string name="intentAuthKeyCopied">Intent-authenticatiesleutel gekopieerd naar klembord</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFile">Externe configuratie toestaan</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">Configuratie laden vanuit URI\'s met het schema owntracks: en vanuit configuratiebestanden toestaan</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningTitle">Externe configuratie toestaan?</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningMessage">Elke owntracks:-URL of elk configuratiebestand kan deze app volledig opnieuw instellen, inclusief de broker, inloggegevens en volginstellingen. Zet dit alleen aan als je alle bronnen vertrouwt die zulke URL\'s naar dit apparaat kunnen sturen.</string>
+    <string name="enable">Inschakelen</string>
+    <string name="preferencesConnectionTimeoutSeconds">Time-out van verbinding</string>
+    <string name="preferencesDiscardNetworkLocationThresholdSeconds">Drempel voor negeren van netwerklocatie</string>
+    <string name="preferencesDontReuseHttpClient">HTTP-client niet hergebruiken</string>
+    <string name="preferencesExperimentalFeatures">Experimentele functies</string>
+    <string name="preferencesFusedRegionDetection">Fused regiodetectie</string>
+    <string name="preferencesIgnoreStaleLocations">Verouderde locaties negeren</string>
+    <string name="preferencesInfo">MQTT-info</string>
+    <string name="preferencesLocatorPriority">Prioriteit van plaatsbepaling</string>
+    <string name="preferencesMapLayerStyle">Kaartlaag</string>
+    <string name="preferencesMaxImplausibleSpeedKmh">Maximale plausibele snelheid</string>
+    <string name="preferencesMonitoring">Controlemodus</string>
+    <string name="preferencesMqttProtocolLevel">MQTT-protocolniveau</string>
+    <string name="preferencesNotificationHigherPriority">Melding met hoge prioriteit</string>
+    <string name="preferencesOsmTileScaleFactor">Schaalfactor OSM-tegels</string>
+    <string name="preferencesPing">MQTT-ping</string>
+    <string name="preferencesPubQos">Publish-QoS</string>
+    <string name="preferencesPubRetain">Publish-retain</string>
+    <string name="preferencesPubTopicBase">Publish-topic</string>
+    <string name="preferencesRegionTransitionDwellSeconds">Verblijftijd voor regio-overgang</string>
+    <string name="preferencesSub">MQTT-subscribe</string>
+    <string name="preferencesSubQos">Subscribe-QoS</string>
+    <string name="preferencesSubTopic">Subscribe-topic</string>
+    <string name="preferencesCategoryRemoteControlDevice">Vanaf apparaat</string>
+    <string name="preferencesCategoryRemoteControlEndpoint">Vanaf endpoint</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringMode">GNSS gebruiken in significante modus</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">Vraag nauwkeurigheid op GPS-niveau aan in de modus voor belangrijke wijzigingen. Sommige versies van Android 16 (vanaf QPR1) gebruiken geen GNSS meer voor de standaard nauwkeurigheidsmodus, dus dit is op die versies nodig voor een nauwkeurige locatie. Zet dit uit om batterij te sparen ten koste van nauwkeurigheid.</string>
+    <string name="preferencesRemoteControl">Bediening op afstand</string>
+    <string name="reconnecting">Opnieuw verbinden</string>
+    <string name="navigation_drawer_open">Navigatiemenu openen</string>
+    <string name="navigation_drawer_close">Navigatiemenu sluiten</string>
 </resources>

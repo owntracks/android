@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tracking modes -->
+    <string name="trackingModeTitle">Követési mód</string>
+    <string name="trackingAuto">Automatikus</string>
+    <string name="trackingAutoDescription">Követ, amikor mozogsz, pihen, amikor nem</string>
+    <string name="trackingManual">Kézi</string>
+    <string name="trackingManualDescription">A saját időköz-, távolság- és pontossági beállításaidat használja</string>
+    <string name="trackingBatterySaver">Energiatakarékos</string>
+    <string name="trackingBatterySaverDescription">Ritkábban oszt meg, így tovább bírja az akkumulátor</string>
+    <string name="trackingSignificantChanges">Jelentős változások</string>
+    <string name="trackingEvery15Minutes">15 percenként</string>
+    <string name="trackingPaused">Szüneteltetve</string>
+    <string name="trackingLabelSignificantChanges">Energiatakarékos: jelentős változások</string>
+    <string name="trackingLabelEvery15Minutes">Energiatakarékos: 15 percenként</string>
+    <string name="trackingLabelPaused">Energiatakarékos: szüneteltetve</string>
+
+    <!-- Status lines -->
+    <string name="status_driving">Autózik, %1$d km/h</string>
+    <string name="status_cycling">Biciklizik, %1$d km/h</string>
+    <string name="status_running">Fut</string>
+    <string name="status_walking">Gyalogol</string>
+    <string name="status_at_place">Itt: %1$s</string>
+    <string name="status_stopped">Áll</string>
+    <string name="people_sheet_title">Emberek</string>
+    <string name="people_sheet_empty">Még senki nem osztja meg veled a helyét. Az emberek akkor jelennek meg itt, amikor a telefonjuk helyet küld a szerveredre.</string>
+    <string name="everyone">Mindenki</string>
+
+    <!-- Invites -->
+    <string name="invite">Meghívás</string>
+    <string name="invite_title">Valaki meghívása</string>
+    <string name="invite_making">Meghívó készítése…</string>
+    <string name="invite_explainer">A meghívott beolvassa ezt a telefonja kamerájával, választ egy nevet és egy jelszót, és az alkalmazás beállítja magát. Egyszer használható, 7 napig érvényes.</string>
+    <string name="invite_qr_description">Meghívó QR-kódja</string>
+    <string name="invite_share">Link megosztása</string>
+    <string name="invite_done">Kész</string>
+    <string name="invite_share_text">Csatlakozz hozzám a Trailkeepben, hogy lássuk, hol van a másik: %1$s</string>
+    <string name="invite_failed">Nem sikerült meghívót készíteni. Ellenőrizd, hogy a szervered elérhető-e.</string>
+    <string name="invite_needs_http">A meghívókhoz HTTP-kapcsolat kell a Trailkeep-szerveredhez. Állítsd a kapcsolati módot HTTP-re a Beállításokban.</string>
+
+    <!-- SOS and crash/fall detection -->
+    <string name="sosButtonDescription">SOS. 10 másodperces visszaszámlálást indít, mielőtt riasztja a csoportjaidat.</string>
+    <string name="sosCountdownTitle">SOS küldése</string>
+    <string name="sosSendNow">Küldés most</string>
+    <string name="sosSlideToCancel">Csúsztasd a megszakításhoz</string>
+    <string name="sosCancel">SOS megszakítása</string>
+    <string name="sosShortcut">SOS küldése</string>
+    <string name="sosShortcutLong">SOS küldése a csoportjaidnak</string>
+    <string name="sosTile">SOS</string>
+    <string name="sosCountdown">SOS küldése %1$d másodperc múlva</string>
+    <string name="sosCountdownBody">A telefonod néma marad. A csoportjaid riasztást kapnak arról, hol vagy.</string>
+    <string name="sosBanner">SOS elküldve. A csoportjaid 10 másodpercenként látják, hol vagy. A telefonod néma marad.</string>
+    <string name="sosBannerBeacon">SOS elküldve. A csoportjaid 10 másodpercenként látják, hol vagy. A telefonod sípol, hogy a közelben lévők megtaláljanak.</string>
+    <string name="sosSoundAlarm">Hangos riasztás</string>
+    <string name="sosStopAlarm">Riasztás leállítása</string>
+    <string name="fallEverywhere">Esésérzékelés otthon is</string>
+    <string name="safetyWarning">Ezeket a biztonsági funkciókat nem tesztelték alaposan, és vészhelyzetben nem szabad rájuk hagyatkozni. Mindig légy körültekintő, és ha tudod, hívd a segélyhívó szolgálatot.\n\nA Trailkeep az adott állapotában, mindenféle garancia nélkül érhető el. Nem rendelkezik orvosi vagy egyéb tanúsítással, és nem orvostechnikai eszköz vagy segélyhívó szolgálat: ekként kezeld. A jogszabályok által megengedett legteljesebb mértékben a szerzője nem vállal felelősséget semmilyen kárért, veszteségért vagy sérelemért, amely a használatából vagy a rá való hagyatkozásból ered.</string>
+    <string name="disclaimer">A Trailkeep az adott állapotában, mindenféle garancia nélkül érhető el. Nem rendelkezik orvosi vagy egyéb tanúsítással, és nem orvostechnikai eszköz vagy segélyhívó szolgálat: ekként kezeld. A jogszabályok által megengedett legteljesebb mértékben a szerzője nem vállal felelősséget semmilyen kárért, veszteségért vagy sérelemért, amely a használatából vagy a rá való hagyatkozásból ered.</string>
+    <string name="sosHelpTitle">Hogyan működik az SOS</string>
+    <string name="sosHelpBody">Koppints az SOS gombra, használd az SOS csempét a Gyorsbeállításokban, vagy nyomd hosszan az alkalmazás ikonját. 10 másodperced van, hogy csúsztatással megszakítsd, vagy koppints a Küldés most gombra.\n\nA telefonod néma marad, így akkor is biztonságosan használhatod, ha veszélyes ember van a közelben. A csoportjaid hangos riasztást kapnak a helyeddel, amely 10 másodpercenként frissül, amíg nem koppintasz a Biztonságban vagyok gombra.\n\nA csempe és az alkalmazás ikonja egy sötét, egyszerű visszaszámlálást nyit meg, amely nem tűnik fel.\n\nInkább figyelmet keltenél? Küldés után koppints a Hangos riasztás gombra.\n\nAz esésérzékelés otthon, séta vagy ülés közben is működik, még bezárt alkalmazással is; a menüben kikapcsolhatod. Ha a rendszer balesetet vagy esést érzékel, és 10 másodpercen belül nem válaszolsz, helyetted elküld egy SOS-t, a telefonod pedig 15 másodpercenként sípol, hogy a közelben lévők megtaláljanak.\n\nEzeket a biztonsági funkciókat nem tesztelték alaposan, és vészhelyzetben nem szabad rájuk hagyatkozni. Mindig légy körültekintő, és ha tudod, hívd a segélyhívó szolgálatot.\n\nA Trailkeep az adott állapotában, mindenféle garancia nélkül érhető el. Nem rendelkezik orvosi vagy egyéb tanúsítással, és nem orvostechnikai eszköz vagy segélyhívó szolgálat: ekként kezeld. A jogszabályok által megengedett legteljesebb mértékben a szerzője nem vállal felelősséget semmilyen kárért, veszteségért vagy sérelemért, amely a használatából vagy a rá való hagyatkozásból ered.</string>
+    <string name="sosImSafe">Biztonságban vagyok</string>
+    <string name="sosBadge">SOS</string>
+    <string name="crashTestMenu">Balesetérzékelés tesztelése</string>
+    <string name="crashTestHowTo">A következő 2 percben a balesetérzékelés úgy működik, mintha futnál. Ejtsd le a telefont egy ágyra vagy kanapéra körülbelül 1 méter magasról, majd 15 másodpercig ne nyúlj hozzá. A képernyőn megjelenő üzenetek elárulják, mit érzékelt. A valódi riasztás és képernyő megjelenik, de SOS nem megy ki.\n\nEzeket a biztonsági funkciókat nem tesztelték alaposan, és vészhelyzetben nem szabad rájuk hagyatkozni. Mindig légy körültekintő, és ha tudod, hívd a segélyhívó szolgálatot.</string>
+    <string name="crashTestStart">Teszt indítása</string>
+    <string name="crashTestBody">Csak teszt: SOS nem lesz elküldve. %1$s</string>
+    <string name="crashTestWouldSend">Baleseti teszt: most kiment volna egy SOS. Semmi sem lett elküldve.</string>
+    <string name="crashCheckTitle">Jól vagy?</string>
+    <string name="crashCheckBodyCrash">Úgy tűnik, balesetet szenvedtél. Ha 10 másodpercen belül nem válaszolsz, a Trailkeep SOS-t küld a helyeddel.</string>
+    <string name="crashCheckBodyFall">Úgy tűnik, elestél. Ha 10 másodpercen belül nem válaszolsz, a Trailkeep SOS-t küld a helyeddel.</string>
+    <string name="crashCheckImOk">Jól vagyok</string>
+    <string name="crashCheckSendNow">SOS küldése most</string>
+    <string name="crashCheckCall">Segélyhívó szolgálat hívása</string>
+    <string name="crashCheckSecondsLeft">Még %1$d másodperc</string>
+    <string name="friendSosTitle">SOS: %1$s segítségre szorul</string>
+    <string name="friendSosTitleCrash">SOS: %1$s talán balesetet szenvedett</string>
+    <string name="friendSosTitleFall">SOS: %1$s talán elesett</string>
+    <string name="friendSosBody">Koppints, és nézd meg, hol van.</string>
+    <string name="friendSafeTitle">%1$s biztonságban van</string>
+    <string name="notificationChannelSos">SOS-riasztások</string>
+    <string name="notificationChannelSosDescription">Amikor valaki, akit követsz, SOS-t küld, vagy újra biztonságban van</string>
+    <string name="notificationChannelCrashCheck">Baleset- és esésellenőrzés</string>
+    <string name="notificationChannelCrashCheckDescription">Megkérdezi, jól vagy-e egy lehetséges baleset vagy esés után</string>
+
+    <!-- Groups and QR -->
+    <plurals name="group_with_count">
+        <item quantity="one">%1$s, %2$d fő</item>
+        <item quantity="other">%1$s, %2$d fő</item>
+    </plurals>
+    <string name="group_all">Minden csoport</string>
+    <string name="group_switch_hint">A térképen látható csoport: %1$s. Koppints a váltáshoz.</string>
+    <string name="show_everyone">Kicsinyítés, hogy mindenki látsszon</string>
+    <string name="qr_scan">QR-kód beolvasása</string>
+    <string name="qr_scan_prompt">Irányítsd egy meghívóra vagy telefonbeállító kódra</string>
+    <string name="qr_unknown">Ez a QR-kód nem Trailkeep-meghívó és nem is telefonbeállító kód.</string>
+    <string name="qr_joined">Csatlakoztál ehhez: %1$s. A tagjai megjelennek a térképeden.</string>
+    <string name="qr_other_server_title">Meghívó egy másik szerverre</string>
+    <string name="qr_other_server_body">Ez a meghívó egy olyan szerverre szól, amelyhez ez a telefon nincs beállítva. Nyisd meg, hozz létre ott egy fiókot, majd abból a fiókból állítsd be ezt a telefont.</string>
+    <string name="qr_open_invite">Meghívó megnyitása</string>
+    <string name="qr_allow_setup_title">Beállítod az alkalmazást ebből a kódból?</string>
+    <string name="qr_allow_setup_body">Lecseréli az alkalmazás szerver- és bejelentkezési beállításait. Csak akkor folytasd, ha a kód a saját Trailkeep-fiókodból származik. Ez bekapcsolja a Külső konfiguráció engedélyezése beállítást is (Beállítások → Távvezérlés).</string>
+    <string name="qr_allow_setup_yes">Engedélyezés és importálás</string>
+    <string name="group_new">Új csoport…</string>
+    <string name="group_new_title">Új csoport</string>
+    <string name="group_name_hint">Név, pl. Mászás</string>
+    <string name="group_create">Létrehozás</string>
+    <string name="group_created">%1$s elkészült</string>
+    <string name="group_created_next">Te vagy az első tagja. Hívj meg embereket, hogy megosszátok benne a helyeteket.</string>
+    <string name="group_leave">Kilépés: %1$s</string>
+    <string name="group_leave_title">Kilépsz innen: %1$s?</string>
+    <string name="group_leave_body">Nem látod többé a tagjait, és ők sem látnak téged, hacsak nincs másik közös csoportotok.</string>
+    <string name="group_leave_confirm">Kilépés</string>
+    <string name="group_stay">Maradok</string>
+    <string name="invite_which_group">Melyik csoportba hívod meg?</string>
+
+    <!-- App tour -->
+    <string name="tour_menu">Bemutató</string>
+    <string name="tour_next">Tovább</string>
+    <string name="tour_done">Kész</string>
+    <string name="tour_skip">Bemutató kihagyása</string>
+    <string name="tour_step_count">%1$d / %2$d</string>
+    <string name="tour_people_title">Az embereid</string>
+    <string name="tour_people_body">Nézd meg, ki hol van és mit csinál. Koppints valakire, hogy kövesd a térképen.</string>
+    <string name="tour_groups_title">Csoportok</string>
+    <string name="tour_groups_body">Válaszd ki, melyik csoport látszódjon a térképen, hozz létre újat, vagy csatlakozz egyhez egy QR-kód beolvasásával.</string>
+    <string name="tour_everyone_title">Mindenki egyben</string>
+    <string name="tour_everyone_body">Kicsinyíts, hogy egyszerre lásd mindenkit.</string>
+    <string name="tour_invite_title">Emberek meghívása</string>
+    <string name="tour_invite_body">Hívj meg embereket QR-kóddal vagy linkkel.</string>
+    <string name="tour_sos_title">SOS</string>
+    <string name="tour_sos_body">Koppints rá, ha segítség kell. A telefonod néma marad, a csoportjaid pedig riasztást kapnak a helyeddel. Nincs alaposan tesztelve: ha tudod, hívd a segélyhívó szolgálatot. Bővebben a menüben, a Hogyan működik az SOS pontban.</string>
+    <string name="tour_mode_title">Követési mód</string>
+    <string name="tour_mode_body">Az Automatikus mód kíméli az akkumulátort, amikor egy helyben vagy, és pontosan követ, amikor mozogsz.</string>
+    <string name="tour_location_title">A helyed</string>
+    <string name="tour_location_body">Ugrás vissza oda, ahol vagy.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="connectionModes">
+        <item>MQTT</item>
+        <item>HTTP</item>
+    </string-array>
+    <string-array name="geocoders">
+        <item>Brez</item>
+        <item>Naprava (Google)</item>
+        <item>OpenCage</item>
+    </string-array>
+    <string-array name="themeLabels">
+        <item>Vedno svetla tema</item>
+        <item>Vedno temna tema</item>
+        <item>Kot naprava</item>
+    </string-array>
+</resources>

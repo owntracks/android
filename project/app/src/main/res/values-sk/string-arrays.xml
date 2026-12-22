@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="connectionModes">
+        <item>MQTT</item>
+        <item>HTTP</item>
+    </string-array>
+    <string-array name="geocoders">
+        <item>Žiadny</item>
+        <item>Zariadenie (Google)</item>
+        <item>OpenCage</item>
+    </string-array>
+    <string-array name="themeLabels">
+        <item>Vždy svetlý motív</item>
+        <item>Vždy tmavý motív</item>
+        <item>Podľa zariadenia</item>
+    </string-array>
+</resources>

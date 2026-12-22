@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="geocoders">
+        <item>Asnjë</item>
+        <item>Pajisja (Google)</item>
+        <item>OpenCage</item>
+    </string-array>
+    <string-array name="themeLabels">
+        <item>Gjithmonë temë e çelur</item>
+        <item>Gjithmonë temë e errët</item>
+        <item>Si pajisja</item>
+    </string-array>
+</resources>

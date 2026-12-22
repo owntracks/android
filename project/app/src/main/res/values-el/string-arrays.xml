@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="geocoders">
+        <item>Καμία</item>
+        <item>Συσκευή (Google)</item>
+        <item>OpenCage</item>
+    </string-array>
+    <string-array name="themeLabels">
+        <item>Πάντα φωτεινό θέμα</item>
+        <item>Πάντα σκοτεινό θέμα</item>
+        <item>Όπως η συσκευή</item>
+    </string-array>
+</resources>

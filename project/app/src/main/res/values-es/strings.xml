@@ -33,7 +33,7 @@
     <string name="contactDetailsAccuracy">"Precisión"</string>
 
     <!-- Fuzzy -->
-    <string name="contactDetailsAccuracyValue">"%d m"</string>
+    <string name="contactDetailsAccuracyValue">%,d m</string>
     <string name="contactDetailsAltitude">"Altitud"</string>
     <string name="contactDetailsAltitudeValue">"%,d m"</string>
     <string name="contactDetailsBattery">"Batería"</string>
@@ -72,7 +72,7 @@ Para permitir esto, por favor habilite la Ubicación en la configuración del di
     <string name="ERROR_CONFIGURATION">"Configuracion incompleta"</string>
 
     <!-- Fuzzy -->
-    <string name="errorPreferencesImportFailed">"No se pudo importar"</string>
+    <string name="errorPreferencesImportFailed">No se pudo importar: %s</string>
     <string name="events">"Eventos"</string>
     <string name="exportConfiguration">"Exportar"</string>
     <string name="exportLogFilePrompt">"Exportar archivo de registro"</string>
@@ -261,7 +261,7 @@ La política de privacidad de OpenCage se puede encontrar &lt;a href=\"https://o
     <string name="preferencesWebsocket">"Usar WebSockets"</string>
 
     <!-- Fuzzy -->
-    <string name="publish">"Reportar"</string>
+    <string name="publish">Enviar ubicación ahora</string>
 
     <!-- Fuzzy -->
     <string name="radius">"Radio (m)"</string>
@@ -380,4 +380,69 @@ Se mostrará una notificación permanente para mantener activo el rastreo de ubi
 Por favor, revise los registros para obtener más detalles."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Abrir los ajustes de la aplicación"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Error de inicialización"</string>
+    <string name="aboutCommit">Commit</string>
+    <string name="aboutCommitCopied">Commit copiado al portapapeles</string>
+    <string name="navigateUp">Navegar hacia arriba</string>
+    <string name="logViewerClearMessage">También se quitarán de los registros que compartas después.</string>
+    <string name="logViewerClearTitle">¿Borrar todos los registros?</string>
+    <string name="logViewerCloseSearch">Cerrar búsqueda</string>
+    <string name="logViewerJumpToLatestDescription">Ir a la entrada de registro más reciente</string>
+    <string name="logViewerLevelDebug">Depuración</string>
+    <string name="logViewerLevelError">Error</string>
+    <string name="logViewerLevelInfo">Info</string>
+    <string name="logViewerLevelWarning">Advertencia</string>
+    <string name="logViewerMoreOptions">Más opciones</string>
+    <string name="logViewerNoMatches">Ninguna entrada de registro coincide con estos filtros</string>
+    <string name="logViewerSearch">Buscar en los registros</string>
+    <string name="shareLogs">Compartir registros</string>
+    <string name="loadActivityApply">Aplicar</string>
+    <string name="loadActivitySectionSettings">Ajustes</string>
+    <string name="loadActivitySectionWaypoints">Regiones</string>
+    <string name="loadActivityErrorInvalidConfigMessage">El mensaje no es un mensaje de configuración válido</string>
+    <string name="loadActivityErrorExternalConfigDisabled">La carga de configuración externa está desactivada</string>
+    <string name="loadActivityErrorFetchFailed">No se pudo obtener la configuración desde la URL remota</string>
+    <string name="loadActivityErrorUnexpectedStatusCode">Código de estado inesperado: %s</string>
+    <string name="loadActivityErrorInvalidConfigUrl">URL de configuración no válida</string>
+    <plurals name="loadActivityUnchangedSettingsCount">
+        <item quantity="one">%d ajuste sin cambios</item>
+        <item quantity="many">%d ajustes sin cambios</item>
+        <item quantity="other">%d ajustes sin cambios</item>
+    </plurals>
+    <string name="preferencesAllowIntentControl">Permitir control por intents</string>
+    <string name="preferencesAllowIntentControlSummary">Permite que apps externas (p. ej. Tasker) envíen la ubicación y cambien el modo de seguimiento mediante intents. Asegúrate de enviar la clave de autenticación de intents (abajo) en los datos extra del intent.</string>
+    <string name="preferencesIntentAuthKey">Clave de autenticación de intents</string>
+    <string name="preferencesIntentAuthKeySummary">Incluye este valor en los extras del intent de las apps a las que quieras permitir el control por intents</string>
+    <string name="intentAuthKeyCopied">Clave de autenticación de intents copiada al portapapeles</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFile">Permitir configuración externa</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">Permite cargar la configuración desde URI con el esquema owntracks: y desde archivos de configuración</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningTitle">¿Permitir configuración externa?</string>
+    <string name="preferencesAllowConfigurationByURIAndConfigFileWarningMessage">Cualquier URL owntracks: o archivo de configuración puede reconfigurar por completo esta app, incluidos el broker, las credenciales y los ajustes de seguimiento. Actívalo solo si confías en todas las fuentes que pueden enviar esas URL a este dispositivo.</string>
+    <string name="enable">Activar</string>
+    <string name="preferencesConnectionTimeoutSeconds">Tiempo de espera de conexión</string>
+    <string name="preferencesDiscardNetworkLocationThresholdSeconds">Umbral para descartar ubicaciones de red</string>
+    <string name="preferencesDontReuseHttpClient">No reutilizar el cliente HTTP</string>
+    <string name="preferencesExperimentalFeatures">Funciones experimentales</string>
+    <string name="preferencesFusedRegionDetection">Detección de regiones fusionada</string>
+    <string name="preferencesIgnoreStaleLocations">Ignorar ubicaciones antiguas</string>
+    <string name="preferencesInfo">Información MQTT</string>
+    <string name="preferencesLocatorPriority">Prioridad del localizador</string>
+    <string name="preferencesMapLayerStyle">Capa del mapa</string>
+    <string name="preferencesMaxImplausibleSpeedKmh">Velocidad máxima plausible</string>
+    <string name="preferencesMonitoring">Modo de seguimiento</string>
+    <string name="preferencesMqttProtocolLevel">Nivel de protocolo MQTT</string>
+    <string name="preferencesNotificationHigherPriority">Notificación de alta prioridad</string>
+    <string name="preferencesOsmTileScaleFactor">Factor de escala de teselas OSM</string>
+    <string name="preferencesPing">Ping MQTT</string>
+    <string name="preferencesPubQos">QoS de publicación</string>
+    <string name="preferencesPubRetain">Retain de publicación</string>
+    <string name="preferencesPubTopicBase">Topic de publicación</string>
+    <string name="preferencesRegionTransitionDwellSeconds">Tiempo de permanencia para cambio de región</string>
+    <string name="preferencesSub">Suscripción MQTT</string>
+    <string name="preferencesSubQos">QoS de suscripción</string>
+    <string name="preferencesSubTopic">Topic de suscripción</string>
+    <string name="preferencesCategoryRemoteControlDevice">Desde el dispositivo</string>
+    <string name="preferencesCategoryRemoteControlEndpoint">Desde el endpoint</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringMode">Usar GNSS en modo de cambios significativos</string>
+    <string name="preferencesUseGNSSInSignificantMonitoringModeSummary">Solicita precisión de nivel GPS en el modo de cambios significativos. Algunas versiones de Android 16 (desde QPR1) dejan de usar GNSS en el modo de precisión predeterminado, así que esto es necesario para obtener una ubicación precisa en esas versiones. Desactívalo para ahorrar batería a costa de la precisión.</string>
+    <string name="preferencesRemoteControl">Control remoto</string>
 </resources>
