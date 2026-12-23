@@ -13,6 +13,7 @@ import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.net.http.BatteryReport
 import org.owntracks.android.net.http.HttpMessageProcessorEndpoint
+import org.owntracks.android.preferences.types.ConnectionMode
 import timber.log.Timber
 
 class Contact(id: String) : BaseObservable() {
@@ -62,15 +63,22 @@ class Contact(id: String) : BaseObservable() {
     face = messageCard.face
   }
 
+  @Synchronized
   fun setLocationFromMessageLocation(messageLocation: MessageLocation): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     Timber.v("update contact:$id, tst:${messageLocation.timestamp}", id, messageLocation.timestamp)
-    if (id.startsWith(HttpMessageProcessorEndpoint.HTTPTOPIC)) {
+    val isHttp =
+        messageLocation.modeId == ConnectionMode.HTTP &&
+            id.startsWith(HttpMessageProcessorEndpoint.HTTPTOPIC)
+    if (isHttp) {
       publishedTopic = messageLocation.visibleTopic.ifBlank { id }
     }
-    // The same location again, without its battery level, doesn't make a level we do have wrong
-    if (messageLocation.battery != null || locationTimestamp != messageLocation.timestamp) {
+    if (messageLocation.battery != null) {
       battery = messageLocation.battery
+      batteryTimestamp = messageLocation.timestamp
+    } else if (batteryTimestamp < messageLocation.timestamp && !isHttp) {
+      // Over HTTP it's always missing, so the last level stays until it's been looked up
+      battery = null
     }
     locationTimestamp = messageLocation.timestamp
     if (latLng != messageLocation.toLatLng()) {
@@ -85,14 +93,28 @@ class Contact(id: String) : BaseObservable() {
     return true
   }
 
+  // When the battery level was reported. This can be later than the location, if it was looked up.
+  private var batteryTimestamp: Long = 0
+
+  /** Whether the battery level is at least as recent as the location. */
+  val isBatteryCurrent: Boolean
+    @Synchronized get() = batteryTimestamp >= locationTimestamp
+
   /**
-   * Fills in the battery level from a report that was fetched separately, unless something newer
-   * has come in since.
+   * Sets the battery level from the contact's last report, or null if it's not known. A level from
+   * before the current location is no use, nor is the one that's showing if there's nothing newer.
    */
-  fun setBatteryFrom(report: BatteryReport) {
-    if (report.timestamp >= locationTimestamp) battery = report.battery
+  @Synchronized
+  fun setBatteryFromLookup(report: BatteryReport?) {
+    if (report != null && report.timestamp >= locationTimestamp) {
+      battery = report.battery
+      batteryTimestamp = report.timestamp
+    } else if (batteryTimestamp < locationTimestamp) {
+      battery = null
+    }
   }
 
+  @Synchronized
   fun setLocationFromMessageTransition(messageLocation: MessageTransition): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     locationTimestamp = messageLocation.timestamp
