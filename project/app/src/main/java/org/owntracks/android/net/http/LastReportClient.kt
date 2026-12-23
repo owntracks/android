@@ -113,23 +113,39 @@ constructor(
         .build()
   }
 
-  private fun clientFor(url: HttpUrl): OkHttpClient =
+  private data class ClientOptions(val https: Boolean, val clientCrt: String, val timeout: Int)
+
+  private var client: Pair<ClientOptions, OkHttpClient>? = null
+
+  /** Kept for as long as the settings stay the same, so that connections can be reused. */
+  @Synchronized
+  private fun clientFor(url: HttpUrl): OkHttpClient {
+    val options =
+        ClientOptions(url.isHttps, preferences.tlsClientCrt, preferences.connectionTimeoutSeconds)
+    client?.let { (current, client) -> if (current == options) return client }
+    return createClient(options).also { client = options to it }
+  }
+
+  private fun createClient(options: ClientOptions): OkHttpClient =
       httpClient
           .newBuilder()
-          .callTimeout(preferences.connectionTimeoutSeconds.toLong(), TimeUnit.SECONDS)
+          .callTimeout(options.timeout.toLong(), TimeUnit.SECONDS)
           .apply {
+            // The same leniency about names on self-signed certificates as when publishing
+            if (options.https) {
+              hostnameVerifier(CALeafCertMatchingHostnameVerifier(caKeyStore.get()))
+            }
             // Only needed to present a client certificate. The default client otherwise already
             // trusts what the rest of the app does, user-installed CAs included.
-            if (url.isHttps && preferences.tlsClientCrt.isNotBlank()) {
+            if (options.https && options.clientCrt.isNotBlank()) {
               sslSocketFactory(
                   SocketFactory(
-                      SocketFactory.SocketFactoryOptions(preferences.tlsClientCrt),
+                      SocketFactory.SocketFactoryOptions(options.clientCrt),
                       caKeyStore.get(),
                       context,
                   ),
                   Conscrypt.getDefaultX509TrustManager(),
               )
-              hostnameVerifier(CALeafCertMatchingHostnameVerifier())
             }
           }
           .build()
