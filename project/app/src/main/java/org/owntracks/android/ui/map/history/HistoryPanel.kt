@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -165,7 +166,8 @@ private fun DayPicker(date: LocalDate, onDate: (LocalDate) -> Unit) {
         stringResource(R.string.historyPreviousDay),
     )
   }
-  TextButton(onClick = { showDialog = true }) {
+  // Wide enough for a date, so that the arrow stays put when going back a few days
+  TextButton(onClick = { showDialog = true }, modifier = Modifier.widthIn(min = 128.dp)) {
     Text(
         when (date) {
           today -> stringResource(R.string.historyToday)
