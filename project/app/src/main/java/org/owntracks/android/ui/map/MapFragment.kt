@@ -15,7 +15,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import java.time.LocalDate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -91,17 +90,8 @@ internal constructor(
 
   protected abstract val isMapReady: Boolean
 
-  // The whole of the track is kept in view until the user moves the map, or picks another day
-  private var isFollowingTrack = true
-  private var shownDay: Pair<String, LocalDate>? = null
-
   private fun onTrackChanged(track: Track?) {
     if (!isMapReady) return
-    val day = historyViewModel.uiState.value?.run { topic to date }
-    if (day != shownDay) {
-      shownDay = day
-      isFollowingTrack = true
-    }
     drawTrack(track)
     keepTrackInView(track)
   }
@@ -112,7 +102,8 @@ internal constructor(
   }
 
   private fun keepTrackInView(track: Track?) {
-    if (isFollowingTrack && track != null && track.points.isNotEmpty()) fitTrack(track)
+    if (historyViewModel.isFollowingTrack && track != null && track.points.isNotEmpty())
+        fitTrack(track)
   }
 
   protected fun drawAllContactsAndRegions() {
@@ -161,7 +152,12 @@ internal constructor(
       lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
           updateAllMarkers(allContacts.values.toSet())
-          launch { mapCenter.collect { updateCamera(it) } }
+          launch {
+            mapCenter.collect {
+              historyViewModel.isFollowingTrack = false
+              updateCamera(it)
+            }
+          }
           launch {
             contactUpdatedEvent.collect {
               when (it) {
@@ -211,7 +207,7 @@ internal constructor(
           }
           launch {
             historyViewModel.showOnMap.collect {
-              isFollowingTrack = false
+              historyViewModel.isFollowingTrack = false
               updateCamera(it)
             }
           }
@@ -246,7 +242,7 @@ internal constructor(
   }
 
   fun onMapClick() {
-    isFollowingTrack = false
+    historyViewModel.isFollowingTrack = false
     viewModel.onMapClick()
   }
 

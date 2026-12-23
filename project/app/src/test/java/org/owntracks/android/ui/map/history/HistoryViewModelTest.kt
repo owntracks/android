@@ -2,6 +2,7 @@ package org.owntracks.android.ui.map.history
 
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -48,7 +50,13 @@ class HistoryViewModelTest {
   private suspend fun TestScope.viewModel(): HistoryViewModel {
     whenever(recorder.getLocations(any(), any(), any())).thenReturn(RecorderResult.Unavailable)
     whenever(geocoder.resolve(any())).thenReturn("1 High Street")
-    val repo = HistoryRepo(dao, recorder, mock { on { historyRetentionDays } doReturn 30 }, this)
+    val repo =
+        HistoryRepo(
+            dao,
+            recorder,
+            mock { on { historyRetentionDays } doReturn 30 },
+            backgroundScope,
+        )
     return HistoryViewModel(repo, geocoder, dispatcher).also {
       backgroundScope.launch(dispatcher) { it.uiState.collect {} }
     }
@@ -104,6 +112,35 @@ class HistoryViewModelTest {
         viewModel.selectTime(morning + 1500)
         assertNull(viewModel.stopAddress.value)
         assertNull(viewModel.uiState.value!!.selectedStop)
+      }
+
+  @Test
+  fun `a day is as long as its clock changes make it`() {
+    val zone = TimeZone.getDefault()
+    TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+    try {
+      runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.open(Contact(TOPIC))
+        for ((date, hours) in listOf("2025-03-30" to 23, "2025-10-26" to 25)) {
+          viewModel.showDate(LocalDate.parse(date))
+          val from = LocalDate.parse(date).atStartOfDay(ZoneId.of("Europe/Paris")).toEpochSecond()
+          verify(recorder).getLocations(TOPIC, from, from + hours * 3600)
+        }
+      }
+    } finally {
+      TimeZone.setDefault(zone)
+    }
+  }
+
+  @Test
+  fun `the track is followed again when there's another day to see`() =
+      runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.open(Contact(TOPIC))
+        viewModel.isFollowingTrack = false
+        viewModel.showDate(today.minusDays(1))
+        assertTrue(viewModel.isFollowingTrack)
       }
 
   @Test

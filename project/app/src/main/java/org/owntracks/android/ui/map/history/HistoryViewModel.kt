@@ -112,6 +112,12 @@ constructor(
   /** Places the map should move to. */
   val showOnMap: SharedFlow<LatLng> = mutableShowOnMap.asSharedFlow()
 
+  /**
+   * Whether the map should keep the whole of the track in view, which it does until it's moved
+   * elsewhere. Kept here so that rotating the screen doesn't bring the map back to the track.
+   */
+  var isFollowingTrack = true
+
   private fun day(selection: Selection) = run {
     val zone = ZoneId.systemDefault()
     historyRepo
@@ -132,6 +138,7 @@ constructor(
   }
 
   fun open(contact: Contact) {
+    isFollowingTrack = true
     clearSelectedTime()
     selection.value = Selection(contact.historyTopic, contact.displayName, LocalDate.now())
   }
@@ -142,6 +149,7 @@ constructor(
   }
 
   fun showDate(date: LocalDate) {
+    isFollowingTrack = true
     clearSelectedTime()
     selection.value = selection.value?.copy(date = minOf(date, LocalDate.now()))
   }

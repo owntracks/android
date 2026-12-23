@@ -491,6 +491,8 @@ internal constructor(
             .takeIf { it != Double.MIN_VALUE } ?: MAX_FIT_ZOOM_LEVEL
     mapView.controller.run {
       stopAnimation(false)
+      // What fits, and which way the bottom is, only hold with north up. Google Maps does the same.
+      mapView.mapOrientation = 0f
       setZoom(zoom.coerceIn(MIN_ZOOM_LEVEL, MAX_FIT_ZOOM_LEVEL))
       setCenter(box.centerWithDateLine)
       setCenter(mapView.projection.fromPixels(mapView.width / 2, (mapView.height + covered) / 2))
