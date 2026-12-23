@@ -27,7 +27,10 @@ interface HistoryDao {
   )
   fun observe(topic: String, from: Long, until: Long): Flow<List<HistoryEntity>>
 
-  @Query("DELETE FROM history WHERE timestamp < :before") suspend fun deleteBefore(before: Long)
+  @Query("DELETE FROM history WHERE timestamp < :from OR timestamp > :to")
+  suspend fun deleteOutside(from: Long, to: Long)
+
+  @Query("DELETE FROM history WHERE topic = :topic") suspend fun deleteTopic(topic: String)
 
   @Query("DELETE FROM history") suspend fun deleteAll()
 }

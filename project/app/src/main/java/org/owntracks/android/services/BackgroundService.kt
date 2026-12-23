@@ -52,6 +52,7 @@ import org.owntracks.android.BaseApp.Companion.NOTIFICATION_GROUP_EVENTS
 import org.owntracks.android.BaseApp.Companion.NOTIFICATION_ID_EVENT_GROUP
 import org.owntracks.android.BaseApp.Companion.NOTIFICATION_ID_ONGOING
 import org.owntracks.android.R
+import org.owntracks.android.data.history.HistoryRepo
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.data.repos.LocationRepo
@@ -101,6 +102,8 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   @Inject lateinit var geocoderProvider: GeocoderProvider
 
   @Inject lateinit var contactsRepo: ContactsRepo
+
+  @Inject lateinit var historyRepo: HistoryRepo
 
   @Inject lateinit var locationRepo: LocationRepo
 
@@ -365,6 +368,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
         INTENT_ACTION_CLEAR_CONTACTS -> {
           lifecycleScope.launch {
             contactsRepo.clearAll()
+            historyRepo.forgetAll()
             contactsClearedIdlingResource.setIdleState(true)
           }
           return

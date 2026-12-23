@@ -18,8 +18,12 @@ class FakeHistoryDao : HistoryDao {
         rows.filter { it.topic == topic && it.timestamp in from..<until }.sortedBy { it.timestamp }
       }
 
-  override suspend fun deleteBefore(before: Long) = rows.update { rows ->
-    rows.filter { it.timestamp >= before }
+  override suspend fun deleteOutside(from: Long, to: Long) = rows.update { rows ->
+    rows.filter { it.timestamp in from..to }
+  }
+
+  override suspend fun deleteTopic(topic: String) = rows.update { rows ->
+    rows.filter { it.topic != topic }
   }
 
   override suspend fun deleteAll() = rows.update { emptyList() }

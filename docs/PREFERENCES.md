@@ -106,7 +106,7 @@ These settings apply only when using HTTP mode (`mode=3`).
 - **Type**: Integer (days)
 - **Default**: `30`
 - **MQTT**: ✓ | **HTTP**: ✓
-- **Description**: How long to keep the locations received from contacts on this device. `0` keeps none, and deletes any already stored. Doesn't affect what the Recorder keeps.
+- **Description**: How long to keep the locations received from contacts on this device. `0` keeps none, and deletes any already stored. Connecting to another server, or as another user, also deletes them, and clearing a contact deletes theirs. Doesn't affect what the Recorder keeps.
 
 ---
 

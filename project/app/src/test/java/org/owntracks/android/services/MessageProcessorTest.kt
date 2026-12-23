@@ -30,13 +30,17 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.timeout
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.owntracks.android.data.history.HistoryRepo
 import org.owntracks.android.data.repos.AsyncDeQueue
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
+import org.owntracks.android.model.Contact
 import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageBase
+import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.preferences.types.ConnectionMode
@@ -135,7 +139,10 @@ class MessageProcessorTest {
     messageProcessor = buildMessageProcessor()
   }
 
-  private fun buildMessageProcessor(contactsRepo: ContactsRepo = mock {}) =
+  private fun buildMessageProcessor(
+      contactsRepo: ContactsRepo = mock {},
+      historyRepo: HistoryRepo = mock {},
+  ) =
       MessageProcessor(
           applicationContext = applicationContext,
           contactsRepo = contactsRepo,
@@ -154,7 +161,7 @@ class MessageProcessorTest {
           scope = testScope,
           mqttConnectionIdlingResource = SimpleIdlingResource("mqtt", true),
           outgoingQueue = queue,
-          historyRepo = mock {},
+          historyRepo = historyRepo,
       )
 
   /** Fails the test if no sender loop reaches [AsyncDeQueue.awaitMessage] in time. */
@@ -343,5 +350,28 @@ class MessageProcessorTest {
 
     runBlocking { withTimeoutOrNull(TIMEOUT) { while (processed.size < 2) delay(10) } }
     assertEquals(listOf("location", "transition"), processed.toList())
+  }
+
+  @Test
+  fun `a location is kept as history, until its contact is cleared`() {
+    val location =
+        MessageLocation().apply {
+          topic = "owntracks/http/ja"
+          modeId = ConnectionMode.HTTP
+          visibleTopic = "owntracks/jane/phone"
+          trackerId = "ja"
+        }
+    val contact = Contact(location.topic).apply { setLocationFromMessageLocation(location) }
+    val contactsRepo = mock<ContactsRepo> { on { getById(contact.id) } doReturn contact }
+    val historyRepo = mock<HistoryRepo>()
+    val messageProcessor = buildMessageProcessor(contactsRepo, historyRepo)
+
+    messageProcessor.processIncomingMessage(location)
+    messageProcessor.processIncomingMessage(MessageClear().apply { topic = contact.id })
+
+    runBlocking {
+      verify(historyRepo, timeout(TIMEOUT.inWholeMilliseconds)).record(location)
+      verify(historyRepo, timeout(TIMEOUT.inWholeMilliseconds)).forget("owntracks/jane/phone")
+    }
   }
 }

@@ -602,7 +602,10 @@ constructor(
   private fun processIncomingMessage(message: MessageClear) {
     processInOrder {
       Timber.d("Received clear message for ${message.getContactId()}")
-      contactsRepo.remove(message.getContactId())
+      val id = message.getContactId()
+      val historyTopic = contactsRepo.getById(id)?.historyTopic ?: id
+      contactsRepo.remove(id)
+      historyRepo.forget(historyTopic)
       messageReceivedIdlingResource.remove(message)
     }
   }
