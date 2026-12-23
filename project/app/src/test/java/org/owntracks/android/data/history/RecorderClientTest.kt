@@ -7,6 +7,8 @@ import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,6 +16,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.owntracks.android.net.CALeafCertMatchingHostnameVerifierTest
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.ConnectionMode
 
@@ -30,6 +33,8 @@ class RecorderClientTest {
       url: String = "",
       username: String = "",
       password: String = "",
+      httpClient: OkHttpClient = OkHttpClient(),
+      caKeyStore: KeyStore = KeyStore.getInstance(KeyStore.getDefaultType()),
   ): RecorderClient {
     val preferences =
         mock<Preferences> {
@@ -43,9 +48,9 @@ class RecorderClientTest {
         }
     return RecorderClient(
         mock(),
-        OkHttpClient(),
+        httpClient,
         preferences,
-        { KeyStore.getInstance(KeyStore.getDefaultType()) },
+        { caKeyStore },
         Dispatchers.IO,
     )
   }
@@ -76,6 +81,37 @@ class RecorderClientTest {
     val url = server.url("/owntracks/pub?u=me&d=mine").toString()
     client(mode = ConnectionMode.HTTP, url = url).get()
     assertEquals("/owntracks/api/0/locations", server.takeRequest().requestUrl!!.encodedPath)
+  }
+
+  @Test
+  fun `accepts a self-signed certificate for another name only if it's installed as a CA`() {
+    val certificate =
+        HeldCertificate.Builder().addSubjectAlternativeName("recorder.example.com").build()
+    server.useHttps(
+        HandshakeCertificates.Builder().heldCertificate(certificate).build().sslSocketFactory(),
+        false,
+    )
+    val trusting =
+        HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
+    val httpClient =
+        OkHttpClient.Builder()
+            .sslSocketFactory(trusting.sslSocketFactory(), trusting.trustManager)
+            .build()
+    CALeafCertMatchingHostnameVerifierTest.FakeAndroidKeyStoreProvider.setup()
+    val caKeyStore = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
+    val url = server.url("/").toString()
+    val client = client(url, httpClient = httpClient, caKeyStore = caKeyStore)
+    server.enqueue(MockResponse().setBody("""{"data":[]}"""))
+    assertEquals(RecorderResult.Unreachable, client.get())
+    caKeyStore.setCertificateEntry("recorder", certificate.certificate)
+    assertEquals(RecorderResult.Success(emptyList()), client.get())
+  }
+
+  @Test
+  fun `gives up on a response that's far too large`() {
+    val size = RecorderClient.MAX_RESPONSE_BYTES.toInt() + 1
+    server.enqueue(MockResponse().setBody("""{"data":[]}""".padEnd(size)))
+    assertEquals(RecorderResult.NotARecorder, client(server.url("/").toString()).get())
   }
 
   @Test

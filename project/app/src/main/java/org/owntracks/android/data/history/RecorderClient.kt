@@ -162,6 +162,10 @@ constructor(
           .connectTimeout(preferences.connectionTimeoutSeconds.toLong(), TimeUnit.SECONDS)
           .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
           .apply {
+            // The same leniency about names on self-signed certificates as when publishing
+            if (url.isHttps) {
+              hostnameVerifier(CALeafCertMatchingHostnameVerifier(caKeyStore.get()))
+            }
             // Only needed to present a client certificate. The default client otherwise already
             // trusts what the rest of the app does, user-installed CAs included.
             if (url.isHttps && preferences.tlsClientCrt.isNotBlank()) {
@@ -173,7 +177,6 @@ constructor(
                   ),
                   Conscrypt.getDefaultX509TrustManager(),
               )
-              hostnameVerifier(CALeafCertMatchingHostnameVerifier())
             }
           }
           .build()
@@ -197,6 +200,10 @@ constructor(
   private fun readResponse(response: Response): RecorderResult {
     if (!response.isSuccessful) return RecorderResult.HttpError(response.code)
     return try {
+      if (response.body.source().request(MAX_RESPONSE_BYTES + 1)) {
+        Timber.w("Recorder response was too large")
+        return RecorderResult.NotARecorder
+      }
       parse(response.body.string())
     } catch (e: IOException) {
       Timber.w(e, "Recorder response was cut short")
@@ -206,6 +213,9 @@ constructor(
 
   companion object {
     private const val CALL_TIMEOUT_SECONDS = 60L
+
+    /** More than a point every second for a whole day. */
+    internal const val MAX_RESPONSE_BYTES = 16L * 1024 * 1024
 
     /** The Recorder takes UTC times without a zone. */
     internal fun formatTime(epochSeconds: Long): String =
