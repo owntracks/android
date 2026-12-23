@@ -154,6 +154,7 @@ class MessageProcessorTest {
           scope = testScope,
           mqttConnectionIdlingResource = SimpleIdlingResource("mqtt", true),
           outgoingQueue = queue,
+          historyRepo = mock {},
       )
 
   /** Fails the test if no sender loop reaches [AsyncDeQueue.awaitMessage] in time. */

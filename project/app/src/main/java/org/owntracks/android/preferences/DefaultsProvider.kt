@@ -33,6 +33,7 @@ interface DefaultsProvider {
       Preferences::experimentalFeatures -> emptySet<String>()
       Preferences::fusedRegionDetection -> true
       Preferences::firstStart -> true
+      Preferences::historyRetentionDays -> 30
       Preferences::host -> ""
       Preferences::allowIntentControl -> false
       Preferences::intentAuthKey -> java.util.UUID.randomUUID().toString()
@@ -66,6 +67,7 @@ interface DefaultsProvider {
       Preferences::pubTopicBase -> "owntracks/%u/%d"
       Preferences::publishLocationOnConnect -> false
       Preferences::cmd -> true
+      Preferences::recorderUrl -> ""
       Preferences::regionTransitionDwellSeconds -> DEFAULT_REGION_TRANSITION_DWELL_SECONDS
       Preferences::remoteConfiguration -> false
       Preferences::setupCompleted -> false

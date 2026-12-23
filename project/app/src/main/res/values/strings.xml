@@ -426,4 +426,10 @@ Please check the logs for more details."</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialization Error"</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="preferencesCategoryConnectionHistory">"Location history"</string>
+    <string name="preferencesHistoryRetentionDays">"Days of history to keep on this phone"</string>
+    <string name="preferencesHistoryRetentionDaysDialogMessage">"How long to keep the locations received from your contacts. 0 keeps none, and deletes what's stored."</string>
+    <string name="preferencesHistoryRetentionDaysValidationError">"Must be between 0 and %d"</string>
+    <string name="preferencesRecorderUrl">"Recorder URL"</string>
+    <string name="preferencesRecorderUrlDialogMessage">"Where to read your contacts' history from. Your connection's username and password are sent to it, unless the URL has its own (https://user:password@host/). In HTTP mode, leave empty to use the Recorder you publish to."</string>
 </resources>

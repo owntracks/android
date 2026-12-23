@@ -90,6 +90,28 @@
     </PreferenceCategory>
     <PreferenceCategory
         app:iconSpaceReserved="false"
+        app:key="preferenceGroupHistory"
+        app:title="@string/preferencesCategoryConnectionHistory">
+        <ValidatingEditTextPreference
+            android:inputType="textUri|textNoSuggestions"
+            android:key="recorderUrl"
+            android:lines="1"
+            android:title="@string/preferencesRecorderUrl"
+            app:dialogMessage="@string/preferencesRecorderUrlDialogMessage"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            app:validationError="@string/preferencesUrlValidationError" />
+        <org.owntracks.android.support.widgets.EditIntegerPreference
+            android:inputType="number"
+            app:dialogMessage="@string/preferencesHistoryRetentionDaysDialogMessage"
+            app:iconSpaceReserved="false"
+            app:key="historyRetentionDays"
+            app:title="@string/preferencesHistoryRetentionDays"
+            app:useSimpleSummaryProvider="true"
+            app:validationError="@string/preferencesHistoryRetentionDaysValidationError" />
+    </PreferenceCategory>
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
         app:key="preferenceGroupTLS"
         app:title="@string/tls">
         <SwitchPreferenceCompat

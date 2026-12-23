@@ -78,6 +78,8 @@ class PreferenceTest {
           "debugLog",
           "deviceId",
           "fusedRegionDetection",
+          "historyRetentionDays",
+          "recorderUrl",
           "reverseGeocodeProvider",
           "ignoreInaccurateLocations",
           "ignoreStaleLocations",

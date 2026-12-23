@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.owntracks.android.data.EndpointState
+import org.owntracks.android.data.history.HistoryRepo
 import org.owntracks.android.data.repos.AsyncDeQueue
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
@@ -83,6 +84,7 @@ constructor(
     @param:Named("mqttConnectionIdlingResource")
     private val mqttConnectionIdlingResource: SimpleIdlingResource,
     private val outgoingQueue: AsyncDeQueue,
+    private val historyRepo: HistoryRepo,
 ) : Preferences.OnPreferenceChangeListener {
   private var messageProcessorEndpoint: MessageProcessorEndpoint? = null
   private val queueInitJob: Job =
@@ -625,6 +627,7 @@ constructor(
               "Contact ${message.getContactId()} moved to ${message.latitude},${message.longitude} at ${message.timestamp}",
           )
         }
+        historyRepo.record(message)
         contactsRepo.update(message.getContactId(), message)
         /*
         We need to idle the selfMessageReceivedIdlingResource synchronously after we call update, because
