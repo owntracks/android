@@ -173,7 +173,7 @@ internal constructor(
         updateMarkerOnMap(contact.id, contact.latLng!!, getBitmapFromCache(contact))
       }
       if (contact == viewModel.currentContact.value) {
-        viewModel.refreshGeocodeForContact(contact)
+        viewModel.refreshDetailsForContact(contact)
       }
     }
   }

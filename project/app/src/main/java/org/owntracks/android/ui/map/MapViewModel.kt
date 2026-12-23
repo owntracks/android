@@ -40,6 +40,8 @@ import org.owntracks.android.model.Contact
 import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.net.http.HttpMessageProcessorEndpoint
+import org.owntracks.android.net.http.LastReportClient
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.LocationProcessor
@@ -60,6 +62,7 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     application: Application,
     private val requirementsChecker: RequirementsChecker,
+    private val lastReportClient: LastReportClient,
 ) : AndroidViewModel(application) {
   // Reused buffers for Location.distanceBetween() calls. Two separate instances are required
   // because the two call-sites run on different threads (main thread vs sensor callback thread).
@@ -195,8 +198,15 @@ constructor(
     }
   }
 
-  fun refreshGeocodeForContact(contact: Contact) {
+  /** Looks up what a contact's messages don't say about their location. */
+  fun refreshDetailsForContact(contact: Contact) {
     contact.geocodeLocation(geocoderProvider, viewModelScope)
+    // The Recorder leaves the battery level out of the locations it responds with in HTTP mode
+    if (contact.battery == null && contact.id.startsWith(HttpMessageProcessorEndpoint.HTTPTOPIC)) {
+      viewModelScope.launch {
+        lastReportClient.getBattery(contact.publishedTopic)?.let(contact::setBatteryFrom)
+      }
+    }
   }
 
   fun sendLocation() {
@@ -254,7 +264,7 @@ constructor(
     mutableCurrentContact.value = contact
     contact.addOnPropertyChangedCallback(contactPropertyChangedCallback)
     mutableBottomSheetHidden.value = false
-    refreshGeocodeForContact(contact)
+    refreshDetailsForContact(contact)
     updateActiveContactDistanceAndBearing(contact)
     if (center) contact.latLng?.let { mutableMapCenter.tryEmit(it) }
     updateMyLocationStatus()

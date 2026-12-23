@@ -11,6 +11,8 @@ import org.owntracks.android.location.toLatLng
 import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
+import org.owntracks.android.net.http.BatteryReport
+import org.owntracks.android.net.http.HttpMessageProcessorEndpoint
 import timber.log.Timber
 
 class Contact(id: String) : BaseObservable() {
@@ -19,6 +21,13 @@ class Contact(id: String) : BaseObservable() {
   @get:Bindable
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
+
+  /**
+   * The topic this contact really publishes to. In HTTP mode [id] is only a pseudo-topic made from
+   * the tracker ID, but the Recorder puts the real one in the message body.
+   */
+  var publishedTopic: String = this.id
+    private set
 
   // Set from a MessageCard
   private var name: String? = null
@@ -56,6 +65,13 @@ class Contact(id: String) : BaseObservable() {
   fun setLocationFromMessageLocation(messageLocation: MessageLocation): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     Timber.v("update contact:$id, tst:${messageLocation.timestamp}", id, messageLocation.timestamp)
+    if (id.startsWith(HttpMessageProcessorEndpoint.HTTPTOPIC)) {
+      publishedTopic = messageLocation.visibleTopic.ifBlank { id }
+    }
+    // The same location again, without its battery level, doesn't make a level we do have wrong
+    if (messageLocation.battery != null || locationTimestamp != messageLocation.timestamp) {
+      battery = messageLocation.battery
+    }
     locationTimestamp = messageLocation.timestamp
     if (latLng != messageLocation.toLatLng()) {
       Timber.v("Contact ${this.id} has moved to $latLng")
@@ -65,9 +81,16 @@ class Contact(id: String) : BaseObservable() {
     locationAccuracy = messageLocation.accuracy
     altitude = messageLocation.altitude
     velocity = messageLocation.velocity
-    battery = messageLocation.battery
     inregions = messageLocation.inregions ?: emptyList()
     return true
+  }
+
+  /**
+   * Fills in the battery level from a report that was fetched separately, unless something newer
+   * has come in since.
+   */
+  fun setBatteryFrom(report: BatteryReport) {
+    if (report.timestamp >= locationTimestamp) battery = report.battery
   }
 
   fun setLocationFromMessageTransition(messageLocation: MessageTransition): Boolean {
