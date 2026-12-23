@@ -1,6 +1,13 @@
 package org.owntracks.android.ui.map.history
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +17,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -24,6 +35,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,13 +54,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
@@ -124,14 +141,14 @@ fun HistoryPanel(
       }
       if (state.track.points.isNotEmpty()) {
         TrackDetails(state, stopAddress, onTime, onStop)
-      } else if (!state.isLoading) {
-        Text(
-            stringResource(R.string.historyEmpty),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+      } else {
+        // Takes up as much space as a track, so that going through the days doesn't move anything
+        Box {
+          TrackSkeleton(isVisible = state.isLoading)
+          if (!state.isLoading) NoTrack(state.recorder)
+        }
       }
-      RecorderNotice(state, onRetry)
+      RecorderNotice(state.recorder, onRetry)
     }
   }
 }
@@ -218,103 +235,168 @@ private fun TrackDetails(
   val first = track.points.first().timestamp
   val last = track.points.last().timestamp
 
-  Text(
-      summary(track),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 16.dp),
+  // Every row is always there, and as tall as in the skeleton
+  SingleLine(
+      stopAddress ?: summary(track),
+      MaterialTheme.typography.bodyMedium,
+      MaterialTheme.colorScheme.onSurfaceVariant,
   )
 
-  if (last > first) {
-    val description = stringResource(R.string.historyTimeSlider)
-    val selectedTime = time(selected.timestamp)
-    Slider(
-        value = ((state.time ?: last) - first).toFloat() / (last - first),
-        onValueChange = { onTime(first + ((last - first) * it.toDouble()).toLong()) },
-        modifier =
-            Modifier.padding(horizontal = 16.dp).semantics {
-              contentDescription = description
-              stateDescription = selectedTime
-            },
-    )
+  Box(Modifier.fillMaxWidth().height(SLIDER_HEIGHT).padding(horizontal = 16.dp)) {
+    if (last > first) {
+      val description = stringResource(R.string.historyTimeSlider)
+      val selectedTime = time(selected.timestamp)
+      Slider(
+          value = ((state.time ?: last) - first).toFloat() / (last - first),
+          onValueChange = { onTime(first + ((last - first) * it.toDouble()).toLong()) },
+          modifier =
+              Modifier.align(Alignment.Center).semantics {
+                contentDescription = description
+                stateDescription = selectedTime
+              },
+      )
+    }
   }
 
+  SingleLine(pointDescription(selected, time), MaterialTheme.typography.bodyLarge)
+
+  LazyRow(
+      contentPadding = PaddingValues(horizontal = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = STOPS_HEIGHT),
+  ) {
+    itemsIndexed(track.stops) { index, stop ->
+      FilterChip(
+          selected = stop == state.selectedStop,
+          onClick = { onStop(stop) },
+          label = {
+            Text(
+                stringResource(
+                    R.string.historyStop,
+                    index + 1,
+                    time(stop.arrived),
+                    time(stop.left),
+                    duration(stop.durationSeconds),
+                ),
+            )
+          },
+      )
+    }
+  }
+}
+
+/** Text that scrolls if it's too long, rather than wrapping and making the panel taller. */
+@Composable
+private fun SingleLine(text: String, style: TextStyle, color: Color = Color.Unspecified) {
   Text(
-      pointDescription(selected, time),
-      style = MaterialTheme.typography.bodyLarge,
-      modifier = Modifier.padding(horizontal = 16.dp),
+      text,
+      style = style,
+      color = color,
+      maxLines = 1,
+      modifier = Modifier.padding(horizontal = 16.dp).basicMarquee(),
   )
-  if (stopAddress != null) {
-    Text(
-        stopAddress,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
-  }
+}
 
-  if (track.stops.isNotEmpty()) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 4.dp),
+/** The outline of [TrackDetails], or only the space it needs if it isn't visible. */
+@Composable
+private fun TrackSkeleton(isVisible: Boolean) {
+  val alpha =
+      if (isVisible) {
+        rememberInfiniteTransition()
+            .animateFloat(
+                initialValue = 0.12f,
+                targetValue = 0.04f,
+                animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+            )
+            .value
+      } else {
+        0f
+      }
+  val color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+
+  Column(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+    SkeletonLine(MaterialTheme.typography.bodyMedium, 200.dp, color)
+    Box(
+        Modifier.fillMaxWidth().height(SLIDER_HEIGHT).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
     ) {
-      itemsIndexed(track.stops) { index, stop ->
-        FilterChip(
-            selected = stop == state.selectedStop,
-            onClick = { onStop(stop) },
-            label = {
-              Text(
-                  stringResource(
-                      R.string.historyStop,
-                      index + 1,
-                      time(stop.arrived),
-                      time(stop.left),
-                      duration(stop.durationSeconds),
-                  ),
-              )
-            },
+      Box(Modifier.fillMaxWidth().height(16.dp).background(color, CircleShape))
+    }
+    SkeletonLine(MaterialTheme.typography.bodyLarge, 240.dp, color)
+    Row(
+        Modifier.padding(start = 16.dp, top = 4.dp).height(STOPS_HEIGHT),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+      repeat(2) {
+        Box(
+            Modifier.size(width = 140.dp, height = FilterChipDefaults.Height)
+                .background(color, FilterChipDefaults.shape),
         )
       }
     }
   }
 }
 
+/** As tall as a line of text in [style], whatever the font size is set to. */
 @Composable
-private fun RecorderNotice(state: HistoryUiState, onRetry: () -> Unit) {
+private fun SkeletonLine(style: TextStyle, width: Dp, color: Color) {
+  Box(Modifier.padding(horizontal = 16.dp).width(width)) {
+    Text("", style = style, maxLines = 1)
+    Box(Modifier.matchParentSize().padding(vertical = 3.dp).background(color, CircleShape))
+  }
+}
+
+@Composable
+private fun NoTrack(recorder: RecorderResult?) {
+  Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Text(stringResource(R.string.historyEmpty), style = MaterialTheme.typography.bodyMedium)
+    // The phone's own history is all there is, which only needs explaining if it has nothing
+    if (recorder == RecorderResult.Unavailable) {
+      Text(
+          stringResource(R.string.historyNoRecorder),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(top = 8.dp),
+      )
+    }
+  }
+}
+
+/** Says why the Recorder's history is missing. */
+@Composable
+private fun RecorderNotice(recorder: RecorderResult?, onRetry: () -> Unit) {
+  // Leaves the space for it while loading, as it's likely to be back for the next day too
+  var last by remember { mutableStateOf<RecorderResult?>(null) }
+  if (recorder != null) last = recorder
+  val failure = last as? RecorderResult.Failure ?: return
+  val isLoading = recorder == null
   val message =
-      when (val recorder = state.recorder) {
-        null,
-        is RecorderResult.Success -> return
-        // The phone's own history is all there is, which only needs explaining if it has nothing
-        RecorderResult.Unavailable ->
-            if (state.track.points.isEmpty()) stringResource(R.string.historyNoRecorder) else return
+      when (failure) {
         is RecorderResult.HttpError ->
-            if (recorder.code == 401 || recorder.code == 403) {
+            if (failure.code == 401 || failure.code == 403) {
               stringResource(R.string.historyRecorderUnauthorized)
             } else {
-              stringResource(R.string.historyRecorderHttpError, recorder.code)
+              stringResource(R.string.historyRecorderHttpError, failure.code)
             }
         RecorderResult.Unreachable -> stringResource(R.string.historyRecorderUnreachable)
         RecorderResult.NotARecorder -> stringResource(R.string.historyRecorderInvalid)
       }
   Row(
-      Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+      Modifier.fillMaxWidth()
+          .padding(start = 16.dp, end = 4.dp)
+          .then(if (isLoading) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    val isFailure = state.recorder is RecorderResult.Failure
     Text(
         message,
         style = MaterialTheme.typography.bodySmall,
-        color =
-            if (isFailure) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.error,
         modifier = Modifier.weight(1f).padding(vertical = 8.dp),
     )
-    if (isFailure) {
-      TextButton(onClick = onRetry) { Text(stringResource(R.string.historyRetry)) }
+    TextButton(onClick = onRetry, enabled = !isLoading) {
+      Text(stringResource(R.string.historyRetry))
     }
   }
 }
@@ -362,3 +444,5 @@ private fun rememberTimeFormatter(): (Long) -> String {
 }
 
 private const val SEPARATOR = " · "
+private val SLIDER_HEIGHT = 48.dp
+private val STOPS_HEIGHT = 48.dp
