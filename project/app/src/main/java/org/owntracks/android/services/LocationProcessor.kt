@@ -116,6 +116,14 @@ constructor(
             }
           }
 
+  /**
+   * Whether background location updates have any use right now. In quiet mode they're never
+   * published, so they only matter where region detection depends on them.
+   */
+  fun needsBackgroundLocationUpdates(): Boolean =
+      preferences.monitoring != MonitoringMode.Quiet ||
+          (preferences.fusedRegionDetection && !nativeGeofencingAvailable)
+
   suspend fun publishLocationMessage(trigger: MessageLocation.ReportType) =
       locationRepo.currentPublishedLocation.value?.run {
         publishLocationMessage(trigger, this, evaluateWaypointTransitions = false)
