@@ -13,7 +13,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.asin
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +20,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -267,33 +264,42 @@ constructor(
     updateMyLocationStatus()
   }
 
-  // Tracks the wait for a first location below, so a repeat call (e.g. tapping the MyLocation
-  // FAB again) doesn't leave a stale wait racing a fresh one.
-  private var awaitFirstLocationJob: Job? = null
+  // Set when the map should be centered on the device but there was no location yet to center on.
+  private var awaitingFirstLocation = false
 
   private fun setViewModeDevice() {
     Timber.d("setting view mode: VIEW_DEVICE")
     locationRepo.viewMode = ViewMode.Device
     clearActiveContact()
-    awaitFirstLocationJob?.cancel()
     val location = currentLocation.value
+    awaitingFirstLocation = location == null
     if (location != null) {
       mutableMapCenter.tryEmit(location.toLatLng())
     } else {
       // currentLocation is a snapshot: at this point in startup the location flow has often not
       // even been armed yet (that happens once requestLocationUpdatesForBlueDot runs, later in
-      // the same startup sequence), so there is nothing to fall back to here yet. Wait for
-      // whatever the flow eventually produces and center then instead, unless the user has since
-      // moved on to a different view mode.
+      // the same startup sequence), so there is nothing to fall back to here yet.
+      // centerOnFirstLocationIfAwaited centers on whatever the flow eventually produces instead.
       Timber.w("no location available yet, will center once one arrives")
-      awaitFirstLocationJob = viewModelScope.launch {
-        val firstLocation = currentLocation.filterNotNull().first()
-        if (locationRepo.viewMode is ViewMode.Device) {
-          mutableMapCenter.tryEmit(firstLocation.toLatLng())
-        }
-      }
     }
     updateMyLocationStatus()
+  }
+
+  /**
+   * Centers the map on the first location to arrive after [setViewModeDevice] found none, unless
+   * the user has since moved on to a different view mode.
+   *
+   * Called by the UI with the locations it collects while it's visible. Waiting for
+   * [currentLocation] in here instead would count as a subscriber, and keep the high-accuracy
+   * location request running in the background for as long as there's no fix.
+   */
+  @MainThread
+  fun centerOnFirstLocationIfAwaited(location: Location) {
+    if (!awaitingFirstLocation) return
+    awaitingFirstLocation = false
+    if (viewMode is ViewMode.Device) {
+      mutableMapCenter.tryEmit(location.toLatLng())
+    }
   }
 
   @MainThread
