@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+- Contacts' battery level is shown in HTTP mode with an OwnTracks Recorder, instead of always being unavailable
+
 ## Version 2.6.0
 
 ### Security
