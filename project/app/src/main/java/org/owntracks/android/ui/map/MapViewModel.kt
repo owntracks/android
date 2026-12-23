@@ -307,6 +307,11 @@ constructor(
     mutableBottomSheetHidden.value = true
   }
 
+  /** History takes over the map, so stop it from following anything. */
+  fun onHistoryOpened() {
+    setViewModeFree()
+  }
+
   fun onClearContactClicked() {
     mutableCurrentContact.value?.also {
       messageProcessor.queueMessageForSending(MessageClear().apply { topic = it.id })

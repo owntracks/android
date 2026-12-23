@@ -426,6 +426,36 @@ Please check the logs for more details."</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialization Error"</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="history">"History"</string>
+    <string name="historyAccuracy">"±%1$d m"</string>
+    <string name="historyBattery">"battery %1$d%%"</string>
+    <string name="historyClose">"Close history"</string>
+    <string name="historyEmpty">"No locations for this day"</string>
+    <string name="historyHoursMinutes">"%1$d h %2$d min"</string>
+    <string name="historyKilometres">"%1$.1f km"</string>
+    <string name="historyMetres">"%1$d m"</string>
+    <string name="historyMinutes">"%1$d min"</string>
+    <string name="historyNextDay">"Next day"</string>
+    <string name="historyNoRecorder">"Only locations this phone has received are shown. To see everything your OwnTracks Recorder has, set its URL in Preferences → Connection."</string>
+    <plurals name="historyPoints">
+        <item quantity="one">"%1$d point"</item>
+        <item quantity="other">"%1$d points"</item>
+    </plurals>
+    <string name="historyPreviousDay">"Previous day"</string>
+    <string name="historyRecorderHttpError">"The Recorder returned an error (HTTP %1$d)"</string>
+    <string name="historyRecorderInvalid">"The Recorder URL doesn't lead to an OwnTracks Recorder"</string>
+    <string name="historyRecorderUnauthorized">"The Recorder refused your username and password"</string>
+    <string name="historyRecorderUnreachable">"Unable to reach the Recorder"</string>
+    <string name="historyRetry">"Retry"</string>
+    <string name="historySpeed">"%1$d km/h"</string>
+    <string name="historyStop">"%1$d: %2$s – %3$s (%4$s)"</string>
+    <plurals name="historyStops">
+        <item quantity="one">"%1$d stop"</item>
+        <item quantity="other">"%1$d stops"</item>
+    </plurals>
+    <string name="historyTimeSlider">"Time of day"</string>
+    <string name="historyToday">"Today"</string>
+    <string name="historyYesterday">"Yesterday"</string>
     <string name="preferencesCategoryConnectionHistory">"Location history"</string>
     <string name="preferencesHistoryRetentionDays">"Days of history to keep on this phone"</string>
     <string name="preferencesHistoryRetentionDaysDialogMessage">"How long to keep the locations received from your contacts. 0 keeps none, and deletes what's stored."</string>

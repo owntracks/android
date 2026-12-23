@@ -27,12 +27,22 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.Circle
 import com.google.android.gms.maps.model.CircleOptions
+import com.google.android.gms.maps.model.Dash
+import com.google.android.gms.maps.model.Gap
+import com.google.android.gms.maps.model.JointType
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.maps.model.RoundCap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
+import org.owntracks.android.data.history.HistoryPoint
+import org.owntracks.android.data.history.Stop
+import org.owntracks.android.data.history.Track
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.databinding.GoogleMapFragmentBinding
 import org.owntracks.android.gms.location.toGMSLatLng
@@ -165,10 +175,12 @@ internal constructor(
       viewModel.initMapStartingLocation().run { moveCamera(toCameraUpdate()) }
 
       setOnMarkerClickListener {
-        it.tag?.run {
-          onMarkerClicked(this as String)
-          true
-        } ?: false
+        when (val tag = it.tag) {
+          is String -> onMarkerClicked(tag)
+          is Stop -> historyViewModel.selectStop(tag)
+          else -> return@setOnMarkerClickListener false
+        }
+        true
       }
 
       setOnMapClickListener { onMapClick() }
@@ -193,12 +205,15 @@ internal constructor(
       setMapLayerType(viewModel.mapLayerStyle.value)
       drawAllContactsAndRegions()
       applyMapViewportPadding()
+      drawHistory()
     }
   }
 
   override fun setMapViewportPadding(insets: Insets) {
+    if (insets == mapViewportPadding) return
     mapViewportPadding = insets
     applyMapViewportPadding()
+    onViewportChanged()
   }
 
   private fun applyMapViewportPadding() {
@@ -239,6 +254,92 @@ internal constructor(
   }
 
   override fun currentMarkersOnMap(): Set<String> = markersOnMap.keys
+
+  override val isMapReady: Boolean
+    get() = googleMap != null
+
+  private val trackLines = mutableListOf<Polyline>()
+  private val trackStops = mutableListOf<Marker>()
+  private var trackCursor: Marker? = null
+
+  override fun drawTrack(track: Track?) {
+    trackLines.forEach { it.remove() }
+    trackLines.clear()
+    trackStops.forEach { it.remove() }
+    trackStops.clear()
+    val map = googleMap ?: return
+    track?.legs?.mapTo(trackLines) { leg ->
+      map.addPolyline(
+          PolylineOptions()
+              .addAll(leg.points.map { it.latLng.toGMSLatLng() })
+              .color(historyMarkers.lineColor)
+              .width(historyMarkers.lineWidth)
+              .jointType(JointType.ROUND)
+              .apply {
+                if (leg.isGap) {
+                  pattern(
+                      listOf(Dash(historyMarkers.dashLength), Gap(historyMarkers.dashLength)),
+                  )
+                } else {
+                  startCap(RoundCap())
+                  endCap(RoundCap())
+                }
+              },
+      )
+    }
+    track?.stops?.forEachIndexed { index, stop ->
+      map.addMarker(
+              MarkerOptions()
+                  .position(LatLng(stop.latitude, stop.longitude).toGMSLatLng())
+                  .icon(BitmapDescriptorFactory.fromBitmap(historyMarkers.stop(index + 1)))
+                  .anchor(0.5f, 0.5f)
+                  .zIndex(1f),
+          )
+          ?.let {
+            it.tag = stop
+            trackStops += it
+          }
+    }
+  }
+
+  override fun drawTrackCursor(point: HistoryPoint?) {
+    if (point == null) {
+      trackCursor?.remove()
+      trackCursor = null
+      return
+    }
+    trackCursor?.let { it.position = point.latLng.toGMSLatLng() }
+        ?: run {
+          trackCursor =
+              googleMap?.addMarker(
+                  MarkerOptions()
+                      .position(point.latLng.toGMSLatLng())
+                      .icon(BitmapDescriptorFactory.fromBitmap(historyMarkers.cursor()))
+                      .anchor(0.5f, 0.5f)
+                      .zIndex(2f),
+              )
+        }
+  }
+
+  override fun fitTrack(track: Track) {
+    val bounds =
+        LatLngBounds.builder()
+            .apply { track.points.forEach { include(it.latLng.toGMSLatLng()) } }
+            .build()
+    // Fitting to bounds needs to know the size of the map, which it doesn't until it's laid out
+    binding.googleMapView.post {
+      googleMap?.run {
+        try {
+          moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, historyMarkers.fitPadding))
+          if (cameraPosition.zoom > MAX_FIT_ZOOM_LEVEL) {
+            moveCamera(CameraUpdateFactory.zoomTo(MAX_FIT_ZOOM_LEVEL))
+          }
+        } catch (e: IllegalStateException) {
+          Timber.w(e, "Map isn't laid out, unable to fit track")
+        }
+      }
+    }
+  }
 
   override fun onResume() {
     super.onResume()
@@ -349,6 +450,7 @@ internal constructor(
   companion object {
     private const val MIN_ZOOM_LEVEL: Double = 1.0
     private const val MAX_ZOOM_LEVEL: Double = 20.0
+    private const val MAX_FIT_ZOOM_LEVEL = 17f
   }
 
   /**
