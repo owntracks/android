@@ -201,6 +201,9 @@ class MapActivity :
                     object : BottomSheetBehavior.BottomSheetCallback() {
                       override fun onStateChanged(bottomSheet: View, newState: Int) {
                         updateMapLayoutForInsets(newState)
+                        updateOrientationSensor(
+                            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+                        )
                       }
 
                       override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -680,6 +683,7 @@ class MapActivity :
       orientationSensor?.run { Timber.d("Got a rotation vector sensor") }
     }
     super.onResume()
+    updateOrientationSensor(resumed = true)
     updateMonitoringModeMenu()
     viewModel.updateMyLocationStatus()
 
@@ -706,6 +710,24 @@ class MapActivity :
     }
     if (checkAndRequestLocationServicesEnabled(false)) {
       viewModel.requestLocationUpdatesForBlueDot()
+    }
+  }
+
+  override fun onPause() {
+    updateOrientationSensor(resumed = false)
+    super.onPause()
+  }
+
+  /**
+   * The orientation sensor only drives the bearing arrow in the expanded contact sheet, so it
+   * should only be running while that's on screen. The service keeps this process alive in the
+   * background, so a listener left registered there would keep the sensor powered indefinitely.
+   */
+  private fun updateOrientationSensor(resumed: Boolean) {
+    val listener = viewModel.orientationSensorEventListener
+    sensorManager?.unregisterListener(listener)
+    if (resumed && bottomSheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED) {
+      orientationSensor?.let { sensorManager?.registerListener(listener, it, SENSOR_DELAY_UI) }
     }
   }
 
@@ -874,9 +896,6 @@ class MapActivity :
   private fun setBottomSheetExpanded() {
     bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_EXPANDED
     updateMapLayoutForInsets(BottomSheetBehavior.STATE_EXPANDED)
-    orientationSensor?.let {
-      sensorManager?.registerListener(viewModel.orientationSensorEventListener, it, SENSOR_DELAY_UI)
-    }
     backPressedCallback.isEnabled = true
   }
 
@@ -888,7 +907,6 @@ class MapActivity :
   private fun setBottomSheetCollapsed() {
     bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
     updateMapLayoutForInsets(BottomSheetBehavior.STATE_COLLAPSED)
-    sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
     backPressedCallback.isEnabled = true
   }
 
@@ -896,7 +914,6 @@ class MapActivity :
     bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_HIDDEN
     updateMapLayoutForInsets(BottomSheetBehavior.STATE_HIDDEN)
     menu?.run { close() }
-    sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
     backPressedCallback.isEnabled = false
   }
 
