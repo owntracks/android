@@ -317,6 +317,13 @@ constructor(
               caKeyStore,
               scope,
               ioDispatcher,
+              knownContactForTrackerId = { trackerId ->
+                // Best effort: the repo's map can change under us, and then we just don't know
+                runCatching { contactsRepo.all.values.toList() }
+                    .getOrDefault(emptyList())
+                    .singleOrNull { it.trackerId == trackerId }
+                    ?.id
+              },
           )
     }
   }

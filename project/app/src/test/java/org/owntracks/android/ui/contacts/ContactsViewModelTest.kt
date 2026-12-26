@@ -21,6 +21,7 @@ import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.test.NoopThresholdIdlingResource
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,6 +35,7 @@ class ContactsViewModelTest {
     on { repoChangedEvent } doReturn repoEvents
   }
   private val mockPreferences: Preferences = mock {
+    on { mode } doReturn ConnectionMode.MQTT
     on { pubTopicLocations } doReturn "owntracks/me/phone"
   }
   private val mockGeocoderProvider: GeocoderProvider = mock {

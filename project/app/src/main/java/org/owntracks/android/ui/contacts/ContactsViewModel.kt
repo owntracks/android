@@ -15,6 +15,7 @@ import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
+import org.owntracks.android.model.isCurrentDeviceContact
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.support.ContactImageBindingAdapter
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
@@ -99,8 +100,6 @@ constructor(
   }
 
   private fun rows(): List<ContactRow> {
-    // A contact's ID is the topic it publishes to, so ours is the one we publish locations to
-    val currentDeviceId = preferences.pubTopicLocations
     return shown.values
         .map {
           ContactRow(
@@ -110,7 +109,7 @@ constructor(
               locationTimestamp = it.locationTimestamp,
               face = it.face,
               trackerId = it.trackerId,
-              isCurrentDevice = it.id == currentDeviceId,
+              isCurrentDevice = preferences.isCurrentDeviceContact(it.id),
           )
         }
         .sortedByDescending { it.locationTimestamp }

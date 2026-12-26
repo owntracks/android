@@ -3,6 +3,7 @@ package org.owntracks.android.net.http
 import android.app.Application
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,15 +18,18 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito.`when`
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.owntracks.android.data.EndpointState
 import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.model.EncryptionProvider
 import org.owntracks.android.model.Parser
+import org.owntracks.android.model.messages.MessageBase
 import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
@@ -362,6 +366,52 @@ class HttpMessageProcessorEndpointTest {
         val result = endpoint.sendMessage(messageLocation)
         assertTrue(result.isSuccess)
         verify(messageProcessor, never()).onMessageDeliveryFailed(messageLocation)
+      }
+
+  @Test
+  fun `Given a Recorder response, each friend's card and location are for the contact named by the location's topic`() =
+      runTest {
+        // As the Recorder sends friends: each card just before its location, which has a topic
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """
+                    [
+                      {"_type": "card", "tid": "ab", "name": "Jane"},
+                      {"_type": "location", "tid": "ab", "lat": 1.0, "lon": 2.0, "tst": 1700000000,
+                       "topic": "owntracks/jane/phone"}
+                    ]
+                    """
+                        .trimIndent(),
+                ),
+        )
+        val endpoint =
+            HttpMessageProcessorEndpoint(
+                messageProcessor,
+                Parser(null),
+                testPreferences,
+                application,
+                endpointStateRepo,
+                mock {},
+                this,
+                StandardTestDispatcher(testScheduler),
+            )
+        endpoint.httpClientAndConfiguration =
+            HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+                OkHttpClient(),
+                HttpConfiguration(mockWebServer.url("/owntracks/test").toString(), "", "", ""),
+            )
+
+        assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+        advanceUntilIdle()
+
+        val received = argumentCaptor<MessageBase>()
+        verify(messageProcessor, times(2)).processIncomingMessage(received.capture())
+        assertEquals(
+            listOf("owntracks/jane/phone", "owntracks/jane/phone"),
+            received.allValues.map { it.getContactId() },
+        )
       }
 
   @Test
