@@ -63,7 +63,7 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
     }
   }
 
-  /** The drawer item for this screen. AboutActivity is a PreferencesActivity, so it goes first. */
+  /** The drawer item for this screen. */
   private fun currentDestination(): DrawerDestination? =
       when (activity) {
         is MapActivity -> DrawerDestination.MAP
