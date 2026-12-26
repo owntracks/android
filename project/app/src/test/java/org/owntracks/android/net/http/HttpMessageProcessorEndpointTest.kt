@@ -3,6 +3,7 @@ package org.owntracks.android.net.http
 import android.app.Application
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito.`when`
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -415,5 +417,48 @@ class HttpMessageProcessorEndpointTest {
     endpoint.sendMessage(messageLocation)
 
     assertEquals(EndpointStatus(EndpointState.INITIAL), endpointStateRepo.endpointState.value)
+  }
+
+  private suspend fun TestScope.assertEncryptedResponseIsDelivered() {
+    mockWebServer.enqueue(
+        MockResponse().setResponseCode(200).setBody("""{"_type":"encrypted","data":"AAAA"}"""),
+    )
+    val endpoint =
+        HttpMessageProcessorEndpoint(
+            messageProcessor,
+            parser,
+            testPreferences,
+            application,
+            endpointStateRepo,
+            mock {},
+            this,
+            StandardTestDispatcher(testScheduler),
+        )
+    endpoint.httpClientAndConfiguration =
+        HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+            OkHttpClient(),
+            HttpConfiguration(mockWebServer.url("/owntracks/test").toString(), "", "", ""),
+        )
+    val result = endpoint.sendMessage(messageLocation)
+    assertTrue("$result", result.isSuccess)
+    verify(messageProcessor, never()).onMessageDeliveryFailed(messageLocation)
+    assertEquals(
+        EndpointState.IDLE.withMessage("Response 200 (response not parseable)"),
+        endpointStateRepo.endpointState.value,
+    )
+  }
+
+  @Test
+  fun `Given an encrypted 200 OK response and no encryption key, sendMessage returns success`() =
+      runTest {
+        assertEncryptedResponseIsDelivered()
+      }
+
+  @Test
+  fun `Given a 200 OK response that fails to decrypt, sendMessage returns success`() = runTest {
+    `when`(encryptionProvider.isPayloadEncryptionEnabled).thenReturn(true)
+    `when`(encryptionProvider.encrypt(any<String>())).thenReturn("encrypted")
+    `when`(encryptionProvider.decrypt(any())).thenThrow(IllegalStateException("bad data"))
+    assertEncryptedResponseIsDelivered()
   }
 }

@@ -3,7 +3,6 @@ package org.owntracks.android.net.http
 import android.content.Context
 import androidx.core.net.toUri
 import java.io.ByteArrayInputStream
-import java.io.IOException
 import java.security.KeyStore
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -153,7 +152,9 @@ class HttpMessageProcessorEndpoint(
                 result.forEach { onMessageReceived(it) }
               }
               return Result.success(Unit)
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+              // The server has accepted the message, so a response body that we can't parse or
+              // decrypt must not cause it to be sent again.
               Timber.w(e, "HTTP response body could not be parsed, ignoring")
               setEndpointState(
                   EndpointState.IDLE.withMessage(
