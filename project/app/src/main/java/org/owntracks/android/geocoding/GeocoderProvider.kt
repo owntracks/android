@@ -82,6 +82,12 @@ constructor(
   }
 
   suspend fun resolve(latLng: LatLng, backgroundService: BackgroundService) {
+    if (!preferences.notificationLocation) {
+      // The address wouldn't be displayed, so don't spend a request on it. The service still needs
+      // the callback to reset the notification title.
+      backgroundService.onGeocodingProviderResult(latLng, latLng.toDisplayString())
+      return
+    }
     val result = geocoderResolve(latLng)
     backgroundService.onGeocodingProviderResult(
         latLng,
