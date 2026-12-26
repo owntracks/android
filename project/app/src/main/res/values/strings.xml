@@ -63,6 +63,13 @@
     <string name="contactDetailsTopic">"Identifier"</string>
     <string name="contactDetailsTrackerId">"Tracker ID"</string>
     <string name="contactLocationUnknown">"No location is available"</string>
+    <string name="contactCardTitle">"Your info"</string>
+    <string name="contactCardDescription">"Your name and picture are shared with everyone who can see your location."</string>
+    <string name="contactCardName">"Name"</string>
+    <string name="contactCardChoosePicture">"Choose picture"</string>
+    <string name="contactCardRemovePicture">"Remove picture"</string>
+    <string name="contactCardPictureError">"That picture couldn't be used"</string>
+    <string name="contactCardPublish">"Publish"</string>
     <string name="contactsListCurrentDevice">"This is you!"</string>
     <string name="contactsListPlaceholder">"No contacts found"</string>
     <string name="copyText">"Copy"</string>

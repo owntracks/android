@@ -3,9 +3,15 @@ package org.owntracks.android.ui
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
+import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
 import io.github.davidepianca98.mqtt.packets.mqttv5.MQTT5Properties
 import java.time.Instant
 import javax.inject.Inject
@@ -21,6 +27,7 @@ import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.OWNTRACKS_ICON_BASE64
+import org.owntracks.android.testutils.TIMEOUT
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
@@ -30,6 +37,7 @@ import org.owntracks.android.testutils.waitUntilContactShows
 import org.owntracks.android.testutils.waitUntilContactsShown
 import org.owntracks.android.testutils.waitUntilTextNotShown
 import org.owntracks.android.testutils.waitUntilTextShown
+import org.owntracks.android.ui.contacts.ContactCardTestTags
 import org.owntracks.android.ui.contacts.ContactsActivity
 import org.owntracks.android.ui.contacts.ContactsTestTags
 import timber.log.Timber
@@ -225,6 +233,42 @@ class ContactsActivityTests :
             useUnmergedTree = true,
         )
         .assertCountEquals(0)
+  }
+
+  @Test
+  fun tapping_this_device_lets_us_publish_a_new_name() {
+    setupTestActivity {
+      configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
+    }
+    contactsIdlingResource.increment()
+    MessageLocation()
+        .apply {
+          latitude = 51.0
+          longitude = 1.0
+          timestamp = 1695137100
+          trackerId = "me"
+        }
+        .sendFromBroker(broker, "owntracks/$mqttUsername/$deviceId")
+    contactsIdlingResource.use { composeRule.waitUntilContactsShown(1) }
+
+    composeRule.onNodeWithTag(ContactsTestTags.ROW_PREFIX + 0).performClick()
+    composeRule.onNodeWithTag(ContactCardTestTags.NAME).performTextReplacement("Jane")
+    composeRule
+        .onNodeWithText(getInstrumentation().targetContext.getString(R.string.contactCardPublish))
+        .performClick()
+
+    // It's published, retained, as our card
+    composeRule.waitUntil(TIMEOUT.inWholeMilliseconds) {
+      synchronized(mqttPacketsReceived) {
+        mqttPacketsReceived.filterIsInstance<MQTTPublish>().any {
+          it.topicName == "owntracks/$mqttUsername/$deviceId/info" &&
+              it.retain &&
+              (Parser(null).fromJson(it.payload!!.toByteArray()) as? MessageCard)?.name == "Jane"
+        }
+      }
+    }
+    // And we're shown with it
+    composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, "Jane")
   }
 
   @Test

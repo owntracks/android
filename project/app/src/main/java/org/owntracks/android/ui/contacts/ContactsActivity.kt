@@ -33,6 +33,8 @@ class ContactsActivity : AppCompatActivity(), ServiceStarter by ServiceStarter.I
             onNavigate = drawerProvider::navigate,
             onContactClick = ::showOnMap,
             loadImage = viewModel::image,
+            encodeFace = viewModel::encodeFace,
+            onPublishCard = viewModel::publishCard,
         )
       }
     }

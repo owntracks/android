@@ -1,5 +1,6 @@
 package org.owntracks.android.ui.contacts
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -26,8 +27,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -69,10 +73,14 @@ fun ContactsScreen(
     onNavigate: (DrawerDestination) -> Unit,
     onContactClick: (ContactRow) -> Unit,
     loadImage: suspend (ContactRow) -> ImageBitmap?,
+    encodeFace: suspend (Uri) -> String?,
+    onPublishCard: (contactId: String, name: String, face: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val drawerState = rememberDrawerState(DrawerValue.Closed)
   val scope = rememberCoroutineScope()
+  // The contact whose card is being edited, which can only be our own
+  var editingCardOf by rememberSaveable { mutableStateOf<String?>(null) }
 
   AppNavigationDrawer(
       drawerState = drawerState,
@@ -109,7 +117,10 @@ fun ContactsScreen(
             ContactRowItem(
                 contact = contact,
                 loadImage = loadImage,
-                onClick = { onContactClick(contact) },
+                onClick = {
+                  if (contact.isCurrentDevice) editingCardOf = contact.id
+                  else onContactClick(contact)
+                },
                 modifier = Modifier.testTag(ContactsTestTags.ROW_PREFIX + index),
             )
           }
@@ -117,6 +128,20 @@ fun ContactsScreen(
       }
     }
   }
+
+  contacts
+      .firstOrNull { it.id == editingCardOf }
+      ?.let { contact ->
+        ContactCardDialog(
+            contact = contact,
+            encodeFace = encodeFace,
+            onPublish = { name, face ->
+              editingCardOf = null
+              onPublishCard(contact.id, name, face)
+            },
+            onDismiss = { editingCardOf = null },
+        )
+      }
 }
 
 @Composable
@@ -221,6 +246,8 @@ private fun ContactsScreenPreview() {
         onNavigate = {},
         onContactClick = {},
         loadImage = { null },
+        encodeFace = { null },
+        onPublishCard = { _, _, _ -> },
     )
   }
 }

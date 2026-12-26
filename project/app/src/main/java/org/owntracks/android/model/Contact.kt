@@ -20,8 +20,8 @@ class Contact(id: String) : BaseObservable() {
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
 
-  // Set from a MessageCard
-  private var name: String? = null
+  /** The name on the contact's card, if they've sent one. */
+  var name: String? = null
     private set(value) {
       field = value
       notifyPropertyChanged(BR.displayName)

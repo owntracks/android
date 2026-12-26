@@ -10,19 +10,31 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyBlocking
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
+import org.owntracks.android.model.messages.MessageBase
+import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.preferences.InMemoryPreferencesStore
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.ConnectionMode
+import org.owntracks.android.preferences.types.StringMaxTwoAlphaNumericChars
+import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.test.NoopThresholdIdlingResource
+import org.owntracks.android.test.SimpleIdlingResource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ContactsViewModelTest {
@@ -34,10 +46,15 @@ class ContactsViewModelTest {
     on { all } doReturn testContacts
     on { repoChangedEvent } doReturn repoEvents
   }
-  private val mockPreferences: Preferences = mock {
-    on { mode } doReturn ConnectionMode.MQTT
-    on { pubTopicLocations } doReturn "owntracks/me/phone"
-  }
+  // Our location topic is owntracks/me/phone
+  private val preferences =
+      Preferences(InMemoryPreferencesStore(), SimpleIdlingResource("mock", true)).apply {
+        mode = ConnectionMode.MQTT
+        username = "me"
+        deviceId = "phone"
+        tid = StringMaxTwoAlphaNumericChars("mp")
+      }
+  private val mockMessageProcessor: MessageProcessor = mock()
   private val mockGeocoderProvider: GeocoderProvider = mock {
     onBlocking { resolve(any()) } doReturn "Somewhere"
   }
@@ -56,8 +73,10 @@ class ContactsViewModelTest {
       ContactsViewModel(
           mockContactsRepo,
           mockGeocoderProvider,
-          mockPreferences,
+          preferences,
           mock(),
+          mock(),
+          mockMessageProcessor,
           NoopThresholdIdlingResource(),
       )
 
@@ -107,6 +126,40 @@ class ContactsViewModelTest {
             listOf("owntracks/me/phone"),
             viewModel.contacts.value.filter { it.isCurrentDevice }.map { it.id },
         )
+      }
+
+  @Test
+  fun `publishing our card sends it and shows it on our own contact`() =
+      runTest(testDispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.publishCard("owntracks/me/phone", "  Me  ", "aGVsbG8=")
+        advanceUntilIdle()
+
+        val sent = argumentCaptor<MessageBase>()
+        verify(mockMessageProcessor).queueMessageForSending(sent.capture())
+        val card = sent.firstValue as MessageCard
+        assertEquals("Me", card.name)
+        assertEquals("aGVsbG8=", card.face)
+        assertEquals("mp", card.trackerId)
+        verifyBlocking(mockContactsRepo) {
+          update(eq("owntracks/me/phone"), argThat<MessageCard> { name == "Me" })
+        }
+      }
+
+  @Test
+  fun `publishing a blank name sends a card with no name, so we're shown by tracker ID`() =
+      runTest(testDispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.publishCard("owntracks/me/phone", "   ", null)
+        advanceUntilIdle()
+
+        val sent = argumentCaptor<MessageBase>()
+        verify(mockMessageProcessor).queueMessageForSending(sent.capture())
+        assertNull((sent.firstValue as MessageCard).name)
       }
 
   @Test

@@ -1,5 +1,6 @@
 package org.owntracks.android.ui.contacts
 
+import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
@@ -16,7 +17,10 @@ import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
 import org.owntracks.android.model.isCurrentDeviceContact
+import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.services.MessageProcessor
+import org.owntracks.android.support.ContactFaceEncoder
 import org.owntracks.android.support.ContactImageBindingAdapter
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import timber.log.Timber
@@ -31,6 +35,8 @@ data class ContactRow(
     /** With [trackerId], what the contact's image is drawn from. */
     val face: String?,
     val trackerId: String,
+    /** The name on the contact's card, if they've sent one. */
+    val cardName: String? = null,
     /**
      * Whether this is the device the app is running on, seen through its own published locations.
      */
@@ -45,6 +51,8 @@ constructor(
     private val geocoderProvider: GeocoderProvider,
     private val preferences: Preferences,
     private val contactImages: ContactImageBindingAdapter,
+    private val faceEncoder: ContactFaceEncoder,
+    private val messageProcessor: MessageProcessor,
     @param:Named("contactsActivityIdlingResource")
     private val contactsIdlingResource: ThresholdIdlingResourceInterface,
 ) : ViewModel() {
@@ -88,6 +96,24 @@ constructor(
   suspend fun image(row: ContactRow): ImageBitmap? =
       shown[row.id]?.let { contactImages.getBitmapFromCache(it).asImageBitmap() }
 
+  /** Makes the picture at [uri] into a card face, or null if it can't be read as a picture. */
+  suspend fun encodeFace(uri: Uri): String? = faceEncoder.encode(uri)
+
+  /**
+   * Publishes our card, so that other clients show us with [name] and [face], and shows it here on
+   * [contactId], our own contact, at once rather than once it comes back from the endpoint.
+   */
+  fun publishCard(contactId: String, name: String, face: String?) {
+    fun card() =
+        MessageCard().apply {
+          this.name = name.trim().ifEmpty { null }
+          this.face = face
+          trackerId = preferences.tid.value
+        }
+    messageProcessor.queueMessageForSending(card())
+    viewModelScope.launch { contactsRepo.update(contactId, card()) }
+  }
+
   private fun refreshGeocode(contact: Contact) {
     viewModelScope.launch {
       contact.geocode(geocoderProvider)
@@ -109,6 +135,7 @@ constructor(
               locationTimestamp = it.locationTimestamp,
               face = it.face,
               trackerId = it.trackerId,
+              cardName = it.name,
               isCurrentDevice = preferences.isCurrentDeviceContact(it.id),
           )
         }

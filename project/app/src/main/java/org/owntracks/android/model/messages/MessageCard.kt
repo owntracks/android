@@ -4,6 +4,7 @@ import androidx.databinding.Bindable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import org.owntracks.android.preferences.Preferences
 
 @Serializable
 @SerialName(MessageCard.TYPE)
@@ -20,6 +21,16 @@ class MessageCard(@Transient private val messageWithId: MessageWithId = MessageW
 
   override val baseTopicSuffix: String
     get() = BASETOPIC_SUFFIX
+
+  /**
+   * Our own card is retained, so that clients that connect later still get it, as they do our last
+   * location.
+   */
+  override fun annotateFromPreferences(preferences: Preferences) {
+    topic = preferences.pubTopicBaseWithUserDetails + preferences.infoTopicSuffix
+    qos = preferences.pubQosLocations.value
+    retained = true
+  }
 
   override fun toString(): String = "[MessageCard name=$name]"
 
