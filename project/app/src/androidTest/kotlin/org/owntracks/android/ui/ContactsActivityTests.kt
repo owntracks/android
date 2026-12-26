@@ -1,14 +1,12 @@
 package org.owntracks.android.ui
 
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaListAssertions.assertDisplayedAtPosition
-import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
 import io.github.davidepianca98.mqtt.packets.mqttv5.MQTT5Properties
 import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Named
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.random.Random
@@ -18,13 +16,19 @@ import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.OWNTRACKS_ICON_BASE64
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
 import org.owntracks.android.testutils.string
 import org.owntracks.android.testutils.use
+import org.owntracks.android.testutils.waitUntilContactShows
+import org.owntracks.android.testutils.waitUntilContactsShown
+import org.owntracks.android.testutils.waitUntilTextNotShown
+import org.owntracks.android.testutils.waitUntilTextShown
 import org.owntracks.android.ui.contacts.ContactsActivity
+import org.owntracks.android.ui.contacts.ContactsTestTags
 import timber.log.Timber
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -34,12 +38,16 @@ class ContactsActivityTests :
     TestWithAnActivity<ContactsActivity>(false),
     TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
 
+  @Inject
+  @Named("contactsActivityIdlingResource")
+  lateinit var contactsIdlingResource: ThresholdIdlingResourceInterface
+
   @Test
   fun initial_regions_activity_is_empty() {
     setupTestActivity {
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
-    assertDisplayed(R.string.contactsListPlaceholder)
+    composeRule.waitUntilTextShown(R.string.contactsListPlaceholder)
   }
 
   @Test
@@ -48,9 +56,7 @@ class ContactsActivityTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
     val contactName = "TestName"
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
     MessageCard()
         .apply {
           name = contactName
@@ -58,11 +64,11 @@ class ContactsActivityTests :
         }
         .sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, contactName)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.location, R.string.na)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, R.string.na)
     }
   }
 
@@ -72,9 +78,7 @@ class ContactsActivityTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
     val contactName = "TestName"
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
     MessageCard()
         .apply {
           name = contactName
@@ -82,11 +86,11 @@ class ContactsActivityTests :
         }
         .sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, contactName)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.location, R.string.na)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, R.string.na)
     }
   }
 
@@ -97,9 +101,7 @@ class ContactsActivityTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
     val contactName = "TestName"
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
     MessageCard()
         .apply {
           name = contactName
@@ -107,11 +109,11 @@ class ContactsActivityTests :
         }
         .sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, contactName)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.location, R.string.na)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, R.string.na)
     }
   }
 
@@ -136,17 +138,15 @@ class ContactsActivityTests :
             },
         )
     repeat(messages.size) {
-      (baristaRule.activityTestRule.activity as ContactsActivity)
-          .contactsCountingIdlingResource
-          .increment()
+      contactsIdlingResource.increment()
     }
     messages.sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, contactName)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.location, "52.1230, 0.5679")
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, "52.1230, 0.5679")
     }
   }
 
@@ -155,9 +155,7 @@ class ContactsActivityTests :
     setupTestActivity {
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
 
     val contactName = "aa"
     MessageLocation()
@@ -169,10 +167,10 @@ class ContactsActivityTests :
         }
         .sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, contactName)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
     }
   }
 
@@ -211,9 +209,7 @@ class ContactsActivityTests :
         }
         .map { it.first to it.second.toJsonBytes(parser) }
         .forEach {
-          (baristaRule.activityTestRule.activity as ContactsActivity)
-              .contactsCountingIdlingResource
-              .increment()
+          contactsIdlingResource.increment()
           Timber.v("publishing location message onto ${it.first.topic}")
           broker.publish(
               false,
@@ -224,15 +220,15 @@ class ContactsActivityTests :
           )
         }
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
     }
-    assertRecyclerViewItemCount(R.id.contactsRecyclerView, timesAndNames.size)
+    composeRule.waitUntilContactsShown(timesAndNames.size)
     timesAndNames
         .sortedBy { it.instant }
         .reversed()
         .forEachIndexed { index, s ->
-          assertDisplayedAtPosition(R.id.contactsRecyclerView, index, R.id.name, s.trackerId)
+          composeRule.waitUntilContactShows(index, ContactsTestTags.NAME, s.trackerId)
         }
   }
 
@@ -241,9 +237,7 @@ class ContactsActivityTests :
     setupTestActivity {
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
     MessageLocation()
         .apply {
           latitude = 51.0
@@ -253,16 +247,14 @@ class ContactsActivityTests :
         }
         .sendFromBroker(broker)
 
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertNotDisplayed(R.id.placeholder)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextNotShown(R.string.contactsListPlaceholder)
     }
 
-    (baristaRule.activityTestRule.activity as ContactsActivity)
-        .contactsCountingIdlingResource
-        .increment()
+    contactsIdlingResource.increment()
     MessageClear().sendFromBroker(broker)
-    (baristaRule.activityTestRule.activity as ContactsActivity).contactsCountingIdlingResource.use {
-      assertDisplayed(R.id.placeholder)
+    contactsIdlingResource.use {
+      composeRule.waitUntilTextShown(R.string.contactsListPlaceholder)
     }
   }
 }

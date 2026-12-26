@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import kotlin.time.Duration.Companion.seconds
 import org.owntracks.android.R
 import org.owntracks.android.ui.waypoint.WaypointTestTags
@@ -28,8 +27,8 @@ class WaypointEditor(private val composeRule: ComposeTestRule) {
       InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
   /**
-   * Whether the editor is showing. Outside it (e.g. the view-based waypoints list) there's no
-   * Compose hierarchy at all, which the test rule reports by throwing.
+   * Whether the editor is showing. On a screen with no Compose hierarchy at all, the test rule
+   * reports that by throwing.
    */
   private fun isOpen() =
       try {
@@ -105,7 +104,12 @@ fun ComposeTestRule.addWaypoint(
     longitude: String,
     radius: String,
 ) {
-  clickOn(R.id.add)
+  onNodeWithContentDescription(
+          InstrumentationRegistry.getInstrumentation()
+              .targetContext
+              .getString(R.string.addWaypoint),
+      )
+      .performClick()
   WaypointEditor(this).run {
     fill(description, latitude, longitude, radius)
     save()

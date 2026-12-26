@@ -138,7 +138,12 @@ class Contact(id: String) : BaseObservable() {
     }
 
   fun geocodeLocation(geocoderProvider: GeocoderProvider, scope: CoroutineScope) {
-    latLng?.let { scope.launch { geocodedLocation = geocoderProvider.resolve(it) } }
+    latLng?.let { scope.launch { geocode(geocoderProvider) } }
+  }
+
+  /** Resolves [latLng] into [geocodedLocation], if there's a location to resolve. */
+  suspend fun geocode(geocoderProvider: GeocoderProvider) {
+    latLng?.let { geocodedLocation = geocoderProvider.resolve(it) }
   }
 
   override fun toString(): String {

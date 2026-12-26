@@ -1,14 +1,13 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaListAssertions.assertDisplayedAtPosition
-import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
@@ -39,7 +38,10 @@ import org.owntracks.android.testutils.getPreferences
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 import org.owntracks.android.testutils.waitUntilTrue
+import org.owntracks.android.testutils.waitUntilWaypointShows
+import org.owntracks.android.testutils.waitUntilWaypointsShown
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.waypoints.WaypointsTestTags
 
 @OptIn(ExperimentalUnsignedTypes::class)
 @LargeTest
@@ -229,11 +231,11 @@ class MQTTRemoteCommandTests :
           )
         }
     navigateViaDrawer(R.string.title_activity_waypoints)
-    assertRecyclerViewItemCount(R.id.waypointsRecyclerView, 4)
-    assertDisplayedAtPosition(R.id.waypointsRecyclerView, 0, R.id.title, "test waypoint")
-    assertDisplayedAtPosition(R.id.waypointsRecyclerView, 1, R.id.title, "test waypoint 2")
-    assertDisplayedAtPosition(R.id.waypointsRecyclerView, 2, R.id.title, "location2")
-    assertDisplayedAtPosition(R.id.waypointsRecyclerView, 3, R.id.title, "home")
+    composeRule.waitUntilWaypointsShown(4)
+    composeRule.waitUntilWaypointShows(0, "test waypoint")
+    composeRule.waitUntilWaypointShows(1, "test waypoint 2")
+    composeRule.waitUntilWaypointShows(2, "location2")
+    composeRule.waitUntilWaypointShows(3, "home")
   }
 
   @Test
@@ -271,7 +273,7 @@ class MQTTRemoteCommandTests :
     messageReceivedIdlingResource.use { openNavigationDrawer() }
 
     clickOnDrawerItem(R.string.title_activity_waypoints)
-    assertNotDisplayed(R.id.waypointsRecyclerView)
+    composeRule.waitUntilWaypointsShown(0)
   }
 
   @Test
@@ -309,7 +311,7 @@ class MQTTRemoteCommandTests :
     messageReceivedIdlingResource.use { openNavigationDrawer() }
 
     clickOnDrawerItem(R.string.title_activity_waypoints)
-    assertDisplayed(R.id.waypointsRecyclerView)
+    composeRule.onNodeWithTag(WaypointsTestTags.LIST).assertIsDisplayed()
   }
 
   @Test

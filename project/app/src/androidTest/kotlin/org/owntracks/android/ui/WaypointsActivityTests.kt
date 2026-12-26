@@ -1,10 +1,14 @@
 package org.owntracks.android.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
+import androidx.test.platform.app.InstrumentationRegistry
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.serialization.json.Json
@@ -23,8 +27,12 @@ import org.owntracks.android.testutils.WaypointEditor
 import org.owntracks.android.testutils.addWaypoint
 import org.owntracks.android.testutils.getText
 import org.owntracks.android.testutils.grantNotificationAndForegroundPermissions
+import org.owntracks.android.testutils.waitUntilTextShown
+import org.owntracks.android.testutils.waitUntilWaypointShows
+import org.owntracks.android.testutils.waitUntilWaypointsShown
 import org.owntracks.android.ui.waypoint.WaypointTestTags
 import org.owntracks.android.ui.waypoints.WaypointsActivity
+import org.owntracks.android.ui.waypoints.WaypointsTestTags
 
 @OptIn(ExperimentalUnsignedTypes::class)
 @MediumTest
@@ -34,6 +42,9 @@ class WaypointsActivityTests :
 
   private val editor by lazy { WaypointEditor(composeRule) }
 
+  private fun string(@StringRes id: Int) =
+      InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
   @Before
   fun grantPermissions() {
     grantNotificationAndForegroundPermissions()
@@ -41,8 +52,8 @@ class WaypointsActivityTests :
 
   @Test
   fun initial_regions_activity_is_empty() {
-    assertDisplayed(R.string.waypointListPlaceholder)
-    assertDisplayed(R.id.add)
+    composeRule.waitUntilTextShown(R.string.waypointListPlaceholder)
+    composeRule.onNodeWithContentDescription(string(R.string.addWaypoint)).assertIsDisplayed()
   }
 
   private fun addWaypoint(
@@ -60,9 +71,8 @@ class WaypointsActivityTests :
         radius.toString(),
     )
 
-    assertDisplayed(waypointName)
-
-    clickOn(waypointName)
+    composeRule.waitUntilWaypointShows(0, waypointName)
+    composeRule.onNodeWithTag(WaypointsTestTags.ROW_PREFIX + 0).performClick()
 
     editor.assertField(WaypointTestTags.DESCRIPTION, waypointName)
     editor.assertField(WaypointTestTags.LATITUDE, expectedLatitude.toString())
@@ -119,7 +129,7 @@ class WaypointsActivityTests :
 
   @Test
   fun when_adding_a_waypoint_with_invalid_latitude_then_an_error_is_shown() {
-    clickOn(R.id.add)
+    composeRule.onNodeWithContentDescription(string(R.string.addWaypoint)).performClick()
     editor.fill("test waypoint", "0-3", "0.123", "20")
     editor.assertSaveEnabled(false)
     editor.assertError(R.string.invalidLatitudeError)
@@ -127,7 +137,7 @@ class WaypointsActivityTests :
 
   @Test
   fun when_adding_a_waypoint_with_invalid_longitude_then_an_error_is_shown() {
-    clickOn(R.id.add)
+    composeRule.onNodeWithContentDescription(string(R.string.addWaypoint)).performClick()
     editor.fill("test waypoint", "0", "0.123-3", "20")
     editor.assertSaveEnabled(false)
     editor.assertError(R.string.invalidLongitudeError)
@@ -146,14 +156,13 @@ class WaypointsActivityTests :
         radius.toString(),
     )
 
-    assertDisplayed(waypointName)
-
-    clickOn(waypointName)
+    composeRule.waitUntilWaypointShows(0, waypointName)
+    composeRule.onNodeWithTag(WaypointsTestTags.ROW_PREFIX + 0).performClick()
 
     editor.waitUntilOpen()
     editor.delete()
 
-    assertNotDisplayed(waypointName)
+    composeRule.waitUntilWaypointsShown(0)
   }
 
   @Test

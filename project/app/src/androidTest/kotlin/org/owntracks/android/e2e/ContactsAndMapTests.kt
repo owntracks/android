@@ -1,13 +1,13 @@
 package org.owntracks.android.e2e
 
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +19,7 @@ import org.owntracks.android.testutils.di.setLocation
 import org.owntracks.android.testutils.grantMapActivityPermissions
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
+import org.owntracks.android.testutils.waitUntilContactsShown
 import org.owntracks.android.testutils.waitUntilViewDisplayed
 import org.owntracks.android.testutils.waitUntilViewNotDisplayed
 import org.owntracks.android.ui.map.MapActivity
@@ -52,9 +53,9 @@ class ContactsAndMapTests :
       navigateViaDrawer(R.string.title_activity_contacts)
     }
 
-    assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
+    composeRule.waitUntilContactsShown(1)
 
-    clickOn("aa")
+    composeRule.onNodeWithText("aa").performClick()
     waitUntilActivityVisible(MapActivity::class.java)
 
     waitUntilViewDisplayed(R.id.bottomSheetLayout)

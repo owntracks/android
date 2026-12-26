@@ -4,8 +4,6 @@ import android.Manifest.permission.POST_NOTIFICATIONS
 import androidx.test.espresso.Espresso
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.interaction.PermissionGranter.allowPermissionsIfNeeded
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
@@ -22,6 +20,8 @@ import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
+import org.owntracks.android.testutils.waitUntilTextShown
+import org.owntracks.android.testutils.waitUntilWaypointsShown
 import org.owntracks.android.ui.waypoints.WaypointsActivity
 
 @MediumTest
@@ -77,10 +77,9 @@ class WaypointsMigrationFromObjectboxTestWithFullUI(private val parameter: Param
     waypointsEventCountingIdlingResource.use { Espresso.onIdle() }
     waypointsRecyclerViewIdlingResource.use(1.minutes) {
       if (parameter.expectedCount == 0) {
-        assertDisplayed(R.id.placeholder)
+        composeRule.waitUntilTextShown(R.string.waypointListPlaceholder)
       } else {
-        assertDisplayed(R.id.waypointsRecyclerView)
-        assertRecyclerViewItemCount(R.id.waypointsRecyclerView, parameter.expectedCount)
+        composeRule.waitUntilWaypointsShown(parameter.expectedCount)
       }
     }
   }

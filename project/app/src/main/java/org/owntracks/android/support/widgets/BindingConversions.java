@@ -11,7 +11,6 @@ import androidx.databinding.InverseMethod;
 
 import org.owntracks.android.R;
 import org.owntracks.android.location.LatLng;
-import org.owntracks.android.location.geofencing.Geofence;
 import org.owntracks.android.preferences.types.ConnectionMode;
 
 import java.text.DateFormat;
@@ -44,17 +43,6 @@ public class BindingConversions {
     @BindingAdapter("android:visibility")
     public static void setVisibility(View view, boolean visible) {
         view.setVisibility(visible ? View.VISIBLE : View.GONE);
-    }
-
-    @BindingAdapter("lastTransition")
-    public static void setLastTransition(TextView view, int transition) {
-        switch (transition) {
-            case 0 -> view.setText(view.getResources().getString(R.string.waypoint_region_unknown));
-            case Geofence.GEOFENCE_TRANSITION_ENTER ->
-                    view.setText(view.getResources().getString(R.string.waypoint_region_inside));
-            case Geofence.GEOFENCE_TRANSITION_EXIT ->
-                    view.setText(view.getResources().getString(R.string.waypoint_region_outside));
-        }
     }
 
     @BindingAdapter("android:text")

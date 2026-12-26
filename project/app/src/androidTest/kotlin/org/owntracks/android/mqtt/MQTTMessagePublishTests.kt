@@ -1,14 +1,14 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaListAssertions.assertDisplayedAtPosition
-import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTConnect
@@ -44,7 +44,11 @@ import org.owntracks.android.testutils.idlingresources.BottomSheetResource
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitAndClickWithMinVisibility
+import org.owntracks.android.testutils.waitUntilContactShows
+import org.owntracks.android.testutils.waitUntilContactsShown
 import org.owntracks.android.testutils.waitUntilTaggedTextContains
+import org.owntracks.android.testutils.waitUntilTextShown
+import org.owntracks.android.ui.contacts.ContactsTestTags
 import org.owntracks.android.ui.map.MapActivity
 import org.owntracks.android.ui.status.StatusTestTags
 
@@ -135,8 +139,11 @@ class MQTTMessagePublishTests :
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
 
-    openActionBarOverflowOrOptionsMenu(baristaRule.activityTestRule.activity)
-    clickOn(R.string.exportWaypointsToEndpoint)
+    val context = getInstrumentation().targetContext
+    composeRule
+        .onNodeWithContentDescription(context.getString(R.string.logViewerMoreOptions))
+        .performClick()
+    composeRule.onNodeWithText(context.getString(R.string.exportWaypointsToEndpoint)).performClick()
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.use {
       Espresso.onIdle()
@@ -181,7 +188,7 @@ class MQTTMessagePublishTests :
         .also { repeat(it.size) { contactsActivityIdlingResource.increment() } }
         .sendFromBroker(broker)
 
-    contactsActivityIdlingResource.use { clickOn(contactName) }
+    contactsActivityIdlingResource.use { composeRule.onNodeWithText(contactName).performClick() }
 
     Espresso.onView(withId(R.id.bottomSheetLayout))
         .perform(BottomSheetSetStateAction(BottomSheetBehavior.STATE_EXPANDED))
@@ -195,7 +202,7 @@ class MQTTMessagePublishTests :
         }
 
     navigateViaDrawer(R.string.title_activity_contacts)
-    assertDisplayed(R.id.placeholder)
+    composeRule.waitUntilTextShown(R.string.contactsListPlaceholder)
 
     contactsActivityIdlingResource.increment()
     listOf(
@@ -209,15 +216,14 @@ class MQTTMessagePublishTests :
         .sendFromBroker(broker)
 
     contactsActivityIdlingResource.use {
-      assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.name, "TestName")
-      assertDisplayedAtPosition(R.id.contactsRecyclerView, 0, R.id.location, "50.1230, 3.5679")
-      assertDisplayedAtPosition(
-          R.id.contactsRecyclerView,
+      composeRule.waitUntilContactsShown(1)
+      composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, "TestName")
+      composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, "50.1230, 3.5679")
+      composeRule.waitUntilContactShows(
           0,
-          R.id.locationDate,
-          "1/2/06", // Default locale for emulator is en_US
-      )
+          ContactsTestTags.LOCATION_DATE,
+          "1/2/06",
+      ) // Default locale for emulator is en_US
     }
   }
 }

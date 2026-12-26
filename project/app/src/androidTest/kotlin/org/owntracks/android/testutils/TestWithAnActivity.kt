@@ -48,8 +48,8 @@ import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.rules.ScreenshotTakingOnTestEndRule
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.preferences.PreferencesActivity
 import org.owntracks.android.ui.preferences.load.LoadActivity
-import org.owntracks.android.ui.status.StatusActivity
 import shark.AndroidReferenceMatchers
 import timber.log.Timber
 
@@ -236,18 +236,19 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
   }
 
   /**
-   * Opens the navigation drawer: with Espresso on the View screens, where it's in a DrawerLayout,
-   * and through Compose on the Compose ones.
+   * Opens the navigation drawer: with Espresso on the View screens (map and preferences), where
+   * it's in a DrawerLayout, and through Compose on the rest.
    */
   fun openNavigationDrawer() {
-    if (getCurrentActivity() is StatusActivity) {
-      composeRule
-          .onNodeWithContentDescription(
-              getInstrumentation().targetContext.getString(R.string.navigation_drawer_open),
-          )
-          .performClick()
-    } else {
-      openDrawer()
+    when (getCurrentActivity()) {
+      is MapActivity,
+      is PreferencesActivity -> openDrawer()
+      else ->
+          composeRule
+              .onNodeWithContentDescription(
+                  getInstrumentation().targetContext.getString(R.string.navigation_drawer_open),
+              )
+              .performClick()
     }
   }
 
