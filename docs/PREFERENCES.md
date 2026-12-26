@@ -94,6 +94,22 @@ These settings apply only when using HTTP mode (`mode=3`).
 
 ---
 
+## Location History
+
+### `recorderUrl`
+- **Type**: String (URL)
+- **Default**: Empty
+- **MQTT**: ✓ | **HTTP**: ✓
+- **Description**: Base URL of an [OwnTracks Recorder](https://github.com/owntracks/recorder) to read contacts' history from. The connection's username and password are sent to it, unless the URL contains its own. If empty in HTTP mode and `url` ends in `/pub`, the Recorder there is used.
+
+### `historyRetentionDays`
+- **Type**: Integer (days)
+- **Default**: `30`
+- **MQTT**: ✓ | **HTTP**: ✓
+- **Description**: How long to keep the locations received from contacts on this device. `0` keeps none, and deletes any already stored. Connecting to another server, or as another user, also deletes them, and clearing a contact deletes theirs. Doesn't affect what the Recorder keeps.
+
+---
+
 ## Authentication & Security
 
 ### `username`

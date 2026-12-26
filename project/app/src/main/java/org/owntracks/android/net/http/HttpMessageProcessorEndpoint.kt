@@ -308,6 +308,6 @@ class HttpMessageProcessorEndpoint(
     const val HEADER_DEVICE = "X-Limit-D"
     const val HEADER_USERAGENT = "User-Agent"
     const val USERAGENT = "Owntracks-Android/${BuildConfig.FLAVOR}/${BuildConfig.VERSION_CODE}"
-    private const val HTTPTOPIC = "owntracks/http/"
+    const val HTTPTOPIC = "owntracks/http/"
   }
 }

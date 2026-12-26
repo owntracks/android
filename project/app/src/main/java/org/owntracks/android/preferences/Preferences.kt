@@ -251,6 +251,9 @@ constructor(
 
   @Preference var fusedRegionDetection: Boolean by preferencesStore
 
+  // Days to keep the locations received from contacts for. 0 keeps none.
+  @Preference var historyRetentionDays: Int by preferencesStore
+
   @Preference(exportModeHttp = false) var host: String by preferencesStore
 
   @Preference(exportModeMqtt = false, exportModeHttp = false, importable = false)
@@ -323,6 +326,9 @@ constructor(
   @Preference var publishLocationOnConnect: Boolean by preferencesStore
 
   @Preference var cmd: Boolean by preferencesStore
+
+  // Base URL of the Recorder to read history from. May contain credentials.
+  @Preference var recorderUrl: String by preferencesStore
 
   // Seconds a software-detected region transition candidate must persist before being committed.
   // 0 commits on the first qualifying fix. See LocationProcessor.

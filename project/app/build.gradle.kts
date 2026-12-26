@@ -318,6 +318,7 @@ dependencies {
   testImplementation(libs.androidx.core.testing)
   testImplementation(libs.kotlin.coroutines.test)
   testImplementation(libs.okhttp.mockwebserver)
+  testImplementation(libs.okhttp.tls)
 
   androidTestImplementation(libs.bundles.androidx.test)
   androidTestImplementation(platform(libs.androidx.compose.bom))

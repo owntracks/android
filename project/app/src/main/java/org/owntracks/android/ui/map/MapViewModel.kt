@@ -14,6 +14,7 @@ import javax.inject.Inject
 import kotlin.math.asin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.owntracks.android.BR
+import org.owntracks.android.data.history.HistoryRepo
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.data.repos.LocationRepo
@@ -60,6 +63,7 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     application: Application,
     private val requirementsChecker: RequirementsChecker,
+    private val historyRepo: HistoryRepo,
 ) : AndroidViewModel(application) {
   // Reused buffers for Location.distanceBetween() calls. Two separate instances are required
   // because the two call-sites run on different threads (main thread vs sensor callback thread).
@@ -307,10 +311,21 @@ constructor(
     mutableBottomSheetHidden.value = true
   }
 
+  /** History takes over the map, so stop it from following anything. */
+  fun onHistoryOpened() {
+    setViewModeFree()
+  }
+
   fun onClearContactClicked() {
     mutableCurrentContact.value?.also {
       messageProcessor.queueMessageForSending(MessageClear().apply { topic = it.id })
-      viewModelScope.launch { contactsRepo.remove(it.id) }
+      viewModelScope.launch {
+        // Leaving the map mustn't stop their history from being deleted
+        withContext(NonCancellable) {
+          contactsRepo.remove(it.id)
+          historyRepo.forget(it.historyTopic)
+        }
+      }
     }
     clearActiveContact()
   }

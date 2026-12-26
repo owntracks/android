@@ -5,6 +5,7 @@ import androidx.databinding.Bindable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.owntracks.android.BR
+import org.owntracks.android.data.history.historyTopic
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.toLatLng
@@ -19,6 +20,10 @@ class Contact(id: String) : BaseObservable() {
   @get:Bindable
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
+
+  /** The topic this contact's history is kept under. In HTTP mode this isn't the same as [id]. */
+  var historyTopic: String = this.id
+    private set
 
   // Set from a MessageCard
   private var name: String? = null
@@ -56,6 +61,7 @@ class Contact(id: String) : BaseObservable() {
   fun setLocationFromMessageLocation(messageLocation: MessageLocation): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     Timber.v("update contact:$id, tst:${messageLocation.timestamp}", id, messageLocation.timestamp)
+    historyTopic = messageLocation.historyTopic()
     locationTimestamp = messageLocation.timestamp
     if (latLng != messageLocation.toLatLng()) {
       Timber.v("Contact ${this.id} has moved to $latLng")

@@ -2,6 +2,8 @@ package org.owntracks.android.ui.map.osm
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.DashPathEffect
+import android.graphics.Paint
 import android.hardware.display.DisplayManager
 import android.location.Location
 import android.os.Build
@@ -29,12 +31,15 @@ import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.TileSystemWebMercator
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.FolderOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.ScaleBarOverlay
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.compass.CompassOverlay
@@ -45,6 +50,9 @@ import org.osmdroid.views.overlay.mylocation.IMyLocationConsumer
 import org.osmdroid.views.overlay.mylocation.IMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import org.owntracks.android.R
+import org.owntracks.android.data.history.HistoryPoint
+import org.owntracks.android.data.history.Leg
+import org.owntracks.android.data.history.Track
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.databinding.OsmMapFragmentBinding
 import org.owntracks.android.location.LatLng
@@ -298,11 +306,14 @@ internal constructor(
         }
     setMapStyle()
     drawAllContactsAndRegions()
+    drawHistory()
   }
 
   override fun setMapViewportPadding(insets: Insets) {
+    if (insets == mapViewportPadding) return
     mapViewportPadding = insets
     applyMapViewportPadding()
+    onViewportChanged()
   }
 
   private fun applyMapViewportPadding() {
@@ -371,6 +382,122 @@ internal constructor(
 
   override fun currentMarkersOnMap(): Set<String> =
       mapView?.overlays?.filterIsInstance<Marker>()?.map { it.id }?.toSet() ?: emptySet()
+
+  override val isMapReady: Boolean
+    get() = mapView != null
+
+  // In folders of their own, so that they aren't taken for contacts' markers
+  private var trackOverlay: FolderOverlay? = null
+  private var trackCursorOverlay: FolderOverlay? = null
+
+  override fun drawTrack(track: Track?) {
+    mapView?.run {
+      trackOverlay?.let(overlays::remove)
+      trackOverlay = track?.let {
+        FolderOverlay().apply {
+          it.legs.forEach { leg -> add(createLeg(this@run, leg)) }
+          it.stops.forEachIndexed { index, stop ->
+            add(
+                createHistoryMarker(
+                    this@run,
+                    LatLng(stop.latitude, stop.longitude),
+                    historyMarkers.stop(index + 1),
+                ) {
+                  historyViewModel.selectStop(stop)
+                },
+            )
+          }
+        }
+      }
+      trackOverlay?.let { overlays.add(0, it) }
+      invalidate()
+    }
+  }
+
+  private fun createLeg(mapView: MapView, leg: Leg) =
+      Polyline(mapView).apply {
+        setPoints(leg.points.map { it.latLng.toGeoPoint() })
+        infoWindow = null
+        outlinePaint.apply {
+          color = historyMarkers.lineColor
+          strokeWidth = historyMarkers.lineWidth
+          strokeJoin = Paint.Join.ROUND
+          if (leg.isGap) {
+            pathEffect =
+                DashPathEffect(
+                    floatArrayOf(historyMarkers.dashLength, historyMarkers.dashLength),
+                    0f,
+                )
+          } else {
+            strokeCap = Paint.Cap.ROUND
+          }
+        }
+      }
+
+  private fun createHistoryMarker(
+      mapView: MapView,
+      latLng: LatLng,
+      image: Bitmap,
+      onClick: () -> Unit,
+  ) =
+      Marker(mapView).apply {
+        position = latLng.toGeoPoint()
+        icon = image.toDrawable(resources)
+        infoWindow = null
+        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+        setOnMarkerClickListener { _, _ ->
+          onClick()
+          true
+        }
+      }
+
+  override fun drawTrackCursor(point: HistoryPoint?) {
+    mapView?.run {
+      trackCursorOverlay?.let(overlays::remove)
+      trackCursorOverlay = point?.let {
+        FolderOverlay().apply {
+          add(createHistoryMarker(this@run, it.latLng, historyMarkers.cursor()) {})
+        }
+      }
+      trackCursorOverlay?.let(overlays::add)
+      invalidate()
+    }
+  }
+
+  override fun fitTrack(track: Track) {
+    mapView?.run {
+      // Needs to know the size of the map, which there isn't until it's laid out
+      if (isLayoutOccurred) zoomToTrack(this, track)
+      else addOnFirstLayoutListener { _, _, _, _, _ -> zoomToTrack(this, track) }
+    }
+  }
+
+  /**
+   * Like [MapView.zoomToBoundingBox], but that doesn't know that part of the map is covered by
+   * whatever is at the bottom of the screen.
+   */
+  private fun zoomToTrack(mapView: MapView, track: Track) {
+    val covered = mapViewportPadding.bottom
+    val margin = 2 * historyMarkers.fitPadding
+    val box = BoundingBox.fromGeoPoints(track.points.map { it.latLng.toGeoPoint() })
+    val zoom =
+        MapView.getTileSystem()
+            .getBoundingBoxZoom(
+                box,
+                (mapView.width - margin).coerceAtLeast(1),
+                (mapView.height - covered - margin).coerceAtLeast(1),
+            )
+            // This is what it says for a box without a size
+            .takeIf { it != Double.MIN_VALUE } ?: MAX_FIT_ZOOM_LEVEL
+    mapView.controller.run {
+      stopAnimation(false)
+      // What fits, and which way the bottom is, only hold with north up. Google Maps does the same.
+      mapView.mapOrientation = 0f
+      setZoom(zoom.coerceIn(MIN_ZOOM_LEVEL, MAX_FIT_ZOOM_LEVEL))
+      setCenter(box.centerWithDateLine)
+      setCenter(mapView.projection.fromPixels(mapView.width / 2, (mapView.height + covered) / 2))
+    }
+  }
 
   override fun onResume() {
     super.onResume()
@@ -529,5 +656,6 @@ internal constructor(
   companion object {
     const val MIN_ZOOM_LEVEL: Double = 1.0
     const val MAX_ZOOM_LEVEL: Double = 21.0
+    private const val MAX_FIT_ZOOM_LEVEL: Double = 17.0
   }
 }

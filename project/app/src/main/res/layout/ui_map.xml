@@ -84,6 +84,13 @@
             android:layout_marginTop="?attr/actionBarSize" />
 
 
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/historyPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:elevation="6dp" />
+
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/bottomSheetLayout"
             android:layout_width="match_parent"
@@ -230,7 +237,7 @@
                         <androidx.constraintlayout.helper.widget.Flow
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            app:constraint_referenced_ids="requestLocationReportButton,contactOpenInAnotherAppButton,contactClearButton"
+                            app:constraint_referenced_ids="contactHistoryButton,requestLocationReportButton,contactOpenInAnotherAppButton,contactClearButton"
                             app:flow_horizontalBias="0"
                             app:flow_horizontalGap="10dp"
                             app:flow_horizontalStyle="packed"
@@ -239,6 +246,14 @@
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/contactHistoryButton"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/history"
+                            app:icon="@drawable/ic_baseline_timeline_24" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/requestLocationReportButton"

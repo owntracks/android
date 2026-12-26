@@ -76,12 +76,15 @@ import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.ui.DrawerProvider
 import org.owntracks.android.ui.NotificationsStash
+import org.owntracks.android.ui.map.history.HistoryPanel
+import org.owntracks.android.ui.map.history.HistoryViewModel
 import org.owntracks.android.ui.mixins.AppBarInsetHandler
 import org.owntracks.android.ui.mixins.BackgroundLocationPermissionRequester
 import org.owntracks.android.ui.mixins.LocationPermissionRequester
 import org.owntracks.android.ui.mixins.NotificationPermissionRequester
 import org.owntracks.android.ui.mixins.ServiceStarter
 import org.owntracks.android.ui.mixins.WorkManagerInitExceptionNotifier
+import org.owntracks.android.ui.theme.OwnTracksTheme
 import org.owntracks.android.ui.welcome.WelcomeActivity
 import timber.log.Timber
 
@@ -102,6 +105,7 @@ class MapActivity :
     AppBarInsetHandler by AppBarInsetHandler.Impl() {
   private var bottom: Int = 0
   private val viewModel: MapViewModel by viewModels()
+  private val historyViewModel: HistoryViewModel by viewModels()
   private val notificationPermissionRequester =
       NotificationPermissionRequester(
           this,
@@ -214,6 +218,19 @@ class MapActivity :
           contactClearButton.setOnClickListener { viewModel.onClearContactClicked() }
           requestLocationReportButton.setOnClickListener {
             viewModel.sendLocationRequestToCurrentContact()
+          }
+
+          contactHistoryButton.setOnClickListener {
+            viewModel.currentContact.value?.let {
+              historyViewModel.open(it)
+              viewModel.onHistoryOpened()
+            }
+          }
+          historyPanel.setContent { OwnTracksTheme { HistoryPanel(historyViewModel) } }
+          // The panel's height depends on what there is to show, and the map has to make room
+          historyPanel.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom
+            ->
+            if (bottom - top != oldBottom - oldTop) view.post { updateMapLayoutForInsets() }
           }
 
           contactShareButton.setOnClickListener {
@@ -345,6 +362,8 @@ class MapActivity :
         repeatOnLifecycle(Lifecycle.State.STARTED) {
           currentContact.collect { contact: Contact? ->
             contact?.let {
+              // There's only room for one of them at the bottom of the screen
+              historyViewModel.close()
               binding.contactPeek.run {
                 image.setImageResource(0) // Remove old image before async loading the new one
                 lifecycleScope.launch {
@@ -858,7 +877,7 @@ class MapActivity :
           BottomSheetBehavior.STATE_EXPANDED,
           BottomSheetBehavior.STATE_SETTLING -> binding.bottomSheetLayout.height
           BottomSheetBehavior.STATE_COLLAPSED -> bottomSheetBehavior?.peekHeight ?: 0
-          else -> 0
+          else -> binding.historyPanel.height
         }
     mapViewportPadding =
         Insets.of(
@@ -908,7 +927,7 @@ class MapActivity :
               BottomSheetBehavior.STATE_COLLAPSED -> {
                 bottomSheetBehavior?.peekHeight ?: 0
               }
-              else -> systemBarInsets.bottom
+              else -> maxOf(binding.historyPanel.height, systemBarInsets.bottom)
             }
     binding.fabMyLocationContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
       marginEnd = fabMyLocationBaseMargins.right + systemBarInsets.right + fabMargin - shadowRoom

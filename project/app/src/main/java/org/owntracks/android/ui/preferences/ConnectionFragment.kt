@@ -59,6 +59,14 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
     // Set the validators on the preferences that need them
     mapOf(
             Preferences::url.name to { input: String -> input.toHttpUrlOrNull() != null },
+            Preferences::recorderUrl.name to
+                { input: String ->
+                  input.isBlank() || input.trim().toHttpUrlOrNull() != null
+                },
+            Preferences::historyRetentionDays.name to
+                { input: String ->
+                  input.toIntOrNull()?.let { it in 0..MAX_HISTORY_RETENTION_DAYS } == true
+                },
             Preferences::port.name to
                 { port ->
                   port.isNotBlank() &&
@@ -82,6 +90,9 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
 
     findPreference<ValidatingEditTextPreference>(Preferences::keepalive.name)?.validationErrorArgs =
         0
+
+    findPreference<ValidatingEditTextPreference>(Preferences::historyRetentionDays.name)
+        ?.validationErrorArgs = MAX_HISTORY_RETENTION_DAYS
 
     /* We need to work out if the given cert still exists. We also need to do this off-main thread */
     lifecycleScope.launch(Dispatchers.IO) {
@@ -234,6 +245,7 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
   }
 
   companion object {
+    private const val MAX_HISTORY_RETENTION_DAYS = 3650
     const val FRAGMENT_DIALOG = "androidx.preference.PreferenceFragment.DIALOG"
   }
 }

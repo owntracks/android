@@ -15,8 +15,12 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
+import org.owntracks.android.data.history.HistoryPoint
+import org.owntracks.android.data.history.Track
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
@@ -25,6 +29,8 @@ import org.owntracks.android.location.toLatLng
 import org.owntracks.android.model.Contact
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.ui.map.history.HistoryMarkers
+import org.owntracks.android.ui.map.history.HistoryViewModel
 import timber.log.Timber
 
 abstract class MapFragment<V : ViewDataBinding>
@@ -62,12 +68,51 @@ internal constructor(
 
   abstract fun setMapLayerType(mapLayerStyle: MapLayerStyle)
 
+  /** Replaces the track on the map, or takes it away if there's none. */
+  abstract fun drawTrack(track: Track?)
+
+  /** Moves the marker for where the contact was at the time that's selected. */
+  abstract fun drawTrackCursor(point: HistoryPoint?)
+
+  /** Moves the camera to show the whole track. */
+  abstract fun fitTrack(track: Track)
+
+  protected val historyMarkers by lazy {
+    HistoryMarkers(resources, requireContext().getColor(R.color.OTPrimaryBlue))
+  }
+
+  /** Draws the history that's showing on a map that has only just become ready. */
+  protected fun drawHistory() {
+    val state = historyViewModel.uiState.value
+    onTrackChanged(state?.track?.takeIf { it.points.isNotEmpty() })
+    drawTrackCursor(state?.selected)
+  }
+
+  protected abstract val isMapReady: Boolean
+
+  private fun onTrackChanged(track: Track?) {
+    if (!isMapReady) return
+    drawTrack(track)
+    keepTrackInView(track)
+  }
+
+  /** Call when the space there is to show the map in has changed. */
+  protected fun onViewportChanged() {
+    if (isMapReady) keepTrackInView(historyViewModel.uiState.value?.track)
+  }
+
+  private fun keepTrackInView(track: Track?) {
+    if (historyViewModel.isFollowingTrack && track != null && track.points.isNotEmpty())
+        fitTrack(track)
+  }
+
   protected fun drawAllContactsAndRegions() {
     viewModel.allContacts.values.toSet().run(::updateAllMarkers)
     //    viewModel.allWaypoints.toSet().run(::reDrawRegions)
   }
 
   protected val viewModel: MapViewModel by activityViewModels()
+  protected val historyViewModel: HistoryViewModel by activityViewModels()
 
   /* Callback that's fired when a new location is observed */
   protected val onLocationObserved: (Location, () -> Unit) -> Unit =
@@ -107,7 +152,12 @@ internal constructor(
       lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
           updateAllMarkers(allContacts.values.toSet())
-          launch { mapCenter.collect { updateCamera(it) } }
+          launch {
+            mapCenter.collect {
+              historyViewModel.isFollowingTrack = false
+              updateCamera(it)
+            }
+          }
           launch {
             contactUpdatedEvent.collect {
               when (it) {
@@ -148,6 +198,19 @@ internal constructor(
               }
             }
           }
+          launch { historyViewModel.track.collect(::onTrackChanged) }
+          launch {
+            historyViewModel.uiState
+                .map { it?.selected }
+                .distinctUntilChanged()
+                .collect(::drawTrackCursor)
+          }
+          launch {
+            historyViewModel.showOnMap.collect {
+              historyViewModel.isFollowingTrack = false
+              updateCamera(it)
+            }
+          }
           launch { mapLayerStyle.collect { setMapLayerType(it) } }
         }
       }
@@ -179,6 +242,7 @@ internal constructor(
   }
 
   fun onMapClick() {
+    historyViewModel.isFollowingTrack = false
     viewModel.onMapClick()
   }
 

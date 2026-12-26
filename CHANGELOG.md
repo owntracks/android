@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New features
+
+- Location history: see where a contact has been on any day, with the stops they made, from **History** on their details. Uses the locations this device has received, and those in an OwnTracks Recorder if there is one (#1152)
+
 ## Version 2.6.0
 
 ### Security

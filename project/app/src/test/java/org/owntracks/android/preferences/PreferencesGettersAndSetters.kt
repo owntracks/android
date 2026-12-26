@@ -262,6 +262,8 @@ class PreferencesGettersAndSetters(private val parameter: Parameter) {
               Parameter("pubRetain", true, Boolean::class, false),
               Parameter("pubTopicBase", "testDeviceTopic", String::class, false),
               Parameter("cmd", true, Boolean::class, false),
+              Parameter("historyRetentionDays", 7, Int::class, false),
+              Parameter("recorderUrl", "https://recorder.example.com", String::class, false),
               Parameter("remoteConfiguration", true, Boolean::class, false),
               Parameter("publishLocationOnConnect", true, Boolean::class, false),
               Parameter("sub", true, Boolean::class, false),
