@@ -2,12 +2,19 @@ package org.owntracks.android.testutils
 
 import android.app.Activity
 import android.content.Intent
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.intent.Intents
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.work.WorkManager
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
@@ -42,6 +49,7 @@ import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.rules.ScreenshotTakingOnTestEndRule
 import org.owntracks.android.ui.map.MapActivity
 import org.owntracks.android.ui.preferences.load.LoadActivity
+import org.owntracks.android.ui.status.StatusActivity
 import shark.AndroidReferenceMatchers
 import timber.log.Timber
 
@@ -62,6 +70,9 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
   @get:Rule(order = 0) @Suppress("LeakingThis") open var hiltRule = HiltAndroidRule(this)
 
   @get:Rule(order = 1) val leakRule = DetectLeaksAfterTestSuccess()
+
+  /** For Compose screens, and the navigation drawer, which is Compose on every screen. */
+  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Inject
   @Named("mockLocationIdlingResource")
@@ -224,13 +235,45 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
     Timber.d("${activityClass.simpleName} is now visible")
   }
 
+  /**
+   * Opens the navigation drawer: with Espresso on the View screens, where it's in a DrawerLayout,
+   * and through Compose on the Compose ones.
+   */
+  fun openNavigationDrawer() {
+    if (getCurrentActivity() is StatusActivity) {
+      composeRule
+          .onNodeWithContentDescription(
+              getInstrumentation().targetContext.getString(R.string.navigation_drawer_open),
+          )
+          .performClick()
+    } else {
+      openDrawer()
+    }
+  }
+
+  /** Clicks the navigation drawer item titled [title]; the drawer must be open. */
+  fun clickOnDrawerItem(@StringRes title: Int) {
+    drawerItem(title).performClick()
+    composeRule.waitForIdle()
+  }
+
+  /** The navigation drawer item titled [title], told apart from a screen title by its click. */
+  fun drawerItem(@StringRes title: Int) =
+      composeRule.onNode(
+          hasText(getInstrumentation().targetContext.getString(title)) and hasClickAction(),
+      )
+
+  fun navigateViaDrawer(@StringRes title: Int) {
+    openNavigationDrawer()
+    clickOnDrawerItem(title)
+  }
+
   fun reportLocationFromMap(
       locationIdlingResource: IdlingResource?,
       mockLocationFunction: () -> Unit = {},
   ) {
     if (getCurrentActivity() !is MapActivity && getCurrentActivity() !is LoadActivity) {
-      openDrawer()
-      clickOn(R.string.title_activity_map)
+      navigateViaDrawer(R.string.title_activity_map)
     }
     waitUntilActivityVisible()
     clickOn(R.id.menu_monitoring)

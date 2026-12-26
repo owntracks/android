@@ -56,7 +56,7 @@ class ContactsActivity :
             adapter = contactsAdapter
           }
 
-          applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root, navigationView)
+          applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root)
         }
 
     contactsAdapter.setContactList(viewModel.contacts.values)
@@ -107,6 +107,5 @@ class ContactsActivity :
 
   override fun onResume() {
     super.onResume()
-    drawerProvider.updateHighlight()
   }
 }

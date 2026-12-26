@@ -41,7 +41,7 @@ open class PreferencesActivity :
             drawerProvider.attach(this, drawerLayout, navigationView)
           }
 
-          applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root, navigationView)
+          applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root)
         }
 
     supportFragmentManager.run {
@@ -93,7 +93,6 @@ open class PreferencesActivity :
 
   override fun onResume() {
     super.onResume()
-    drawerProvider.updateHighlight()
   }
 
   companion object {

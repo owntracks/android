@@ -4,13 +4,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Process
-import android.view.MenuItem
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import com.google.android.material.navigation.NavigationView
 import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.scopes.ActivityScoped
 import javax.inject.Inject
@@ -22,6 +22,7 @@ import org.owntracks.android.ui.map.MapActivity
 import org.owntracks.android.ui.preferences.PreferencesActivity
 import org.owntracks.android.ui.preferences.about.AboutActivity
 import org.owntracks.android.ui.status.StatusActivity
+import org.owntracks.android.ui.theme.OwnTracksTheme
 import org.owntracks.android.ui.waypoints.WaypointsActivity
 
 @ActivityScoped
@@ -29,12 +30,12 @@ class DrawerProvider
 @Inject
 constructor(@ActivityContext activity: Context?, private val scheduler: Scheduler) {
   private val activity: AppCompatActivity = activity as AppCompatActivity
-  private var navigationView: NavigationView? = null
 
-  fun attach(toolbar: Toolbar, drawerLayout: DrawerLayout, navigationView: NavigationView) {
-    this.navigationView = navigationView
-
-    // Setup drawer toggle
+  /**
+   * Sets up the navigation drawer on a View screen: [drawerSheet], the `DrawerLayout`'s drawer
+   * child, shows the Compose [AppDrawerSheet], and [toolbar] gets the toggle that opens it.
+   */
+  fun attach(toolbar: Toolbar, drawerLayout: DrawerLayout, drawerSheet: ComposeView) {
     val toggle =
         ActionBarDrawerToggle(
             activity,
@@ -46,54 +47,35 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
     drawerLayout.addDrawerListener(toggle)
     toggle.syncState()
 
-    // Handle navigation item clicks
-    navigationView.setNavigationItemSelectedListener { menuItem: MenuItem? ->
-      handleNavigationItemSelected(menuItem!!)
-      drawerLayout.closeDrawer(GravityCompat.START)
-      true
-    }
-
-    // Highlight current activity
-    highlightCurrentActivity(navigationView)
-  }
-
-  fun updateHighlight() {
-    navigationView?.let { highlightCurrentActivity(it) }
-  }
-
-  private fun highlightCurrentActivity(navigationView: NavigationView) {
-    var itemId = -1
-    when (activity) {
-      is MapActivity -> {
-        itemId = R.id.nav_map
-      }
-      is ContactsActivity -> {
-        itemId = R.id.nav_contacts
-      }
-      is WaypointsActivity -> {
-        itemId = R.id.nav_waypoints
-      }
-      is StatusActivity -> {
-        itemId = R.id.nav_status
-      }
-      is AboutActivity -> {
-        itemId = R.id.nav_about
-      }
-      is PreferencesActivity -> {
-        itemId = R.id.nav_preferences
+    drawerSheet.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        OwnTracksTheme {
+          AppDrawerSheet(
+              current = currentDestination(),
+              onNavigate = {
+                drawerLayout.closeDrawer(GravityCompat.START)
+                navigate(it)
+              },
+          )
+        }
       }
     }
-
-    if (itemId != -1) {
-      navigationView.setCheckedItem(itemId)
-    }
   }
 
-  private fun handleNavigationItemSelected(item: MenuItem) {
-    DrawerDestination.entries.firstOrNull { it.menuItemId == item.itemId }?.let(::navigate)
-  }
+  /** The drawer item for this screen. AboutActivity is a PreferencesActivity, so it goes first. */
+  private fun currentDestination(): DrawerDestination? =
+      when (activity) {
+        is MapActivity -> DrawerDestination.MAP
+        is ContactsActivity -> DrawerDestination.CONTACTS
+        is WaypointsActivity -> DrawerDestination.WAYPOINTS
+        is StatusActivity -> DrawerDestination.STATUS
+        is AboutActivity -> DrawerDestination.ABOUT
+        is PreferencesActivity -> DrawerDestination.PREFERENCES
+        else -> null
+      }
 
-  /** Goes to [destination], from either the View drawer or the Compose [AppNavigationDrawer]. */
+  /** Goes to [destination], from the drawer on either a View or a Compose screen. */
   fun navigate(destination: DrawerDestination) {
     when (destination) {
       DrawerDestination.MAP -> navigateToActivity(MapActivity::class.java)

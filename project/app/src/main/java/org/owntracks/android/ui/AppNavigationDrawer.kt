@@ -22,8 +22,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
- * The app's navigation drawer for Compose screens: the same items as the View drawer, which
- * [DrawerProvider] attaches to the XML screens.
+ * The app's navigation drawer around a Compose screen.
  *
  * @param current the destination this screen is, highlighted in the drawer
  * @param onNavigate called with the chosen destination, once the drawer has started closing
@@ -31,7 +30,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AppNavigationDrawer(
     drawerState: DrawerState,
-    current: DrawerDestination,
+    current: DrawerDestination?,
     onNavigate: (DrawerDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -39,35 +38,45 @@ fun AppNavigationDrawer(
   ModalNavigationDrawer(
       drawerState = drawerState,
       drawerContent = {
-        ModalDrawerSheet(modifier = Modifier.width(DRAWER_WIDTH)) {
-          Column(
-              modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-          ) {
-            DrawerDestination.entries.forEachIndexed { index, destination ->
-              if (
-                  index > 0 &&
-                      destination.secondary &&
-                      !DrawerDestination.entries[index - 1].secondary
-              ) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-              }
-              NavigationDrawerItem(
-                  label = { Text(stringResource(destination.title)) },
-                  icon = { Icon(painterResource(destination.icon), contentDescription = null) },
-                  selected = destination == current,
-                  onClick = {
-                    scope.launch { drawerState.close() }
-                    onNavigate(destination)
-                  },
-                  modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-              )
-            }
-          }
-        }
+        AppDrawerSheet(
+            current = current,
+            onNavigate = {
+              scope.launch { drawerState.close() }
+              onNavigate(it)
+            },
+        )
       },
       content = content,
   )
 }
 
-/** Roughly the width of the Material Components NavigationView the XML screens use. */
+/**
+ * The drawer's sheet and items, shared by [AppNavigationDrawer] and, through [DrawerProvider], the
+ * View screens, which host it in a `DrawerLayout`.
+ */
+@Composable
+fun AppDrawerSheet(
+    current: DrawerDestination?,
+    onNavigate: (DrawerDestination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+  ModalDrawerSheet(modifier = modifier.width(DRAWER_WIDTH)) {
+    Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
+      DrawerDestination.entries.forEachIndexed { index, destination ->
+        if (index > 0 && destination.secondary && !DrawerDestination.entries[index - 1].secondary) {
+          HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        }
+        NavigationDrawerItem(
+            label = { Text(stringResource(destination.title)) },
+            icon = { Icon(painterResource(destination.icon), contentDescription = null) },
+            selected = destination == current,
+            onClick = { onNavigate(destination) },
+            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+        )
+      }
+    }
+  }
+}
+
+/** Roughly the width of the Material Components NavigationView the drawer replaced. */
 private val DRAWER_WIDTH = 300.dp

@@ -6,25 +6,23 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
-import com.google.android.material.navigation.NavigationView
 
 /**
  * Mixin interface for handling edge-to-edge window insets on activities with drawer navigation.
- * Provides default implementation for applying system bar insets to appbar and navigation drawer.
+ * Provides default implementation for applying system bar insets to the appbar.
  */
 interface AppBarInsetHandler {
 
   /**
-   * Applies window insets to drawer layout, appbar, and navigation view for edge-to-edge display.
+   * Applies window insets to the appbar for edge-to-edge display. The drawer sheet, being Compose,
+   * insets itself.
    *
    * @param drawerLayout The root drawer layout
    * @param appBarView The app bar view to receive top insets (must be an AppBarLayout)
-   * @param navigationView The navigation drawer to receive top and bottom insets
    */
   fun AppCompatActivity.applyAppBarEdgeToEdgeInsets(
       drawerLayout: DrawerLayout,
       appBarView: View,
-      navigationView: NavigationView,
   ) {
     val appBarBasePaddingLeft = appBarView.paddingLeft
     val appBarBasePaddingTop = appBarView.paddingTop

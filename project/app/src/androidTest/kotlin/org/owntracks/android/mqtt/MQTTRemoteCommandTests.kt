@@ -1,6 +1,5 @@
 package org.owntracks.android.mqtt
 
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
@@ -11,14 +10,12 @@ import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.asse
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
 import io.github.davidepianca98.mqtt.packets.mqttv5.MQTT5Properties
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -50,7 +47,6 @@ import org.owntracks.android.ui.map.MapActivity
 @HiltAndroidTest
 class MQTTRemoteCommandTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Test
   fun given_an_mqtt_configured_client_when_the_broker_sends_an_invalid_command_message_then_nothing_happens() {
@@ -134,15 +130,13 @@ class MQTTRemoteCommandTests :
     clickOn(R.id.menu_monitoring)
     waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
 
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
 
     composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     Thread.sleep(1000) // ensure distinct epoch-second tst values (tst has second precision)
     composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
-    openDrawer()
-    clickOn(R.string.title_activity_map)
+    navigateViaDrawer(R.string.title_activity_map)
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
     listOf(MessageCmd().apply { action = CommandAction.WAYPOINTS })
@@ -183,15 +177,13 @@ class MQTTRemoteCommandTests :
     clickOn(R.id.menu_monitoring)
     waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
 
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
 
     composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     Thread.sleep(1000) // ensure distinct epoch-second tst values (tst has second precision)
     composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
-    openDrawer()
-    clickOn(R.string.title_activity_map)
+    navigateViaDrawer(R.string.title_activity_map)
 
     listOf(
             MessageCmd().apply {
@@ -236,8 +228,7 @@ class MQTTRemoteCommandTests :
               it.toUByteArray(),
           )
         }
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
     assertRecyclerViewItemCount(R.id.waypointsRecyclerView, 4)
     assertDisplayedAtPosition(R.id.waypointsRecyclerView, 0, R.id.title, "test waypoint")
     assertDisplayedAtPosition(R.id.waypointsRecyclerView, 1, R.id.title, "test waypoint 2")
@@ -254,14 +245,12 @@ class MQTTRemoteCommandTests :
     clickOn(R.id.menu_monitoring)
     waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
 
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
 
     composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
-    openDrawer()
-    clickOn(R.string.title_activity_map)
+    navigateViaDrawer(R.string.title_activity_map)
 
     listOf(MessageCmd().apply { action = CommandAction.CLEAR_WAYPOINTS })
         .map {
@@ -279,9 +268,9 @@ class MQTTRemoteCommandTests :
           )
         }
 
-    messageReceivedIdlingResource.use { openDrawer() }
+    messageReceivedIdlingResource.use { openNavigationDrawer() }
 
-    clickOn(R.string.title_activity_waypoints)
+    clickOnDrawerItem(R.string.title_activity_waypoints)
     assertNotDisplayed(R.id.waypointsRecyclerView)
   }
 
@@ -294,14 +283,12 @@ class MQTTRemoteCommandTests :
     clickOn(R.id.menu_monitoring)
     waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
 
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
 
     composeRule.addWaypoint("test waypoint", "51.123", "0.456", "20")
     composeRule.addWaypoint("test waypoint 2", "51.00", "0.4", "25")
 
-    openDrawer()
-    clickOn(R.string.title_activity_map)
+    navigateViaDrawer(R.string.title_activity_map)
 
     listOf(MessageCmd().apply { action = CommandAction.CLEAR_WAYPOINTS })
         .map {
@@ -319,9 +306,9 @@ class MQTTRemoteCommandTests :
           )
         }
 
-    messageReceivedIdlingResource.use { openDrawer() }
+    messageReceivedIdlingResource.use { openNavigationDrawer() }
 
-    clickOn(R.string.title_activity_waypoints)
+    clickOnDrawerItem(R.string.title_activity_waypoints)
     assertDisplayed(R.id.waypointsRecyclerView)
   }
 

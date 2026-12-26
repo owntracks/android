@@ -1,16 +1,12 @@
 package org.owntracks.android.e2e
 
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlin.time.Duration.Companion.minutes
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.RecordedRequest
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -30,7 +26,6 @@ import org.owntracks.android.ui.status.StatusTestTags
 @RunWith(AndroidJUnit4::class)
 class LocationMessageRetryTest :
     TestWithAnActivity<MapActivity>(false), TestWithAnHTTPServer by TestWithAnHTTPServerImpl() {
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   // language=JSON
   private val locationResponse =
@@ -54,8 +49,7 @@ class LocationMessageRetryTest :
     }
 
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use(2.minutes) {
-      openDrawer()
-      clickOn(R.string.title_activity_status)
+      navigateViaDrawer(R.string.title_activity_status)
     }
     composeRule.waitUntilTaggedTextContains(StatusTestTags.ENDPOINT_MESSAGE, "Response 200")
   }

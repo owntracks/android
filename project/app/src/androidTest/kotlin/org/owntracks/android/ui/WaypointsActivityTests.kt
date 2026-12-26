@@ -1,13 +1,11 @@
 package org.owntracks.android.ui
 
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -16,7 +14,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.testutils.TestWithAnActivity
@@ -34,7 +31,6 @@ import org.owntracks.android.ui.waypoints.WaypointsActivity
 @HiltAndroidTest
 class WaypointsActivityTests :
     TestWithAnActivity<WaypointsActivity>(), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   private val editor by lazy { WaypointEditor(composeRule) }
 
@@ -173,8 +169,7 @@ class WaypointsActivityTests :
         longitude.toString(),
         radius.toString(),
     )
-    openDrawer()
-    clickOn(R.string.title_activity_preferences)
+    navigateViaDrawer(R.string.title_activity_preferences)
     clickOn(R.string.configurationManagement)
     val effectiveConfiguration = getText(onView(withId(R.id.effectiveConfiguration)))
 

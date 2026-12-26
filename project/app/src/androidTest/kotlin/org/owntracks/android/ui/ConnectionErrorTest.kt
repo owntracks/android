@@ -1,7 +1,6 @@
 package org.owntracks.android.ui
 
 import android.content.Intent
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
@@ -26,7 +25,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.junit.Rule
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.model.messages.MessageStatus
@@ -47,8 +45,6 @@ import timber.log.Timber
 @HiltAndroidTest
 class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = true) {
   @Inject lateinit var messageProcessor: MessageProcessor
-
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Test
   fun given_a_config_with_http_mode_and_invalid_url_when_viewing_the_connecting_status_then_a_config_incomplete_message_is_shown() {

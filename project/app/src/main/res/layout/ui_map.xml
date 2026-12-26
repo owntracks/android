@@ -282,13 +282,12 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-        <!-- Navigation drawer -->
-        <com.google.android.material.navigation.NavigationView
+        <!-- Navigation drawer: DrawerProvider shows the Compose drawer sheet in it -->
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/navigationView"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_gravity="start"
-            app:menu="@menu/drawer_navigation" />
+            android:layout_gravity="start" />
 
     </androidx.drawerlayout.widget.DrawerLayout>
 </layout>

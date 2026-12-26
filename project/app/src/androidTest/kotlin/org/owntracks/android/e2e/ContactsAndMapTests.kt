@@ -8,7 +8,6 @@ import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assert
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,8 +49,7 @@ class ContactsAndMapTests :
     }
 
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use {
-      openDrawer()
-      clickOn(R.string.title_activity_contacts)
+      navigateViaDrawer(R.string.title_activity_contacts)
     }
 
     assertRecyclerViewItemCount(R.id.contactsRecyclerView, 1)

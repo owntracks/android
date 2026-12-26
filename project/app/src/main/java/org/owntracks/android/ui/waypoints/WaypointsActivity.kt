@@ -100,13 +100,12 @@ class WaypointsActivity :
         }
       }
 
-      applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root, navigationView)
+      applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root)
     }
   }
 
   override fun onResume() {
     super.onResume()
-    drawerProvider.updateHighlight()
     requestNotificationsPermission()
   }
 

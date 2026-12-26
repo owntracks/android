@@ -300,20 +300,6 @@ fun getText(matcher: ViewInteraction): String {
   return text
 }
 
-fun clickOnDrawerAndWait(text: Int) {
-  val menuItemId =
-      when (text) {
-        R.string.title_activity_map -> R.id.nav_map
-        R.string.title_activity_contacts -> R.id.nav_contacts
-        R.string.title_activity_waypoints -> R.id.nav_waypoints
-        R.string.title_activity_status -> R.id.nav_status
-        R.string.title_activity_preferences -> R.id.nav_preferences
-        R.string.title_activity_about -> R.id.nav_about
-        else -> throw IllegalArgumentException("Unknown drawer item: $text")
-      }
-  onView(withId(menuItemId)).perform(click())
-}
-
 /**
  * Polls until the view with [viewId] is displayed (on-screen and non-empty), or throws if [timeout]
  * is exceeded. Needed for views whose show animation does not respect animator_duration_scale=0

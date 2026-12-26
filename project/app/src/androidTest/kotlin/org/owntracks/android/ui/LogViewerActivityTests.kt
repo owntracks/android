@@ -6,7 +6,6 @@ import android.content.Intent.EXTRA_INTENT
 import android.content.Intent.EXTRA_TITLE
 import android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.intent.Intents.intended
@@ -30,8 +29,6 @@ import org.owntracks.android.ui.status.logs.LogViewerActivity
 @HiltAndroidTest
 class LogViewerActivityTests : TestWithAnActivity<LogViewerActivity>() {
   @get:Rule(order = 0) override var hiltRule = HiltAndroidRule(this)
-
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   private fun string(id: Int) = baristaRule.activityTestRule.activity.getString(id)
 

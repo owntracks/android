@@ -1,6 +1,5 @@
 package org.owntracks.android.mqtt
 
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -10,7 +9,6 @@ import com.adevinta.android.barista.assertion.BaristaListAssertions.assertDispla
 import com.adevinta.android.barista.assertion.BaristaRecyclerViewAssertions.assertRecyclerViewItemCount
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTConnect
@@ -24,7 +22,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.owntracks.android.R
@@ -57,7 +54,6 @@ import org.owntracks.android.ui.status.StatusTestTags
 @RunWith(AndroidJUnit4::class)
 class MQTTMessagePublishTests :
     TestWithAnActivity<MapActivity>(false), TestWithAnMQTTBroker by TestWithAnMQTTBrokerImpl() {
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   @Inject
   @Named("contactsActivityIdlingResource")
@@ -76,8 +72,7 @@ class MQTTMessagePublishTests :
       mockLocationProviderClient.setLocation(mockLatitude, mockLongitude)
     }
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use {
-      openDrawer()
-      clickOn(R.string.title_activity_contacts)
+      navigateViaDrawer(R.string.title_activity_contacts)
     }
 
     assertTrue(
@@ -122,8 +117,7 @@ class MQTTMessagePublishTests :
     configureMQTTConnectionToLocal(saveConfigurationIdlingResource, "not the right password")
     waitUntilActivityVisible()
     mqttConnectionIdlingResource.use {
-      openDrawer()
-      clickOn(R.string.title_activity_status)
+      navigateViaDrawer(R.string.title_activity_status)
     }
     composeRule.waitUntilTaggedTextContains(StatusTestTags.ENDPOINT_STATE, R.string.ERROR)
   }
@@ -134,8 +128,7 @@ class MQTTMessagePublishTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    openDrawer()
-    clickOn(R.string.title_activity_waypoints)
+    navigateViaDrawer(R.string.title_activity_waypoints)
 
     composeRule.addWaypoint("test waypoint", "51.0", "1.0", "20")
     composeRule.addWaypoint("test waypoint 2", "20.123456789", "1.234567", "20.987")
@@ -164,8 +157,7 @@ class MQTTMessagePublishTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    openDrawer()
-    clickOn(R.string.title_activity_contacts)
+    navigateViaDrawer(R.string.title_activity_contacts)
 
     val contactName = "TestName"
 
@@ -202,8 +194,7 @@ class MQTTMessagePublishTests :
           waitAndClickWithMinVisibility(R.id.contactClearButton)
         }
 
-    openDrawer()
-    clickOn(R.string.title_activity_contacts)
+    navigateViaDrawer(R.string.title_activity_contacts)
     assertDisplayed(R.id.placeholder)
 
     contactsActivityIdlingResource.increment()

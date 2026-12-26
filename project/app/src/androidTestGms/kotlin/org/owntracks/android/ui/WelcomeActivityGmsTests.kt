@@ -1,7 +1,6 @@
 package org.owntracks.android.ui
 
 import android.os.Build
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.filters.MediumTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,8 +20,6 @@ import org.owntracks.android.ui.welcome.WelcomeActivity
 @HiltAndroidTest
 class WelcomeActivityGmsTests : TestWithAnActivity<WelcomeActivity>() {
   @get:Rule(order = 0) override var hiltRule = HiltAndroidRule(this)
-
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   private val welcome by lazy { WelcomeFlow(composeRule) }
 

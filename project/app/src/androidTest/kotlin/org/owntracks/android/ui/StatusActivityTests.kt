@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,8 +21,6 @@ import org.owntracks.android.ui.status.StatusActivity
 @HiltAndroidTest
 class StatusActivityTests : TestWithAnActivity<StatusActivity>() {
   @get:Rule(order = 0) override var hiltRule = HiltAndroidRule(this)
-
-  @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
   private fun string(id: Int) = baristaRule.activityTestRule.activity.getString(id)
 
