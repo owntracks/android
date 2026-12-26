@@ -5,8 +5,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
@@ -25,7 +23,7 @@ import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
 import org.owntracks.android.testutils.WaypointEditor
 import org.owntracks.android.testutils.addWaypoint
-import org.owntracks.android.testutils.getText
+import org.owntracks.android.testutils.effectiveConfiguration
 import org.owntracks.android.testutils.grantNotificationAndForegroundPermissions
 import org.owntracks.android.testutils.waitUntilTextShown
 import org.owntracks.android.testutils.waitUntilWaypointShows
@@ -180,7 +178,7 @@ class WaypointsActivityTests :
     )
     navigateViaDrawer(R.string.title_activity_preferences)
     clickOn(R.string.configurationManagement)
-    val effectiveConfiguration = getText(onView(withId(R.id.effectiveConfiguration)))
+    val effectiveConfiguration = composeRule.effectiveConfiguration()
 
     val json = Json.parseToJsonElement(effectiveConfiguration).jsonObject
     assertTrue(json.containsKey("waypoints"))

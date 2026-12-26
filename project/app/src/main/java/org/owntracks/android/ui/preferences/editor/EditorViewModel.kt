@@ -1,13 +1,18 @@
 package org.owntracks.android.ui.preferences.editor
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import org.owntracks.android.R
 import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.model.Parser
 import org.owntracks.android.preferences.Preferences
@@ -25,8 +30,10 @@ constructor(
   private val mutableEffectiveConfiguration = MutableStateFlow("")
   val effectiveConfiguration: StateFlow<String> = mutableEffectiveConfiguration
 
-  private val mutableConfigLoadError = MutableStateFlow<Exception?>(null)
-  val configLoadError: StateFlow<Exception?> = mutableConfigLoadError
+  private val mutableMessages = Channel<Int>(Channel.BUFFERED)
+
+  /** Messages, as string resources, to show once each: what went wrong, or what got done. */
+  val messages: Flow<Int> = mutableMessages.receiveAsFlow()
 
   init {
     preferences.registerOnPreferenceChangedListener(this)
@@ -51,13 +58,26 @@ constructor(
         mutableEffectiveConfiguration.value = parser.toUnencryptedJsonPretty(message)
       } catch (e: Exception) {
         Timber.e(e)
-        mutableConfigLoadError.value = e
+        mutableMessages.send(R.string.preferencesLoadFailed)
       }
     }
   }
 
+  /** Sets the preference [key] to [value], saying why if it can't. */
   fun setNewPreferenceValue(key: String, value: String) {
-    preferences.importKeyValue(key, value)
+    try {
+      preferences.importKeyValue(key, value)
+    } catch (e: NoSuchElementException) {
+      Timber.w(e)
+      showMessage(R.string.preferencesEditorKeyError)
+    } catch (e: IllegalArgumentException) {
+      Timber.w(e)
+      showMessage(R.string.preferencesEditorValueError)
+    }
+  }
+
+  fun showMessage(@StringRes message: Int) {
+    mutableMessages.trySend(message)
   }
 
   override fun onPreferenceChanged(properties: Set<String>) {

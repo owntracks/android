@@ -1,96 +1,61 @@
 package org.owntracks.android.ui.preferences.editor
 
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.Intent.ACTION_CREATE_DOCUMENT
 import android.content.Intent.EXTRA_TITLE
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.widget.ArrayAdapter
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
-import androidx.databinding.DataBindingUtil
-import androidx.lifecycle.Lifecycle
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
-import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.owntracks.android.R
-import org.owntracks.android.databinding.UiPreferencesEditorBinding
 import org.owntracks.android.di.CoroutineScopes
 import org.owntracks.android.ui.preferences.load.LoadActivity
+import org.owntracks.android.ui.theme.OwnTracksTheme
 import timber.log.Timber
 
+// An AppCompatActivity rather than a ComponentActivity, so AppCompatDelegate applies the app's
+// light/dark preference to the configuration that OwnTracksTheme reads.
 @AndroidEntryPoint
 class EditorActivity : AppCompatActivity() {
   private val viewModel: EditorViewModel by viewModels()
-
-  @Inject @CoroutineScopes.MainDispatcher lateinit var mainDispatcher: CoroutineDispatcher
 
   @Inject @CoroutineScopes.IoDispatcher lateinit var ioDispatcher: CoroutineDispatcher
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    DataBindingUtil.setContentView<UiPreferencesEditorBinding>(this, R.layout.ui_preferences_editor)
-        .apply {
-          vm = viewModel
-          lifecycleOwner = this@EditorActivity
-          setSupportActionBar(appbar.toolbar)
-          supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
-          // Handle window insets for edge-to-edge
-          ViewCompat.setOnApplyWindowInsetsListener(frame) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            appbar.root.updatePadding(top = insets.top)
-            WindowInsetsCompat.CONSUMED
-          }
+    setContent {
+      OwnTracksTheme {
+        val configuration by viewModel.effectiveConfiguration.collectAsStateWithLifecycle()
+        val snackbarHostState = remember { SnackbarHostState() }
+        val resources = LocalResources.current
+        LaunchedEffect(Unit) {
+          viewModel.messages.collect { snackbarHostState.showSnackbar(resources.getString(it)) }
         }
-    lifecycleScope.launch {
-      repeatOnLifecycle(Lifecycle.State.STARTED) {
-        viewModel.configLoadError.collect {
-          if (it != null) {
-            displayLoadFailed()
-          }
-        }
+        EditorScreen(
+            configuration = configuration,
+            preferenceKeys = viewModel.preferenceKeys,
+            snackbarHostState = snackbarHostState,
+            onNavigateUp = ::finish,
+            onExport = ::exportConfigurationToFile,
+            onImportFile = ::showImportConfigurationFilePickerView,
+            onSetValue = viewModel::setNewPreferenceValue,
+        )
       }
-    }
-  }
-
-  override fun onCreateOptionsMenu(menu: Menu): Boolean {
-    val inflater = menuInflater
-    inflater.inflate(R.menu.activity_configuration, menu)
-    return true
-  }
-
-  override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    return when (item.itemId) {
-      R.id.exportConfigurationFile -> {
-        exportConfigurationToFile()
-        true
-      }
-      R.id.importConfigurationFile -> {
-        showImportConfigurationFilePickerView()
-        true
-      }
-      R.id.importConfigurationSingleValue -> {
-        showEditorView()
-        true
-      }
-      else -> false
     }
   }
 
@@ -100,78 +65,30 @@ class EditorActivity : AppCompatActivity() {
     startActivity(Intent(this, LoadActivity::class.java), b)
   }
 
-  private fun showEditorView() {
-    val builder = AlertDialog.Builder(this)
-    val inflater = layoutInflater
-    val layout = inflater.inflate(R.layout.ui_preferences_editor_dialog, null)
-
-    // Set autocomplete items
-    val inputKeyView = layout.findViewById<MaterialAutoCompleteTextView>(R.id.inputKey)
-    inputKeyView.setAdapter(
-        ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, viewModel.preferenceKeys),
-    )
-    builder
-        .setTitle(R.string.preferencesEditor)
-        .setPositiveButton(R.string.accept) { dialog: DialogInterface, _: Int ->
-          val inputValue = layout.findViewById<TextInputEditText>(R.id.inputValue)
-          val key = inputKeyView.text.toString()
-          val value = inputValue.text.toString()
-          try {
-            viewModel.setNewPreferenceValue(key, value)
-            dialog.dismiss()
-          } catch (e: NoSuchElementException) {
-            Timber.w(e)
-            displayPreferencesValueForKeySetFailedKey()
-          } catch (e: IllegalArgumentException) {
-            Timber.w(e)
-            displayPreferencesValueForKeySetFailedValue()
-          }
-        }
-        .setNegativeButton(R.string.cancel) { dialog: DialogInterface, _: Int -> dialog.dismiss() }
-        .setView(layout)
-    builder.show()
-  }
-
   private val saveIntentActivityLauncher =
       registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { activityResult
         ->
-        when (activityResult.resultCode) {
-          RESULT_OK -> {
-            val exportedConfig = viewModel.effectiveConfiguration.value
-            activityResult.data?.data?.apply {
-              lifecycleScope.launch(ioDispatcher) {
-                contentResolver.openOutputStream(this@apply)?.use {
-                  it.write(exportedConfig.toByteArray())
+        val uri = activityResult.data?.data
+        if (activityResult.resultCode != RESULT_OK || uri == null) {
+          Timber.e("Could not export config: result ${activityResult.resultCode}, uri $uri")
+          viewModel.showMessage(R.string.preferencesExportError)
+          return@registerForActivityResult
+        }
+        val exportedConfig = viewModel.effectiveConfiguration.value
+        lifecycleScope.launch {
+          val exported =
+              withContext(ioDispatcher) {
+                runCatching {
+                  contentResolver.openOutputStream(uri)?.use {
+                    it.write(exportedConfig.toByteArray())
+                  } ?: error("Couldn't open $uri")
                 }
-                withContext(mainDispatcher) {
-                  Snackbar.make(
-                          findViewById(R.id.effectiveConfiguration),
-                          R.string.preferencesExportSuccess,
-                          Snackbar.LENGTH_SHORT,
-                      )
-                      .show()
-                }
+                    .onFailure { Timber.e(it, "Could not export config") }
+                    .isSuccess
               }
-            }
-                ?: run {
-                  Timber.e("Could not export config, save location was null")
-                  Snackbar.make(
-                          findViewById(R.id.effectiveConfiguration),
-                          R.string.preferencesExportError,
-                          Snackbar.LENGTH_SHORT,
-                      )
-                      .show()
-                }
-          }
-          RESULT_CANCELED -> {
-            Timber.e("Could not export config, export was cancelled")
-            Snackbar.make(
-                    findViewById(R.id.effectiveConfiguration),
-                    R.string.preferencesExportError,
-                    Snackbar.LENGTH_SHORT,
-                )
-                .show()
-          }
+          viewModel.showMessage(
+              if (exported) R.string.preferencesExportSuccess else R.string.preferencesExportError,
+          )
         }
       }
 
@@ -182,32 +99,5 @@ class EditorActivity : AppCompatActivity() {
           putExtra(EXTRA_TITLE, "config.otrc")
         }
     saveIntentActivityLauncher.launch(shareIntent)
-  }
-
-  private fun displayLoadFailed() {
-    Snackbar.make(
-            findViewById(R.id.effectiveConfiguration),
-            R.string.preferencesLoadFailed,
-            Snackbar.LENGTH_SHORT,
-        )
-        .show()
-  }
-
-  private fun displayPreferencesValueForKeySetFailedKey() {
-    Snackbar.make(
-            findViewById(R.id.effectiveConfiguration),
-            R.string.preferencesEditorKeyError,
-            Snackbar.LENGTH_SHORT,
-        )
-        .show()
-  }
-
-  private fun displayPreferencesValueForKeySetFailedValue() {
-    Snackbar.make(
-            findViewById(R.id.effectiveConfiguration),
-            R.string.preferencesEditorValueError,
-            Snackbar.LENGTH_SHORT,
-        )
-        .show()
   }
 }

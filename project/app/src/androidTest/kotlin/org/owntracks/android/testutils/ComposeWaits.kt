@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlin.time.Duration
+import org.owntracks.android.ui.preferences.editor.EditorTestTags
 
 /**
  * Waits until the Compose node tagged [tag] shows text containing [text]: the Compose counterpart
@@ -141,4 +142,13 @@ fun ComposeTestRule.waitUntilTextNotShown(@StringRes stringId: Int, timeout: Dur
   } catch (e: Throwable) {
     throw AssertionError("Timed out after $timeout waiting for '$text' to go", e)
   }
+}
+
+/** The configuration the configuration editor shows, once it's loaded. */
+fun ComposeTestRule.effectiveConfiguration(): String {
+  waitUntilTaggedTextContains(EditorTestTags.EFFECTIVE_CONFIGURATION, "\"_type\"")
+  return onNode(hasTestTag(EditorTestTags.EFFECTIVE_CONFIGURATION), useUnmergedTree = true)
+      .fetchSemanticsNode()
+      .config[SemanticsProperties.Text]
+      .joinToString()
 }
