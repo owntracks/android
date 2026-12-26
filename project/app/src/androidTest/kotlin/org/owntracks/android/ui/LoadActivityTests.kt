@@ -1,16 +1,12 @@
 package org.owntracks.android.ui
 
 import android.content.Intent
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.io.File
 import kotlinx.serialization.json.Json
@@ -34,11 +30,11 @@ import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.testutils.TestWithAnActivity
-import org.owntracks.android.testutils.getText
-import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
-import org.owntracks.android.testutils.use
+import org.owntracks.android.testutils.waitUntilImportCanBeApplied
+import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.testutils.writeFileToDevice
 import org.owntracks.android.ui.preferences.load.LoadActivity
+import org.owntracks.android.ui.preferences.load.LoadTestTags
 
 @MediumTest
 @HiltAndroidTest
@@ -53,6 +49,10 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
         .commit()
   }
+
+  /** The configuration the import screen has loaded, as JSON. */
+  private fun loadedConfiguration() =
+      baristaRule.activityTestRule.activity.viewModel.displayedConfiguration.value
 
   @After
   fun teardown() {
@@ -212,27 +212,24 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
                 .toUri(),
         ),
     )
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use {
-      assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    }
-    assertDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilImportCanBeApplied()
+    assertExpectedConfig(loadedConfiguration())
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertIsDisplayed()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
   fun load_activity_shows_error_when_loading_from_inline_config_url_containing_invalid_json() {
     launchActivity(Intent(Intent.ACTION_VIEW, "owntracks:///config?inline=e30k".toUri()))
-    ViewIdlingResource(withId(R.id.importError), isDisplayed()).use {
-      assertContains(
-          R.id.importError,
-          app.getString(
-              R.string.errorPreferencesImportFailed,
-              "Message is not a valid configuration message",
-          ),
-      )
-    }
-    assertNotDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilTaggedTextContains(
+        LoadTestTags.IMPORT_ERROR,
+        app.getString(
+            R.string.errorPreferencesImportFailed,
+            "Message is not a valid configuration message",
+        ),
+    )
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertDoesNotExist()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
@@ -240,11 +237,12 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
     launchActivity(
         Intent(Intent.ACTION_VIEW, "owntracks:///config?inline=aaaaaaaaaaaaaaaaaaaaaaaaa".toUri()),
     )
-    ViewIdlingResource(withId(R.id.importError), isDisplayed()).use {
-      assertContains(R.id.importError, app.getString(R.string.errorPreferencesImportFailed, ""))
-    }
-    assertNotDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilTaggedTextContains(
+        LoadTestTags.IMPORT_ERROR,
+        app.getString(R.string.errorPreferencesImportFailed, ""),
+    )
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertDoesNotExist()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
@@ -258,11 +256,10 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
             "owntracks:///config?url=http%3A%2F%2Flocalhost%3A8080%2Fmyconfig.otrc".toUri(),
         ),
     )
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use {
-      assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    }
-    assertDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilImportCanBeApplied()
+    assertExpectedConfig(loadedConfiguration())
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertIsDisplayed()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
@@ -276,11 +273,9 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
             "owntracks:///config?url=http%3A%2F%2Flocalhost%3A8080%2Fnotfound".toUri(),
         ),
     )
-    ViewIdlingResource(withId(R.id.importError), isDisplayed()).use {
-      assertContains(R.id.importError, "Unexpected status code")
-    }
-    assertNotDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilTaggedTextContains(LoadTestTags.IMPORT_ERROR, "Unexpected status code")
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertDoesNotExist()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
@@ -289,12 +284,11 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
     val localConfig = File(dir, "espresso-testconfig.otrc")
     localConfig.writeText(servedConfig)
     launchActivity(Intent(Intent.ACTION_VIEW, "file://${localConfig.absoluteFile}".toUri()))
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use {
-      assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    }
-    assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    assertDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilImportCanBeApplied()
+    assertExpectedConfig(loadedConfiguration())
+    assertExpectedConfig(loadedConfiguration())
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertIsDisplayed()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
@@ -305,22 +299,22 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
             writeFileToDevice("espresso-testconfig.otrc", servedConfig.toByteArray()),
         ),
     )
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use {
-      assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    }
-    assertExpectedConfig(getText(onView(withId(R.id.effectiveConfiguration))))
-    assertDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilImportCanBeApplied()
+    assertExpectedConfig(loadedConfiguration())
+    assertExpectedConfig(loadedConfiguration())
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertIsDisplayed()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   @Test
   fun load_activity_errors_correctly_from_invalid_content_url() {
     launchActivity(Intent(Intent.ACTION_VIEW, null))
-    ViewIdlingResource(withId(R.id.importError), isDisplayed()).use {
-      assertContains(R.id.importError, "Import failed: No URI given for importing configuration")
-    }
-    assertNotDisplayed(R.id.applyButton)
-    assertDisplayed(R.id.cancelButton)
+    composeRule.waitUntilTaggedTextContains(
+        LoadTestTags.IMPORT_ERROR,
+        "Import failed: No URI given for importing configuration",
+    )
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertDoesNotExist()
+    composeRule.onNodeWithTag(LoadTestTags.CANCEL).assertIsDisplayed()
   }
 
   class MockWebserverConfigDispatcher(private val config: String) : Dispatcher() {

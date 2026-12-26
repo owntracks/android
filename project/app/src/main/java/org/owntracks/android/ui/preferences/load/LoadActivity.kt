@@ -6,21 +6,20 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
-import androidx.databinding.DataBindingUtil
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -28,55 +27,39 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.owntracks.android.R
-import org.owntracks.android.databinding.UiPreferencesLoadBinding
+import org.owntracks.android.ui.theme.OwnTracksTheme
 import timber.log.Timber
 
 @SuppressLint("GoogleAppIndexingApiWarning")
+// An AppCompatActivity rather than a ComponentActivity, so AppCompatDelegate applies the app's
+// light/dark preference to the configuration that OwnTracksTheme reads.
 @AndroidEntryPoint
 class LoadActivity : AppCompatActivity() {
-  private val viewModel: LoadViewModel by viewModels()
-  private lateinit var binding: UiPreferencesLoadBinding
+  @get:VisibleForTesting val viewModel: LoadViewModel by viewModels()
   private var importJob: Job? = null
+  private var canNavigateUp by mutableStateOf(false)
+  private val snackbarHostState = SnackbarHostState()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    binding =
-        DataBindingUtil.setContentView<UiPreferencesLoadBinding>(this, R.layout.ui_preferences_load)
-            .apply {
-              vm = viewModel
-              lifecycleOwner = this@LoadActivity
-              setSupportActionBar(appbar.toolbar)
-
-              // Handle window insets for edge-to-edge
-              ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
-                val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-                val basePaddingPx = (12 * resources.displayMetrics.density).toInt()
-                val recyclerBasePaddingPx = (80 * resources.displayMetrics.density).toInt()
-                appbar.root.updatePadding(top = insets.top)
-                actionButtons.updatePadding(
-                    left = basePaddingPx,
-                    top = basePaddingPx,
-                    right = basePaddingPx,
-                    bottom = basePaddingPx + insets.bottom,
-                )
-                configRecyclerView.updatePadding(bottom = recyclerBasePaddingPx + insets.bottom)
-                WindowInsetsCompat.CONSUMED
-              }
-
-              val adapter = ConfigItemAdapter()
-              configRecyclerView.layoutManager = LinearLayoutManager(this@LoadActivity)
-              configRecyclerView.adapter = adapter
-
-              cancelButton.setOnClickListener { finish() }
-              applyButton.setOnClickListener { viewModel.saveConfiguration() }
-
-              lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.STARTED) {
-                  viewModel.configItems.collect { adapter.submitList(it) }
-                }
-              }
-            }
+    setContent {
+      OwnTracksTheme {
+        val status by viewModel.configurationImportStatus.collectAsStateWithLifecycle()
+        val items by viewModel.configItems.collectAsStateWithLifecycle()
+        val importError by viewModel.importError.collectAsStateWithLifecycle()
+        LoadScreen(
+            status = status,
+            items = items,
+            importError = importError,
+            canNavigateUp = canNavigateUp,
+            snackbarHostState = snackbarHostState,
+            onNavigateUp = ::finish,
+            onCancel = ::finish,
+            onApply = viewModel::saveConfiguration,
+        )
+      }
+    }
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
         viewModel.configurationImportStatus.collect {
@@ -96,21 +79,8 @@ class LoadActivity : AppCompatActivity() {
     handleIntent(intent)
   }
 
-  override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    return if (item.itemId == android.R.id.home) {
-      finish()
-      true
-    } else {
-      super.onOptionsItemSelected(item)
-    }
-  }
-
   private fun setHasBack(hasBackArrow: Boolean) {
-    supportActionBar?.run { setDisplayHomeAsUpEnabled(hasBackArrow) }
-  }
-
-  override fun onCreateOptionsMenu(menu: Menu): Boolean {
-    return true
+    canNavigateUp = hasBackArrow
   }
 
   private fun handleIntent(intent: Intent?) {
@@ -155,8 +125,9 @@ class LoadActivity : AppCompatActivity() {
             Intent.createChooser(pickerIntent, getString(R.string.loadActivitySelectAFile)),
         )
       } catch (ex: ActivityNotFoundException) {
-        Snackbar.make(binding.root, R.string.loadActivityNoFileExplorerFound, Snackbar.LENGTH_SHORT)
-            .show()
+        lifecycleScope.launch {
+          snackbarHostState.showSnackbar(getString(R.string.loadActivityNoFileExplorerFound))
+        }
       }
     }
   }

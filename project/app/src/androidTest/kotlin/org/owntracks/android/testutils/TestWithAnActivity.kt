@@ -74,6 +74,10 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
   /** For Compose screens, and the navigation drawer, which is Compose on every screen. */
   @get:Rule(order = 2) val composeRule = createEmptyComposeRule()
 
+  init {
+    activeComposeRule = composeRule
+  }
+
   @Inject
   @Named("mockLocationIdlingResource")
   lateinit var mockLocationIdlingResource: SimpleIdlingResource

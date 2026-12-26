@@ -4,11 +4,8 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.broker.Broker
 import io.github.davidepianca98.mqtt.broker.interfaces.Authentication
@@ -32,7 +29,7 @@ import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.testutils.TestWithAnActivity
-import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
+import org.owntracks.android.testutils.applyImportedConfiguration
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.ui.preferences.load.LoadActivity
@@ -224,7 +221,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
             },
         )
     waitUntilActivityVisible(LoadActivity::class.java)
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use { clickOn(R.id.applyButton) }
+    applyImportedConfiguration()
     waitUntilActivityVisible()
   }
 }
