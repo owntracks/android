@@ -73,6 +73,10 @@ class ContactsActivityTests :
       composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
       composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, R.string.na)
     }
+    // With no location yet, there's no location time to show
+    composeRule
+        .onAllNodes(hasTestTag(ContactsTestTags.LOCATION_DATE), useUnmergedTree = true)
+        .assertCountEquals(0)
   }
 
   @Test
@@ -150,6 +154,11 @@ class ContactsActivityTests :
       composeRule.waitUntilContactsShown(1)
       composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
       composeRule.waitUntilContactShows(0, ContactsTestTags.LOCATION, "52.1230, 0.5679")
+      composeRule.waitUntilContactShows(
+          0,
+          ContactsTestTags.LOCATION_DATE,
+          "1/2/06", // Default locale for emulator is en_US
+      )
     }
   }
 

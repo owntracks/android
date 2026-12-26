@@ -165,13 +165,19 @@ private fun ContactRowItem(
             modifier = Modifier.testTag(ContactsTestTags.LOCATION),
         )
       },
-      trailingContent = {
-        Text(
-            relativeTimeSpanString(Instant.ofEpochSecond(contact.locationTimestamp)),
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.testTag(ContactsTestTags.LOCATION_DATE),
-        )
-      },
+      // A contact we've only had a card from has no location, so no time for one
+      trailingContent =
+          contact.locationTimestamp
+              .takeIf { it > 0 }
+              ?.let {
+                {
+                  Text(
+                      relativeTimeSpanString(Instant.ofEpochSecond(it)),
+                      style = MaterialTheme.typography.labelSmall,
+                      modifier = Modifier.testTag(ContactsTestTags.LOCATION_DATE),
+                  )
+                }
+              },
       modifier = modifier.clickable(onClick = onClick),
   )
 }
