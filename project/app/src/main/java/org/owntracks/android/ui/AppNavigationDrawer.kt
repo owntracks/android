@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.launch
 
 /**
@@ -35,6 +38,12 @@ fun AppNavigationDrawer(
     content: @Composable () -> Unit,
 ) {
   val scope = rememberCoroutineScope()
+  // Navigating starts the next screen as the drawer animates closed. Once this one is hidden its
+  // animation stops, and would only finish, in view, when we come back to it, so it's closed at
+  // once instead.
+  LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+    scope.launch { drawerState.snapTo(DrawerValue.Closed) }
+  }
   ModalNavigationDrawer(
       drawerState = drawerState,
       drawerContent = {
