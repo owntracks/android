@@ -63,6 +63,7 @@
     <string name="contactDetailsTopic">"Identifier"</string>
     <string name="contactDetailsTrackerId">"Tracker ID"</string>
     <string name="contactLocationUnknown">"No location is available"</string>
+    <string name="contactsListCurrentDevice">"This is you!"</string>
     <string name="contactsListPlaceholder">"No contacts found"</string>
     <string name="copyText">"Copy"</string>
     <string name="currentLocationButtonLabel">"Current location"</string>

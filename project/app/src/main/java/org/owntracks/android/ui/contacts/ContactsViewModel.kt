@@ -15,6 +15,7 @@ import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
+import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.support.ContactImageBindingAdapter
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import timber.log.Timber
@@ -29,6 +30,10 @@ data class ContactRow(
     /** With [trackerId], what the contact's image is drawn from. */
     val face: String?,
     val trackerId: String,
+    /**
+     * Whether this is the device the app is running on, seen through its own published locations.
+     */
+    val isCurrentDevice: Boolean = false,
 )
 
 @HiltViewModel
@@ -37,6 +42,7 @@ class ContactsViewModel
 constructor(
     private val contactsRepo: ContactsRepo,
     private val geocoderProvider: GeocoderProvider,
+    private val preferences: Preferences,
     private val contactImages: ContactImageBindingAdapter,
     @param:Named("contactsActivityIdlingResource")
     private val contactsIdlingResource: ThresholdIdlingResourceInterface,
@@ -92,17 +98,21 @@ constructor(
     mutableContacts.value = rows()
   }
 
-  private fun rows(): List<ContactRow> =
-      shown.values
-          .map {
-            ContactRow(
-                id = it.id,
-                displayName = it.displayName,
-                location = it.inRegionsDisplay ?: it.geocodedLocation,
-                locationTimestamp = it.locationTimestamp,
-                face = it.face,
-                trackerId = it.trackerId,
-            )
-          }
-          .sortedByDescending { it.locationTimestamp }
+  private fun rows(): List<ContactRow> {
+    // A contact's ID is the topic it publishes to, so ours is the one we publish locations to
+    val currentDeviceId = preferences.pubTopicLocations
+    return shown.values
+        .map {
+          ContactRow(
+              id = it.id,
+              displayName = it.displayName,
+              location = it.inRegionsDisplay ?: it.geocodedLocation,
+              locationTimestamp = it.locationTimestamp,
+              face = it.face,
+              trackerId = it.trackerId,
+              isCurrentDevice = it.id == currentDeviceId,
+          )
+        }
+        .sortedByDescending { it.locationTimestamp }
+  }
 }

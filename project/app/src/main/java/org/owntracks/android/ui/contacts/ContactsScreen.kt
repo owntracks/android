@@ -3,9 +3,12 @@ package org.owntracks.android.ui.contacts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -17,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
@@ -50,6 +54,7 @@ object ContactsTestTags {
   const val NAME = "contactName"
   const val LOCATION = "contactLocation"
   const val LOCATION_DATE = "contactLocationDate"
+  const val CURRENT_DEVICE = "contactCurrentDevice"
 }
 
 /**
@@ -139,12 +144,18 @@ private fun ContactRowItem(
         }
       },
       headlineContent = {
-        Text(
-            contact.displayName,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.testTag(ContactsTestTags.NAME),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+              contact.displayName,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f, fill = false).testTag(ContactsTestTags.NAME),
+          )
+          if (contact.isCurrentDevice) {
+            Spacer(Modifier.width(8.dp))
+            CurrentDeviceLabel()
+          }
+        }
       },
       supportingContent = {
         Text(
@@ -165,6 +176,24 @@ private fun ContactRowItem(
   )
 }
 
+/** Marks the contact that's this device. */
+@Composable
+private fun CurrentDeviceLabel() {
+  Surface(
+      shape = MaterialTheme.shapes.small,
+      color = MaterialTheme.colorScheme.secondaryContainer,
+  ) {
+    Text(
+        stringResource(R.string.contactsListCurrentDevice),
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        modifier =
+            Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                .testTag(ContactsTestTags.CURRENT_DEVICE),
+    )
+  }
+}
+
 @Preview
 @Composable
 private fun ContactsScreenPreview() {
@@ -172,7 +201,15 @@ private fun ContactsScreenPreview() {
     ContactsScreen(
         contacts =
             listOf(
-                ContactRow("a", "Alice", "Home", Instant.now().epochSecond, null, "al"),
+                ContactRow(
+                    "a",
+                    "Alice",
+                    "Home",
+                    Instant.now().epochSecond,
+                    null,
+                    "al",
+                    isCurrentDevice = true,
+                ),
                 ContactRow("b", "Bob", null, Instant.now().epochSecond - 86_400, null, "bo"),
             ),
         onNavigate = {},

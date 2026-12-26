@@ -1,5 +1,8 @@
 package org.owntracks.android.ui
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.test.filters.LargeTest
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
@@ -172,6 +175,47 @@ class ContactsActivityTests :
       composeRule.waitUntilContactsShown(1)
       composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, contactName)
     }
+  }
+
+  @Test
+  fun this_device_is_marked_in_the_contacts_list() {
+    setupTestActivity {
+      configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
+    }
+    repeat(2) { contactsIdlingResource.increment() }
+    // Ours is newer, so it's listed first
+    MessageLocation()
+        .apply {
+          latitude = 51.0
+          longitude = 1.0
+          timestamp = 1695137100
+          trackerId = "me"
+        }
+        .sendFromBroker(broker, "owntracks/$mqttUsername/$deviceId")
+    MessageLocation()
+        .apply {
+          latitude = 52.0
+          longitude = 1.0
+          timestamp = 1695137000
+          trackerId = "ot"
+        }
+        .sendFromBroker(broker)
+
+    contactsIdlingResource.use { composeRule.waitUntilContactsShown(2) }
+    composeRule.waitUntilContactShows(0, ContactsTestTags.NAME, "me")
+    composeRule.waitUntilContactShows(
+        0,
+        ContactsTestTags.CURRENT_DEVICE,
+        R.string.contactsListCurrentDevice,
+    )
+    composeRule.waitUntilContactShows(1, ContactsTestTags.NAME, "ot")
+    composeRule
+        .onAllNodes(
+            hasTestTag(ContactsTestTags.CURRENT_DEVICE) and
+                hasAnyAncestor(hasTestTag(ContactsTestTags.ROW_PREFIX + 1)),
+            useUnmergedTree = true,
+        )
+        .assertCountEquals(0)
   }
 
   @Test

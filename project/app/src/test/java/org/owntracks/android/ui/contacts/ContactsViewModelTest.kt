@@ -20,6 +20,7 @@ import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.model.Contact
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.test.NoopThresholdIdlingResource
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,6 +32,9 @@ class ContactsViewModelTest {
   private val mockContactsRepo: ContactsRepo = mock {
     on { all } doReturn testContacts
     on { repoChangedEvent } doReturn repoEvents
+  }
+  private val mockPreferences: Preferences = mock {
+    on { pubTopicLocations } doReturn "owntracks/me/phone"
   }
   private val mockGeocoderProvider: GeocoderProvider = mock {
     onBlocking { resolve(any()) } doReturn "Somewhere"
@@ -50,6 +54,7 @@ class ContactsViewModelTest {
       ContactsViewModel(
           mockContactsRepo,
           mockGeocoderProvider,
+          mockPreferences,
           mock(),
           NoopThresholdIdlingResource(),
       )
@@ -85,6 +90,21 @@ class ContactsViewModelTest {
         assertEquals(7, rows.size)
         assertEquals(listOf("newer", "older"), rows.take(2).map { it.id })
         assertEquals("Somewhere", rows.first().location)
+      }
+
+  @Test
+  fun `only the contact publishing on our location topic is marked as this device`() =
+      runTest(testDispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        repoEvents.emit(ContactsRepoChange.ContactAdded(locatedContact("owntracks/me/phone", 100)))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("owntracks/me/phone"),
+            viewModel.contacts.value.filter { it.isCurrentDevice }.map { it.id },
+        )
       }
 
   @Test
