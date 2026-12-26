@@ -126,6 +126,11 @@ constructor(
   private val pendingWaypointTransitions = mutableMapOf<Long, PendingWaypointTransition>()
   private val waypointTransitionMutex = Mutex()
 
+  // Held from the timestamp check until the published location is stored, so that a second delivery
+  // of the same fix can't pass the check while the first is still being published. Always taken
+  // before waypointTransitionMutex, never while holding it.
+  private val locationUpdateMutex = Mutex()
+
   private suspend fun publishLocationMessage(
       trigger: MessageLocation.ReportType,
       location: Location,
@@ -321,23 +326,25 @@ constructor(
    */
   suspend fun onLocationChanged(location: Location, reportType: MessageLocation.ReportType) {
     Timber.v("OnLocationChanged $location $reportType")
-    if (
-        location.time > locationRepo.currentLocationTime ||
-            reportType != MessageLocation.ReportType.DEFAULT
-    ) {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || location.isMock) {
-        Timber.v("Idling location")
-        mockLocationIdlingResource.setIdleState(true)
-      }
-      publishLocationMessage(reportType, location).run {
-        if (isSuccess) {
-          locationRepo.setCurrentPublishedLocation(location)
-        } else {
-          Timber.d("Not publishing location: ${exceptionOrNull()?.message}")
+    locationUpdateMutex.withLock {
+      if (
+          location.time > locationRepo.currentLocationTime ||
+              reportType != MessageLocation.ReportType.DEFAULT
+      ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || location.isMock) {
+          Timber.v("Idling location")
+          mockLocationIdlingResource.setIdleState(true)
         }
+        publishLocationMessage(reportType, location).run {
+          if (isSuccess) {
+            locationRepo.setCurrentPublishedLocation(location)
+          } else {
+            Timber.d("Not publishing location: ${exceptionOrNull()?.message}")
+          }
+        }
+      } else {
+        Timber.v("Not re-sending message with same timestamp as last")
       }
-    } else {
-      Timber.v("Not re-sending message with same timestamp as last")
     }
   }
 
