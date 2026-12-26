@@ -11,6 +11,9 @@ import org.owntracks.android.location.toLatLng
 import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
+import org.owntracks.android.net.http.BatteryReport
+import org.owntracks.android.net.http.HttpMessageProcessorEndpoint
+import org.owntracks.android.preferences.types.ConnectionMode
 import timber.log.Timber
 
 class Contact(id: String) : BaseObservable() {
@@ -19,6 +22,13 @@ class Contact(id: String) : BaseObservable() {
   @get:Bindable
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
+
+  /**
+   * The topic this contact really publishes to. In HTTP mode [id] is only a pseudo-topic made from
+   * the tracker ID, but the Recorder puts the real one in the message body.
+   */
+  var publishedTopic: String = this.id
+    private set
 
   // Set from a MessageCard
   private var name: String? = null
@@ -53,9 +63,23 @@ class Contact(id: String) : BaseObservable() {
     face = messageCard.face
   }
 
+  @Synchronized
   fun setLocationFromMessageLocation(messageLocation: MessageLocation): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     Timber.v("update contact:$id, tst:${messageLocation.timestamp}", id, messageLocation.timestamp)
+    val isHttp =
+        messageLocation.modeId == ConnectionMode.HTTP &&
+            id.startsWith(HttpMessageProcessorEndpoint.HTTPTOPIC)
+    if (isHttp) {
+      publishedTopic = messageLocation.visibleTopic.ifBlank { id }
+    }
+    if (messageLocation.battery != null) {
+      battery = messageLocation.battery
+      batteryTimestamp = messageLocation.timestamp
+    } else if (batteryTimestamp < messageLocation.timestamp && !isHttp) {
+      // Over HTTP it's always missing, so the last level stays until it's been looked up
+      battery = null
+    }
     locationTimestamp = messageLocation.timestamp
     if (latLng != messageLocation.toLatLng()) {
       Timber.v("Contact ${this.id} has moved to $latLng")
@@ -65,11 +89,32 @@ class Contact(id: String) : BaseObservable() {
     locationAccuracy = messageLocation.accuracy
     altitude = messageLocation.altitude
     velocity = messageLocation.velocity
-    battery = messageLocation.battery
     inregions = messageLocation.inregions ?: emptyList()
     return true
   }
 
+  // When the battery level was reported. This can be later than the location, if it was looked up.
+  private var batteryTimestamp: Long = 0
+
+  /** Whether the battery level is at least as recent as the location. */
+  val isBatteryCurrent: Boolean
+    @Synchronized get() = batteryTimestamp >= locationTimestamp
+
+  /**
+   * Sets the battery level from the contact's last report, or null if it's not known. A level from
+   * before the current location is no use, nor is the one that's showing if there's nothing newer.
+   */
+  @Synchronized
+  fun setBatteryFromLookup(report: BatteryReport?) {
+    if (report != null && report.timestamp >= locationTimestamp) {
+      battery = report.battery
+      batteryTimestamp = report.timestamp
+    } else if (batteryTimestamp < locationTimestamp) {
+      battery = null
+    }
+  }
+
+  @Synchronized
   fun setLocationFromMessageTransition(messageLocation: MessageTransition): Boolean {
     if (locationTimestamp > messageLocation.timestamp) return false
     locationTimestamp = messageLocation.timestamp

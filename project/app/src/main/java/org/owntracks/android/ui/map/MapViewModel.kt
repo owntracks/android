@@ -40,6 +40,8 @@ import org.owntracks.android.model.Contact
 import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.net.http.BatteryLookup
+import org.owntracks.android.net.http.LastReportClient
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.LocationProcessor
@@ -60,7 +62,10 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     application: Application,
     private val requirementsChecker: RequirementsChecker,
+    lastReportClient: LastReportClient,
 ) : AndroidViewModel(application) {
+  private val batteryLookup = BatteryLookup(lastReportClient, viewModelScope)
+
   // Reused buffers for Location.distanceBetween() calls. Two separate instances are required
   // because the two call-sites run on different threads (main thread vs sensor callback thread).
   private val locationDistanceResult = FloatArray(2)
@@ -195,8 +200,10 @@ constructor(
     }
   }
 
-  fun refreshGeocodeForContact(contact: Contact) {
+  /** Looks up what a contact's messages don't say about their location. */
+  fun refreshDetailsForContact(contact: Contact) {
     contact.geocodeLocation(geocoderProvider, viewModelScope)
+    batteryLookup.refresh(contact)
   }
 
   fun sendLocation() {
@@ -254,7 +261,7 @@ constructor(
     mutableCurrentContact.value = contact
     contact.addOnPropertyChangedCallback(contactPropertyChangedCallback)
     mutableBottomSheetHidden.value = false
-    refreshGeocodeForContact(contact)
+    refreshDetailsForContact(contact)
     updateActiveContactDistanceAndBearing(contact)
     if (center) contact.latLng?.let { mutableMapCenter.tryEmit(it) }
     updateMyLocationStatus()
@@ -304,6 +311,7 @@ constructor(
   private fun clearActiveContact() {
     mutableCurrentContact.value?.removeOnPropertyChangedCallback(contactPropertyChangedCallback)
     mutableCurrentContact.value = null
+    batteryLookup.reset()
     mutableBottomSheetHidden.value = true
   }
 
