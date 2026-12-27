@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.scopes.ActivityScoped
 import javax.inject.Inject
@@ -46,6 +48,16 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
         )
     drawerLayout.addDrawerListener(toggle)
     toggle.syncState()
+
+    // Picking an item starts the next screen while the drawer is still closing. Once this screen
+    // is hidden the animation stops, so coming back would show the drawer finishing closing.
+    activity.lifecycle.addObserver(
+        LifecycleEventObserver { _, event ->
+          if (event == Lifecycle.Event.ON_STOP) {
+            drawerLayout.closeDrawer(GravityCompat.START, false)
+          }
+        },
+    )
 
     drawerSheet.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
