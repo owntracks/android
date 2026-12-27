@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Process
+import android.view.View
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
@@ -11,8 +12,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.scopes.ActivityScoped
 import javax.inject.Inject
@@ -49,30 +48,39 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
     drawerLayout.addDrawerListener(toggle)
     toggle.syncState()
 
-    // Picking an item starts the next screen while the drawer is still closing. Once this screen
-    // is hidden the animation stops, so coming back would show the drawer finishing closing.
-    activity.lifecycle.addObserver(
-        LifecycleEventObserver { _, event ->
-          if (event == Lifecycle.Event.ON_STOP) {
-            drawerLayout.closeDrawer(GravityCompat.START, false)
-          }
-        },
-    )
-
     drawerSheet.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         OwnTracksTheme {
           AppDrawerSheet(
               current = currentDestination(),
-              onNavigate = {
-                drawerLayout.closeDrawer(GravityCompat.START)
-                navigate(it)
-              },
+              onNavigate = { closeThenNavigate(drawerLayout, it) },
           )
         }
       }
     }
+  }
+
+  private var pendingDestination: DrawerDestination? = null
+
+  /**
+   * Closes the drawer and only then goes to [destination]: if this screen were hidden with the
+   * drawer part-closed, that's how it would look coming back to it.
+   */
+  private fun closeThenNavigate(drawerLayout: DrawerLayout, destination: DrawerDestination) {
+    // Already closing for an earlier tap
+    if (pendingDestination != null) return
+    pendingDestination = destination
+    drawerLayout.addDrawerListener(
+        object : DrawerLayout.SimpleDrawerListener() {
+          override fun onDrawerClosed(drawerView: View) {
+            drawerLayout.removeDrawerListener(this)
+            pendingDestination = null
+            navigate(destination)
+          }
+        },
+    )
+    drawerLayout.closeDrawer(GravityCompat.START)
   }
 
   /** The drawer item for this screen. */
