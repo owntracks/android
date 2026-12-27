@@ -14,6 +14,8 @@ plugins {
 
 apply<EspressoMetadataEmbeddingPlugin>()
 
+apply<LibraryListPlugin>()
+
 val googleMapsAPIKey =
     System.getenv("GOOGLE_MAPS_API_KEY")
         ?: extra.get("google_maps_api_key")?.toString()

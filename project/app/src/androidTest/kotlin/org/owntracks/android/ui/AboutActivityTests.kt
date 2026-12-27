@@ -4,9 +4,12 @@ import android.app.Activity.RESULT_OK
 import android.app.Instrumentation
 import android.content.Intent
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,6 +74,17 @@ class AboutActivityTests : TestWithAnActivity<AboutActivity>() {
       assertOpens(R.string.aboutTranslations, R.string.translationContributionUrl)
 
   @Test fun issue_link_opens_site() = assertOpens(R.string.aboutIssuesTitle, R.string.issueUrl)
+
+  @Test
+  fun every_library_in_the_build_is_listed_once_expanded() {
+    val list = composeRule.onNodeWithTag(AboutTestTags.LIST)
+    list.performScrollToNode(hasTestTag(AboutTestTags.ALL_LIBRARIES))
+    // Collapsed, they aren't listed
+    composeRule.onAllNodesWithText("okhttp").assertCountEquals(0)
+    composeRule.onNodeWithTag(AboutTestTags.ALL_LIBRARIES).performClick()
+    list.performScrollToNode(hasText("okhttp"))
+    composeRule.onNodeWithText("okhttp").assertIsDisplayed()
+  }
 
   @Test
   fun libraries_are_listed_and_link_to_their_sites() {

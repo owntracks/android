@@ -2,6 +2,7 @@ package org.owntracks.android.ui.preferences.about
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -33,9 +36,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -87,9 +95,19 @@ val LIBRARIES =
         Library("OpenCage Geocoder", "Reverse Geocoding API", "https://opencagedata.com/credits"),
     )
 
+/** A library in this build, as the build lists them in the `libraries.txt` asset. */
+data class BuildLibrary(val group: String, val name: String, val version: String) {
+  companion object {
+    /** The library on a `group:name:version` line, or null if it isn't one. */
+    fun parse(line: String): BuildLibrary? =
+        line.trim().split(':').takeIf { it.size == 3 }?.let { BuildLibrary(it[0], it[1], it[2]) }
+  }
+}
+
 /** Test tags for the About screen. */
 object AboutTestTags {
   const val LIST = "aboutList"
+  const val ALL_LIBRARIES = "aboutAllLibraries"
   const val VERSION = "aboutVersion"
   const val COMMIT = "aboutCommit"
 }
@@ -99,6 +117,7 @@ object AboutTestTags {
 @Composable
 fun AboutScreen(
     info: AboutInfo,
+    buildLibraries: List<BuildLibrary>,
     onNavigate: (DrawerDestination) -> Unit,
     onOpenUrl: (String) -> Unit,
     onCopyCommit: () -> Unit,
@@ -106,6 +125,7 @@ fun AboutScreen(
 ) {
   val drawerState = rememberDrawerState(DrawerValue.Closed)
   val scope = rememberCoroutineScope()
+  var showAllLibraries by rememberSaveable { mutableStateOf(false) }
   AppNavigationDrawer(
       drawerState = drawerState,
       current = DrawerDestination.ABOUT,
@@ -212,6 +232,27 @@ fun AboutScreen(
             }
           }
         }
+        if (buildLibraries.isNotEmpty()) {
+          item {
+            AllLibrariesHeader(
+                count = buildLibraries.size,
+                expanded = showAllLibraries,
+                onToggle = { showAllLibraries = !showAllLibraries },
+            )
+          }
+          if (showAllLibraries) {
+            items(buildLibraries, key = { "${it.group}:${it.name}" }) { library ->
+              Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Text(library.name, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "${library.group} · ${library.version}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -259,6 +300,28 @@ private fun Header(info: AboutInfo, onCopyCommit: () -> Unit) {
           )
         },
         modifier = Modifier.testTag(AboutTestTags.COMMIT),
+    )
+  }
+}
+
+/** The header that shows or hides every library in this build. */
+@Composable
+private fun AllLibrariesHeader(count: Int, expanded: Boolean, onToggle: () -> Unit) {
+  val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+  Card(Modifier.fillMaxWidth()) {
+    ListItem(
+        headlineContent = {
+          Text(pluralStringResource(R.plurals.aboutAllLibraries, count, count))
+        },
+        trailingContent = {
+          Icon(
+              Icons.Filled.KeyboardArrowDown,
+              contentDescription = null,
+              modifier = Modifier.rotate(rotation),
+          )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onToggle).testTag(AboutTestTags.ALL_LIBRARIES),
     )
   }
 }
@@ -313,6 +376,11 @@ private fun AboutScreenPreview() {
   OwnTracksTheme {
     AboutScreen(
         info = AboutInfo("2.5.4", 420504000, "Google Play", "1a15654b", 31),
+        buildLibraries =
+            listOf(
+                BuildLibrary("com.squareup.okhttp3", "okhttp", "5.5.1"),
+                BuildLibrary("com.jakewharton.timber", "timber", "5.0.1"),
+            ),
         onNavigate = {},
         onOpenUrl = {},
         onCopyCommit = {},

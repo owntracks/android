@@ -12,11 +12,19 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.getSystemService
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.IOException
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.owntracks.android.BuildConfig.GIT_COMMIT
 import org.owntracks.android.BuildConfig.TRANSLATION_COUNT
 import org.owntracks.android.R
@@ -29,6 +37,9 @@ import timber.log.Timber
 @AndroidEntryPoint
 class AboutActivity : AppCompatActivity() {
   @Inject lateinit var drawerProvider: DrawerProvider
+
+  /** Every library in this build, which the build lists in an asset. */
+  private var buildLibraries by mutableStateOf(emptyList<BuildLibrary>())
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
@@ -48,10 +59,24 @@ class AboutActivity : AppCompatActivity() {
             commit = GIT_COMMIT,
             translationCount = TRANSLATION_COUNT,
         )
+    lifecycleScope.launch {
+      buildLibraries =
+          withContext(Dispatchers.IO) {
+            try {
+              assets.open(LIBRARIES_ASSET).bufferedReader().useLines { lines ->
+                lines.mapNotNull(BuildLibrary::parse).toList()
+              }
+            } catch (e: IOException) {
+              Timber.w(e, "Couldn't read the list of libraries")
+              emptyList()
+            }
+          }
+    }
     setContent {
       OwnTracksTheme {
         AboutScreen(
             info = info,
+            buildLibraries = buildLibraries,
             onNavigate = drawerProvider::navigate,
             onOpenUrl = ::openUrl,
             onCopyCommit = ::copyCommit,
@@ -75,6 +100,11 @@ class AboutActivity : AppCompatActivity() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
       Toast.makeText(this, R.string.aboutCommitCopied, Toast.LENGTH_SHORT).show()
     }
+  }
+
+  companion object {
+    /** The asset the build lists its libraries in, one `group:name:version` per line. */
+    private const val LIBRARIES_ASSET = "libraries.txt"
   }
 
   // https://stackoverflow.com/a/74741495

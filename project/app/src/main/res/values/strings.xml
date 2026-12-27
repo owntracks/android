@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="aboutAllLibraries">
+        <item quantity="one">"All %1$d library in this build"</item>
+        <item quantity="other">"All %1$d libraries in this build"</item>
+    </plurals>
     <string name="aboutCommit">"Commit"</string>
     <string name="aboutCommitCopied">"Commit copied to clipboard"</string>
     <string name="aboutFeedbackCategoryTitle">"Feedback"</string>
