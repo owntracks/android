@@ -37,6 +37,26 @@ jobs:
         with:
           task: assembleDebug ktfmtCheck assembleRelease
           gradle-cache-encryption-key: ${{ secrets.GradleEncryptionKey }}
+  dependency-graph:
+    name: Submit dependency graph
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: "Java setup"
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: "temurin"
+          java-version: "25"
+      # Only what ships in the app, so Dependabot alerts are about the app and not the build tooling
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@v6
+        with:
+          build-root-directory: project
+          dependency-graph-include-configurations: "(gms|oss)ReleaseRuntimeClasspath"
+          cache-encryption-key: ${{ secrets.GradleEncryptionKey }}
   publish-to-play-store:
     name: "Publish to Play Store"
     runs-on: ubuntu-latest
