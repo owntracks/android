@@ -307,6 +307,25 @@ class LoadActivityTests : TestWithAnActivity<LoadActivity>(false) {
   }
 
   @Test
+  fun load_activity_refuses_a_content_url_when_external_configuration_is_disabled() {
+    PreferenceManager.getDefaultSharedPreferences(app)
+        .edit()
+        .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, false)
+        .commit()
+    launchActivity(
+        Intent(
+            Intent.ACTION_VIEW,
+            writeFileToDevice("espresso-testconfig.otrc", servedConfig.toByteArray()),
+        ),
+    )
+    composeRule.waitUntilTaggedTextContains(
+        LoadTestTags.IMPORT_ERROR,
+        app.getString(R.string.loadActivityErrorExternalConfigDisabled),
+    )
+    composeRule.onNodeWithTag(LoadTestTags.APPLY).assertDoesNotExist()
+  }
+
+  @Test
   fun load_activity_errors_correctly_from_invalid_content_url() {
     launchActivity(Intent(Intent.ACTION_VIEW, null))
     composeRule.waitUntilTaggedTextContains(

@@ -97,6 +97,9 @@ class LoadActivity : AppCompatActivity() {
       if (uri != null) {
         Timber.v("uri: %s", uri)
         if (ContentResolver.SCHEME_CONTENT == uri.scheme) {
+          // A file another app opened with us, so external configuration must be allowed. Files
+          // picked from within the app are the user's own choice, and aren't gated.
+          if (!viewModel.externalConfigurationAllowed()) return
           importJob?.cancel()
           importJob = lifecycleScope.launch {
             try {

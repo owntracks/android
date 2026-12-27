@@ -19,6 +19,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -90,6 +92,25 @@ class LoadViewModelTest {
         vm.extractPreferencesFromUri("file:///some/config.json")
         assertEquals(ImportStatus.FAILED, vm.configurationImportStatus.value)
         assertEquals("External configuration loading is disabled", vm.importError.value)
+      }
+
+  @Test
+  fun `Given allowConfigurationByURIAndConfigFile is false, then external configuration isn't allowed and the import fails`() =
+      runTest {
+        val preferences = Preferences(InMemoryPreferencesStore(), mockIdlingResource)
+        val vm = makeVm(preferences)
+        assertFalse(vm.externalConfigurationAllowed())
+        assertEquals(ImportStatus.FAILED, vm.configurationImportStatus.value)
+      }
+
+  @Test
+  fun `Given allowConfigurationByURIAndConfigFile is true, then external configuration is allowed`() =
+      runTest {
+        val preferences = Preferences(InMemoryPreferencesStore(), mockIdlingResource)
+        preferences.allowConfigurationByURIAndConfigFile = true
+        val vm = makeVm(preferences)
+        assertTrue(vm.externalConfigurationAllowed())
+        assertNotEquals(ImportStatus.FAILED, vm.configurationImportStatus.value)
       }
 
   @Test

@@ -186,10 +186,8 @@ constructor(
           configurationImportFailed(e)
           return
         }
+    if (!externalConfigurationAllowed()) return
     try {
-      if (!preferences.allowConfigurationByURIAndConfigFile) {
-        throw IOException(context.getString(R.string.loadActivityErrorExternalConfigDisabled))
-      }
       if (ContentResolver.SCHEME_FILE == uri.scheme) {
         // Note: left here to avoid breaking compatibility.  May be removed
         // with sufficient testing. Will not work on Android >5 without granting
@@ -279,6 +277,19 @@ constructor(
       configurationImportFailed(e)
     }
   }
+
+  /**
+   * Whether configuration from outside the app (owntracks: links, and config files other apps open
+   * with us) may be loaded. If it may not, the import fails, saying why.
+   */
+  fun externalConfigurationAllowed(): Boolean =
+      preferences.allowConfigurationByURIAndConfigFile.also { allowed ->
+        if (!allowed) {
+          configurationImportFailed(
+              IOException(context.getString(R.string.loadActivityErrorExternalConfigDisabled)),
+          )
+        }
+      }
 
   fun configurationImportFailed(e: Throwable) {
     Timber.e(e)
