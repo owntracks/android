@@ -46,15 +46,13 @@ open class PreferencesActivity :
 
     supportFragmentManager.run {
       addOnBackStackChangedListener {
-        if (supportFragmentManager.fragments.isEmpty()) {
-          setToolbarTitle(title)
-        } else {
-          setToolbarTitle(
-              (supportFragmentManager.fragments[0] as PreferenceFragmentCompat)
-                  .preferenceScreen
-                  .title,
-          )
-        }
+        setToolbarTitle(
+            when (val screen = supportFragmentManager.fragments.firstOrNull()) {
+              is PreferenceFragmentCompat -> screen.preferenceScreen.title
+              is ComposePreferenceFragment -> screen.title
+              else -> title
+            },
+        )
       }
       beginTransaction().replace(R.id.content_frame, startFragment, null).commit()
       when (intent.getStringExtra(START_FRAGMENT_KEY)) {

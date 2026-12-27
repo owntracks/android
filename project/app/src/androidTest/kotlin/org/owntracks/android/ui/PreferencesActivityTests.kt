@@ -1,5 +1,11 @@
 package org.owntracks.android.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.core.app.NotificationManagerCompat
 import androidx.preference.PreferenceManager
 import androidx.test.filters.MediumTest
@@ -8,6 +14,7 @@ import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assert
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.owntracks.android.R
@@ -151,7 +158,7 @@ class PreferencesActivityTests : TestWithAnActivity<PreferencesActivity>() {
     clickBack()
 
     clickOn(R.string.preferencesReporting)
-    clickOn(R.string.preferencesPubExtendedData)
+    composeRule.onNodeWithText(app.getString(R.string.preferencesPubExtendedData)).performClick()
     clickBack()
 
     clickOn(R.string.preferencesNotification)
@@ -272,6 +279,23 @@ class PreferencesActivityTests : TestWithAnActivity<PreferencesActivity>() {
     assertFalse(configuration.contains("\"subTopic\""))
     assertFalse(configuration.contains("\"pubTopicBase\""))
     assertFalse(configuration.contains("\"clientId\""))
+  }
+
+  @Test
+  fun map_preference_switches_change_their_preference() {
+    clickOn(R.string.preferencesMap)
+    assertDisplayed(R.string.preferencesMap)
+    val rotation = composeRule.onNodeWithText(app.getString(R.string.preferencesEnableMapRotation))
+    val wasOn =
+        rotation.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] ==
+            ToggleableState.On
+    rotation.performClick()
+    if (wasOn) rotation.assertIsOff() else rotation.assertIsOn()
+    assertEquals(
+        !wasOn,
+        PreferenceManager.getDefaultSharedPreferences(app)
+            .getBoolean(Preferences::enableMapRotation.name, wasOn),
+    )
   }
 
   @Test

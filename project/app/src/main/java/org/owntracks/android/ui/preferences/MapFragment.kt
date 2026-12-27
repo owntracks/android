@@ -1,13 +1,27 @@
 package org.owntracks.android.ui.preferences
 
-import android.os.Bundle
+import androidx.compose.runtime.Composable
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import org.owntracks.android.R
+import org.owntracks.android.preferences.Preferences
 
 @AndroidEntryPoint
-class MapFragment @Inject constructor() : AbstractPreferenceFragment() {
-  override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-    setPreferencesFromResource(R.xml.preferences_map, rootKey)
+class MapFragment : ComposePreferenceFragment(R.string.preferencesMap) {
+  @Composable
+  override fun ScreenContent() {
+    PreferenceColumn {
+      SwitchPreference(
+          preferences,
+          Preferences::showRegionsOnMap,
+          R.string.preferencesShowWaypointsOnMap,
+          R.string.preferencesShowWaypointsOnMapSummary,
+      )
+      SwitchPreference(
+          preferences,
+          Preferences::enableMapRotation,
+          R.string.preferencesEnableMapRotation,
+          R.string.preferencesEnableMapRotationSummary,
+      )
+    }
   }
 }

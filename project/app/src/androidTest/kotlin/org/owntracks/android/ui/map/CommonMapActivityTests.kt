@@ -2,6 +2,8 @@ package org.owntracks.android.ui.map
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -130,7 +132,7 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
 
     navigateViaDrawer(R.string.title_activity_preferences)
     clickOn(R.string.title_activity_map)
-    clickOn(R.string.preferencesShowWaypointsOnMap)
+    composeRule.onNodeWithText(app.getString(R.string.preferencesShowWaypointsOnMap)).performClick()
     navigateViaDrawer(R.string.title_activity_map)
     assertDisplayed(R.id.mapCoordinatorLayout)
   }

@@ -1,36 +1,27 @@
 package org.owntracks.android.ui.preferences
 
-import android.os.Bundle
-import androidx.preference.SwitchPreferenceCompat
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import org.owntracks.android.R
+import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.Preferences.Companion.EXPERIMENTAL_FEATURES
 
 @AndroidEntryPoint
-class ExperimentalFragment @Inject constructor() : AbstractPreferenceFragment() {
-  override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-    super.onCreatePreferences(savedInstanceState, rootKey)
-    setPreferencesFromResource(R.xml.preferences_experimental, rootKey)
-
-    EXPERIMENTAL_FEATURES.forEach { feature ->
-      SwitchPreferenceCompat(requireContext())
-          .apply {
-            title = feature
-            isIconSpaceReserved = false
-            setOnPreferenceClickListener {
-              val newFeatures = preferences.experimentalFeatures.toMutableSet()
-              if ((it as SwitchPreferenceCompat).isChecked) {
-                newFeatures.add(feature)
-              } else {
-                newFeatures.remove(feature)
-              }
-              preferences.experimentalFeatures = newFeatures
-              true
-            }
-            preferenceScreen.addPreference(this)
-          }
-          .apply { isChecked = preferences.experimentalFeatures.contains(feature) }
+class ExperimentalFragment : ComposePreferenceFragment(R.string.preferencesExperimental) {
+  @Composable
+  override fun ScreenContent() {
+    val enabled by rememberPreference(preferences, Preferences::experimentalFeatures)
+    PreferenceColumn {
+      EXPERIMENTAL_FEATURES.forEach { feature ->
+        SwitchPreference(
+            title = feature,
+            checked = feature in enabled,
+            onCheckedChange = { on ->
+              preferences.experimentalFeatures = if (on) enabled + feature else enabled - feature
+            },
+        )
+      }
     }
   }
 }
