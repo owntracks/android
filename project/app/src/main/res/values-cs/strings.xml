@@ -244,7 +244,6 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="status_battery_optimization_whitelisted_hint">"Výjimka z optimalizace baterie"</string>
     <string name="status_endpoint_queue_hint">"Fronta spojení"</string>
     <string name="status_endpoint_state_hint">"Stav spojení"</string>
-    <string name="status_endpoint_state_message_hint">"Zpráva o stavu spojení"</string>
     <string name="status_last_background_update_hint">"Poslední aktualizace služby určování polohy na pozadí"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Ne"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Ano"</string>

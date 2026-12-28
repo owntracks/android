@@ -242,7 +242,6 @@ Per permetterlo, abilita la geocolizzazione nelle impostazioni del dispositivo."
     <string name="status_battery_optimization_whitelisted_hint">"Autorizzato in Ottimizzazione Batteria"</string>
     <string name="status_endpoint_queue_hint">"Coda ultima posizione"</string>
     <string name="status_endpoint_state_hint">"Stato ultima posizione"</string>
-    <string name="status_endpoint_state_message_hint">"Messaggio di stato ultima posizione"</string>
     <string name="status_last_background_update_hint">"Ultimo aggiornamento in background del servizio di posizionamento"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"No"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Sì"</string>

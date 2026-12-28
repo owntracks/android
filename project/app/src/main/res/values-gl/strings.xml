@@ -249,7 +249,6 @@ A política de privacidade de OpenCage pódese atopar en &lt;a href=\"https://op
     <string name="status_battery_optimization_whitelisted_hint">"Optimización da batería incluída na lista autorizada"</string>
     <string name="status_endpoint_queue_hint">"Cola do punto final"</string>
     <string name="status_endpoint_state_hint">"Estado do punto final"</string>
-    <string name="status_endpoint_state_message_hint">"Mensaxe de estado do punto final"</string>
     <string name="status_last_background_update_hint">"Última actualización en segundo plano do servizo de localización"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Non"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Si"</string>

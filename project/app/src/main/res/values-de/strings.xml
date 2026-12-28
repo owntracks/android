@@ -262,7 +262,6 @@ Die OpenCage-Datenschutzerklärung kann auf &lt;a href=\"https://opencagedata.co
     <string name="status_battery_optimization_whitelisted_hint">"Batterieoptimierung ermöglicht"</string>
     <string name="status_endpoint_queue_hint">"Warteschlange (Ausgehend)"</string>
     <string name="status_endpoint_state_hint">"Endpunktstatus"</string>
-    <string name="status_endpoint_state_message_hint">"Endpunkt Statusnachricht"</string>
     <string name="status_last_background_update_hint">"Letzes Update vom Standortservice"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Nein"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Ja"</string>

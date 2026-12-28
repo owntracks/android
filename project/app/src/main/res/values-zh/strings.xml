@@ -263,7 +263,6 @@ OpenCage 隐私政策可以在&lt;a href=\"https://opencagedata.com/api#privacy\
     <string name="status_battery_optimization_whitelisted_hint">"未优化电池使用量"</string>
     <string name="status_endpoint_queue_hint">"终端队列"</string>
     <string name="status_endpoint_state_hint">"终端状态"</string>
-    <string name="status_endpoint_state_message_hint">"终端状态消息"</string>
     <string name="status_last_background_update_hint">"后台服务最后一次定位时间"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"否"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"是"</string>

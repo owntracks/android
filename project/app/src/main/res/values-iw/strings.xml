@@ -243,7 +243,6 @@
     <string name="status_battery_optimization_whitelisted_hint">"אופטימיזציה של סוללה ברשימת ההיתרים"</string>
     <string name="status_endpoint_queue_hint">"תור לנקודת קצה"</string>
     <string name="status_endpoint_state_hint">"מצב נקודת קצה"</string>
-    <string name="status_endpoint_state_message_hint">"הודעת מצב של נקודת קצה"</string>
     <string name="status_last_background_update_hint">"שירות המיקום עדכון רקע אחרון"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"לא"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"כן"</string>

@@ -265,7 +265,6 @@
     <string name="status_battery_optimization_whitelisted_hint">"Приложение в исключениях сервиса оптимизации энергопотребления"</string>
     <string name="status_endpoint_queue_hint">"Очередь сообщений серверу"</string>
     <string name="status_endpoint_state_hint">"Состояние подключения к серверу"</string>
-    <string name="status_endpoint_state_message_hint">"Сообщение о состоянии подключения к серверу"</string>
     <string name="status_last_background_update_hint">"Последнее фоновое обновление местоположения"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Нет"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Да"</string>

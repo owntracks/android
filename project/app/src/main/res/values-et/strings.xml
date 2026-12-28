@@ -310,7 +310,6 @@ OpenCage'i andmekautsereeglid leiduvad &lt;a href=\"https://opencagedata.com/api
     <string name="status_battery_optimization_whitelisted_hint">"Akukasutuse optimeerimine on keelatud"</string>
     <string name="status_endpoint_queue_hint">"Otspunkti päringute järjekord"</string>
     <string name="status_endpoint_state_hint">"Otspunkti olek"</string>
-    <string name="status_endpoint_state_message_hint">"Otspunkti olekusõnum"</string>
     <string name="status_last_background_update_hint">"Asukohatuvastuse viimane uuendus taustal"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Ei"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Jah"</string>

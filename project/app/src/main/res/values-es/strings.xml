@@ -274,7 +274,6 @@ La política de privacidad de OpenCage se puede encontrar &lt;a href=\"https://o
     <string name="status_battery_optimization_whitelisted_hint">"Lista blanca de optimización de batería"</string>
     <string name="status_endpoint_queue_hint">"Cola del punto de conexión"</string>
     <string name="status_endpoint_state_hint">"Estado del punto de conexión"</string>
-    <string name="status_endpoint_state_message_hint">"Mensaje de estado del punto de conexión"</string>
     <string name="status_last_background_update_hint">"Ultima actualización en segundo plano del servicio de ubicación"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"No"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Sí"</string>

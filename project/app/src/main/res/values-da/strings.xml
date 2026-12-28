@@ -252,7 +252,6 @@ Slå venligst position til i enhedsindstillingerne for at løse dette."</string>
     <string name="status_battery_optimization_whitelisted_hint">"Fritaget fra batterioptimering"</string>
     <string name="status_endpoint_queue_hint">"Endpoint-kø"</string>
     <string name="status_endpoint_state_hint">"Endpoint-status"</string>
-    <string name="status_endpoint_state_message_hint">"Endpoint statusbesked"</string>
     <string name="status_last_background_update_hint">"Sidste baggrundsopdatering fra positionsservice"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Nej"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Ja"</string>

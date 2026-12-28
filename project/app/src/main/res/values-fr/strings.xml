@@ -255,7 +255,6 @@ La politique de confidentialité d'OpenCage est disponible &lt;a href=\"https://
     <string name="status_battery_optimization_whitelisted_hint">"Optimisation de la batterie sur liste blanche"</string>
     <string name="status_endpoint_queue_hint">"File d'attente du point de terminaison"</string>
     <string name="status_endpoint_state_hint">"État du point de terminaison"</string>
-    <string name="status_endpoint_state_message_hint">"Message d'état du point de terminaison"</string>
     <string name="status_last_background_update_hint">"Dernière mise à jour en arrière-plan du service de localisation"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Non"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Oui"</string>

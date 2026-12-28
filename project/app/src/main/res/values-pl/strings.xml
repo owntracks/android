@@ -235,7 +235,6 @@ Aby to umożliwić, włącz lokalizację w ustawieniach urządzenia."</string>
     <string name="status_battery_optimization_whitelisted_hint">"Optymalizacja baterii na białej liście"</string>
     <string name="status_endpoint_queue_hint">"Kolejka endpointa"</string>
     <string name="status_endpoint_state_hint">"Stan endpointa"</string>
-    <string name="status_endpoint_state_message_hint">"Komunikat stanu endpointa"</string>
     <string name="status_last_background_update_hint">"Ostatnia aktualizacja usługi lokalizacji"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Nie"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Tak"</string>

@@ -251,7 +251,6 @@ Kebijakan privasi OpenCage dapat ditemukan &lt;a href=\"https://opencagedata.com
     <string name="status_battery_optimization_whitelisted_hint">"Optimalisasi baterai di dalam daftar putih"</string>
     <string name="status_endpoint_queue_hint">"Antrean titik akhir"</string>
     <string name="status_endpoint_state_hint">"Keadaan titik akhir"</string>
-    <string name="status_endpoint_state_message_hint">"Pesan keadaan titik akhir"</string>
     <string name="status_last_background_update_hint">"Pembaruan latar belakang layanan lokasi terakhir"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Tidak"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Ya"</string>

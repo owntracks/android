@@ -261,7 +261,6 @@ Het privacybeleid van OpenCage is te vinden op &lt;a href=\"https://opencagedata
     <string name="status_battery_optimization_whitelisted_hint">"Batterijoptimalisatie uitgeschakeld"</string>
     <string name="status_endpoint_queue_hint">"Eindpuntwachtrij"</string>
     <string name="status_endpoint_state_hint">"Eindpuntstatus"</string>
-    <string name="status_endpoint_state_message_hint">"Eindpuntstatusbericht"</string>
     <string name="status_last_background_update_hint">"Locatieservice laatste achtergrondupdate"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"Nee"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Ja"</string>

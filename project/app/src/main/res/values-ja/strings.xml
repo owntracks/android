@@ -234,7 +234,6 @@ OpenCageのプライバシーポリシーは、&lt;a href=\"https://opencagedata
     <string name="status_battery_optimization_whitelisted_hint">"バッテリー最適化のホワイトリストに登録されている"</string>
     <string name="status_endpoint_queue_hint">"エンドポイントキュー"</string>
     <string name="status_endpoint_state_hint">"エンドポイントの状態"</string>
-    <string name="status_endpoint_state_message_hint">"エンドポイントからのメッセージ"</string>
     <string name="status_last_background_update_hint">"バックグラウンドでの直近の位置情報更新時刻"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"いいえ"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"はい"</string>

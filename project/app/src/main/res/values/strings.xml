@@ -338,11 +338,12 @@ To allow this, please enable Location in the device settings."</string>
     <string name="save">"Save"</string>
     <string name="select">"Select"</string>
     <string name="shareContactBody">"%1$s last location: %2$s (%3$s) at %4$s"</string>
+    <string name="statusJustNow">"Just now"</string>
+    <string name="statusSectionBackground">"Running in the background"</string>
     <string name="status_background_service_started_hint">"Background service started"</string>
     <string name="status_battery_optimization_whitelisted_hint">"Battery optimization whitelisted"</string>
     <string name="status_endpoint_queue_hint">"Endpoint queue"</string>
     <string name="status_endpoint_state_hint">"Endpoint state"</string>
-    <string name="status_endpoint_state_message_hint">"Endpoint state message"</string>
     <string name="statusEndpointStateMessageAuthenticationFailed">"Authentication failed"</string>
     <string name="statusEndpointStateMessageClientTimeout">"Client timeout"</string>
     <string name="statusEndpointStateMessageConnectionLost">"Connection lost: %s"</string>

@@ -224,7 +224,6 @@
     <string name="status_battery_optimization_whitelisted_hint">"배터리 최적화 화이트리스트에 등록됨"</string>
     <string name="status_endpoint_queue_hint">"엔드포인트 대기열"</string>
     <string name="status_endpoint_state_hint">"엔드포인트 상태"</string>
-    <string name="status_endpoint_state_message_hint">"엔드포인트의 메시지"</string>
     <string name="status_last_background_update_hint">"백그라운드에서 최근 위치 업데이트 시간"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"아니오"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"예"</string>

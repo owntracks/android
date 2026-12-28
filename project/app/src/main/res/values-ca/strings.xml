@@ -330,7 +330,6 @@ La política de privadesa d'OpenCage es pot trobar &lt;a href=\"https://opencage
     <string name="status_battery_optimization_whitelisted_hint">"Optimització de la bateria a la llista blanca"</string>
     <string name="status_endpoint_queue_hint">"Cua de punt final"</string>
     <string name="status_endpoint_state_hint">"Estat del punt final"</string>
-    <string name="status_endpoint_state_message_hint">"Missatge de l'estat del punt final"</string>
     <string name="status_last_background_update_hint">"Última actualització en segon pla del servei d'ubicació"</string>
     <string name="statusBatteryDozeWhiteListDisabled">"No"</string>
     <string name="statusBatteryDozeWhiteListEnabled">"Si"</string>
