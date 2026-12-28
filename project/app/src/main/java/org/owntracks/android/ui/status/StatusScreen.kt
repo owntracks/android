@@ -88,6 +88,7 @@ data class StatusUiState(
     val serviceStarted: Instant?,
     val batteryOptimizationExempt: Boolean,
     @param:StringRes val locationPermissions: Int,
+    val notificationsEnabled: Boolean,
 )
 
 /**
@@ -97,6 +98,7 @@ data class StatusUiState(
  * @param onOpenBatteryOptimizationSettings called once the user confirms the battery optimization
  *   dialog
  * @param onOpenAppSettings called to show the app's system settings, for location permissions
+ * @param onOpenNotificationSettings called to show the app's notification settings
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,6 +107,7 @@ fun StatusScreen(
     onNavigate: (DrawerDestination) -> Unit,
     onOpenBatteryOptimizationSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onViewLogs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -145,6 +148,7 @@ fun StatusScreen(
               showLocationPermissionsDialog = true
             }
           },
+          onNotificationsClick = onOpenNotificationSettings,
           onViewLogs = onViewLogs,
           modifier = Modifier.fillMaxSize().padding(padding),
       )
@@ -202,6 +206,7 @@ private fun StatusContent(
     uiState: StatusUiState,
     onBatteryOptimizationClick: () -> Unit,
     onLocationPermissionsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
     onViewLogs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -235,7 +240,7 @@ private fun StatusContent(
       )
     }
 
-    SectionTitle(R.string.statusSectionBackground)
+    SectionTitle(R.string.statusSectionPermissions)
     Card(Modifier.fillMaxWidth()) {
       HealthRow(
           health = if (uiState.batteryOptimizationExempt) Health.GOOD else Health.WARNING,
@@ -254,6 +259,18 @@ private fun StatusContent(
           label = R.string.statusLocationPermissions,
           value = uiState.locationPermissions,
           onClick = onLocationPermissionsClick,
+      )
+      HorizontalDivider()
+      HealthRow(
+          health = if (uiState.notificationsEnabled) Health.GOOD else Health.WARNING,
+          label = R.string.welcome_notification_permission_title,
+          value =
+              if (uiState.notificationsEnabled) {
+                R.string.statusBatteryDozeWhiteListEnabled
+              } else {
+                R.string.statusBatteryDozeWhiteListDisabled
+              },
+          onClick = onNotificationsClick,
       )
     }
 
@@ -453,10 +470,12 @@ private fun StatusScreenPreview() {
                 serviceStarted = Instant.ofEpochSecond(1_699_990_000L),
                 batteryOptimizationExempt = false,
                 locationPermissions = R.string.statusLocationPermissionsFineForeground,
+                notificationsEnabled = false,
             ),
         onNavigate = {},
         onOpenBatteryOptimizationSettings = {},
         onOpenAppSettings = {},
+        onOpenNotificationSettings = {},
         onViewLogs = {},
     )
   }

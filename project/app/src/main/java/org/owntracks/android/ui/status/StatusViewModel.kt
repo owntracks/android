@@ -8,6 +8,7 @@ import android.content.Context
 import android.location.Location
 import android.os.Build
 import android.os.PowerManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.PermissionChecker
 import androidx.core.content.PermissionChecker.PERMISSION_DENIED
 import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
@@ -42,6 +43,8 @@ constructor(
   private val mutableLocationPermissions =
       MutableStateFlow(R.string.statusLocationPermissionsUnknown)
 
+  private val notificationsEnabled = MutableStateFlow(areNotificationsEnabled())
+
   val uiState: StateFlow<StatusUiState> =
       combine(
               endpointStateRepo.endpointState,
@@ -50,6 +53,7 @@ constructor(
               endpointStateRepo.serviceStartedDate,
               dozeWhitelisted,
               mutableLocationPermissions,
+              notificationsEnabled,
           ) { values ->
             @Suppress("UNCHECKED_CAST")
             StatusUiState(
@@ -59,6 +63,7 @@ constructor(
                 serviceStarted = values[3] as Instant?,
                 batteryOptimizationExempt = values[4] as Boolean,
                 locationPermissions = values[5] as Int,
+                notificationsEnabled = values[6] as Boolean,
             )
           }
           .stateIn(
@@ -72,6 +77,7 @@ constructor(
                   serviceStarted = endpointStateRepo.serviceStartedDate.value,
                   batteryOptimizationExempt = dozeWhitelisted.value,
                   locationPermissions = mutableLocationPermissions.value,
+                  notificationsEnabled = notificationsEnabled.value,
               ),
           )
 
@@ -110,6 +116,17 @@ constructor(
         }
         .run { mutableLocationPermissions.value = this }
   }
+
+  /**
+   * Whether the app may show notifications: on Android 13 and later its notification permission,
+   * and on any version, whether the user has turned its notifications off.
+   */
+  fun refreshNotificationsEnabled() {
+    notificationsEnabled.value = areNotificationsEnabled()
+  }
+
+  private fun areNotificationsEnabled(): Boolean =
+      NotificationManagerCompat.from(getApplication<Application>()).areNotificationsEnabled()
 
   fun refreshDozeModeWhitelisted() {
     dozeWhitelisted.value = isIgnoringBatteryOptimizations()
