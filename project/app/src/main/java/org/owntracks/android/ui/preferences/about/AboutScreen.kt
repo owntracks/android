@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -68,46 +69,10 @@ data class AboutInfo(
     val translationCount: Int,
 )
 
-/** A library the app is built with, and who to thank for it. */
-data class Library(val name: String, val author: String, val url: String)
-
-/** The libraries credited on the About screen. */
-val LIBRARIES =
-    listOf(
-        Library("Conscrypt", "Google", "https://github.com/google/conscrypt"),
-        Library("OSMDroid", "OSM Map Provider", "https://github.com/osmdroid/osmdroid"),
-        Library("Dagger Hilt", "Google", "https://dagger.dev/hilt/"),
-        Library(
-            "Paho MQTTv3.1 Java Client",
-            "Eclipse Foundation",
-            "https://github.com/eclipse/paho.mqtt.java",
-        ),
-        Library("Okhttp3", "Square", "https://github.com/square/okhttp"),
-        Library("Tape", "Square", "https://square.github.io/tape/"),
-        Library("Timber", "Jake Wharton", "https://github.com/JakeWharton/timber"),
-        Library(
-            "HTTP Components Core 5",
-            "Apache",
-            "https://hc.apache.org/httpcomponents-core-5.1.x/",
-        ),
-        Library("MaterialDrawer", "Mikepenz", "https://github.com/mikepenz/MaterialDrawer"),
-        Library("Materialize", "Mikepenz", "https://github.com/mikepenz/Materialize"),
-        Library("OpenCage Geocoder", "Reverse Geocoding API", "https://opencagedata.com/credits"),
-    )
-
-/** A library in this build, as the build lists them in the `libraries.txt` asset. */
-data class BuildLibrary(val group: String, val name: String, val version: String) {
-  companion object {
-    /** The library on a `group:name:version` line, or null if it isn't one. */
-    fun parse(line: String): BuildLibrary? =
-        line.trim().split(':').takeIf { it.size == 3 }?.let { BuildLibrary(it[0], it[1], it[2]) }
-  }
-}
-
 /** Test tags for the About screen. */
 object AboutTestTags {
   const val LIST = "aboutList"
-  const val ALL_LIBRARIES = "aboutAllLibraries"
+  const val LIBRARIES = "aboutLibraries"
   const val VERSION = "aboutVersion"
   const val COMMIT = "aboutCommit"
 }
@@ -117,7 +82,7 @@ object AboutTestTags {
 @Composable
 fun AboutScreen(
     info: AboutInfo,
-    buildLibraries: List<BuildLibrary>,
+    libraries: List<Library>,
     onNavigate: (DrawerDestination) -> Unit,
     onOpenUrl: (String) -> Unit,
     onCopyCommit: () -> Unit,
@@ -125,7 +90,7 @@ fun AboutScreen(
 ) {
   val drawerState = rememberDrawerState(DrawerValue.Closed)
   val scope = rememberCoroutineScope()
-  var showAllLibraries by rememberSaveable { mutableStateOf(false) }
+  var showLibraries by rememberSaveable { mutableStateOf(false) }
   AppNavigationDrawer(
       drawerState = drawerState,
       current = DrawerDestination.ABOUT,
@@ -218,38 +183,31 @@ fun AboutScreen(
             ),
             onOpenUrl,
         )
-        sectionTitle(R.string.preferencesLicenses, R.string.preferencesLicensesSummary)
-        item {
-          Card(Modifier.fillMaxWidth()) {
-            LIBRARIES.forEachIndexed { index, library ->
-              if (index > 0) HorizontalDivider()
-              ListItem(
-                  headlineContent = { Text(library.name) },
-                  supportingContent = { Text(library.author) },
-                  colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                  modifier = Modifier.clickable { onOpenUrl(library.url) },
-              )
-            }
-          }
-        }
-        if (buildLibraries.isNotEmpty()) {
+        if (libraries.isNotEmpty()) {
           item {
-            AllLibrariesHeader(
-                count = buildLibraries.size,
-                expanded = showAllLibraries,
-                onToggle = { showAllLibraries = !showAllLibraries },
+            LibrariesHeader(
+                count = libraries.size,
+                expanded = showLibraries,
+                onToggle = { showLibraries = !showLibraries },
             )
           }
-          if (showAllLibraries) {
-            items(buildLibraries, key = { "${it.group}:${it.name}" }) { library ->
-              Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                Text(library.name, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    "${library.group} · ${library.version}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
+          if (showLibraries) {
+            items(libraries, key = { it.id }) { library ->
+              ListItem(
+                  headlineContent = { Text(library.name) },
+                  supportingContent = {
+                    Text(
+                        listOfNotNull(
+                                library.version,
+                                library.licenses.joinToString(", ").takeIf { it.isNotEmpty() },
+                            )
+                            .joinToString(" · "),
+                    )
+                  },
+                  colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                  modifier =
+                      library.website?.let { Modifier.clickable { onOpenUrl(it) } } ?: Modifier,
+              )
             }
           }
         }
@@ -304,24 +262,26 @@ private fun Header(info: AboutInfo, onCopyCommit: () -> Unit) {
   }
 }
 
-/** The header that shows or hides every library in this build. */
+/** The header that shows or hides the libraries the app is built with. */
 @Composable
-private fun AllLibrariesHeader(count: Int, expanded: Boolean, onToggle: () -> Unit) {
+private fun LibrariesHeader(count: Int, expanded: Boolean, onToggle: () -> Unit) {
   val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
   Card(Modifier.fillMaxWidth()) {
     ListItem(
-        headlineContent = {
-          Text(pluralStringResource(R.plurals.aboutAllLibraries, count, count))
-        },
+        headlineContent = { Text(stringResource(R.string.preferencesLicenses)) },
+        supportingContent = { Text(stringResource(R.string.preferencesLicensesSummary)) },
         trailingContent = {
-          Icon(
-              Icons.Filled.KeyboardArrowDown,
-              contentDescription = null,
-              modifier = Modifier.rotate(rotation),
-          )
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(count.toString(), style = MaterialTheme.typography.labelLarge)
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.rotate(rotation),
+            )
+          }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onToggle).testTag(AboutTestTags.ALL_LIBRARIES),
+        modifier = Modifier.clickable(onClick = onToggle).testTag(AboutTestTags.LIBRARIES),
     )
   }
 }
@@ -376,10 +336,10 @@ private fun AboutScreenPreview() {
   OwnTracksTheme {
     AboutScreen(
         info = AboutInfo("2.5.4", 420504000, "Google Play", "1a15654b", 31),
-        buildLibraries =
+        libraries =
             listOf(
-                BuildLibrary("com.squareup.okhttp3", "okhttp", "5.5.1"),
-                BuildLibrary("com.jakewharton.timber", "timber", "5.0.1"),
+                Library("okhttp", "OkHttp", "5.5.1", listOf("Apache-2.0"), null),
+                Library("timber", "Timber", "5.0.1", listOf("Apache-2.0"), null),
             ),
         onNavigate = {},
         onOpenUrl = {},

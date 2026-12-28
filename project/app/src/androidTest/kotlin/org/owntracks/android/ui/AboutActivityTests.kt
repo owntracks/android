@@ -28,7 +28,6 @@ import org.owntracks.android.R
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.ui.preferences.about.AboutActivity
 import org.owntracks.android.ui.preferences.about.AboutTestTags
-import org.owntracks.android.ui.preferences.about.LIBRARIES
 
 @SmallTest
 @HiltAndroidTest
@@ -76,24 +75,19 @@ class AboutActivityTests : TestWithAnActivity<AboutActivity>() {
   @Test fun issue_link_opens_site() = assertOpens(R.string.aboutIssuesTitle, R.string.issueUrl)
 
   @Test
-  fun every_library_in_the_build_is_listed_once_expanded() {
+  fun libraries_are_listed_with_version_and_licence_once_expanded_and_link_to_their_sites() {
     val list = composeRule.onNodeWithTag(AboutTestTags.LIST)
-    list.performScrollToNode(hasTestTag(AboutTestTags.ALL_LIBRARIES))
+    list.performScrollToNode(hasTestTag(AboutTestTags.LIBRARIES))
     // Collapsed, they aren't listed
-    composeRule.onAllNodesWithText("okhttp").assertCountEquals(0)
-    composeRule.onNodeWithTag(AboutTestTags.ALL_LIBRARIES).performClick()
-    list.performScrollToNode(hasText("okhttp"))
-    composeRule.onNodeWithText("okhttp").assertIsDisplayed()
-  }
-
-  @Test
-  fun libraries_are_listed_and_link_to_their_sites() {
-    val library = LIBRARIES.last()
-    composeRule.onNodeWithTag(AboutTestTags.LIST).performScrollToNode(hasText(library.name))
-    composeRule.onNodeWithText(library.name).assertIsDisplayed()
-    val matcher = allOf(hasAction(Intent.ACTION_VIEW), hasData(library.url))
+    composeRule.onAllNodesWithText("Timber").assertCountEquals(0)
+    composeRule.onNodeWithTag(AboutTestTags.LIBRARIES).performClick()
+    list.performScrollToNode(hasText("Timber"))
+    composeRule.onNodeWithText("Timber").assertIsDisplayed()
+    composeRule.onNodeWithText("5.0.1 · Apache-2.0").assertExists()
+    val matcher =
+        allOf(hasAction(Intent.ACTION_VIEW), hasData("https://github.com/JakeWharton/timber"))
     intending(matcher).respondWith(Instrumentation.ActivityResult(RESULT_OK, null))
-    tap(library.name)
+    composeRule.onNodeWithText("Timber").performClick()
     intended(matcher)
   }
 }

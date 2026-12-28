@@ -10,11 +10,26 @@ plugins {
   alias(libs.plugins.ksp)
   alias(libs.plugins.kotlin.plugin.serialization)
   alias(libs.plugins.kotlin.plugin.compose)
+  alias(libs.plugins.aboutlibraries.android)
 }
 
 apply<EspressoMetadataEmbeddingPlugin>()
 
-apply<LibraryListPlugin>()
+aboutLibraries {
+  // Licences come from the dependencies' POMs alone, so builds don't depend on the network
+  offlineMode = true
+  // The About screen shows each library's name, version and licences, and links to its site
+  export {
+    excludeFields.addAll(
+        "description",
+        "developers",
+        "organization",
+        "scm",
+        "funding",
+        "License.content",
+    )
+  }
+}
 
 val googleMapsAPIKey =
     System.getenv("GOOGLE_MAPS_API_KEY")
