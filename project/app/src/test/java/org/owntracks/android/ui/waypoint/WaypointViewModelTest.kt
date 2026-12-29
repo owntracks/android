@@ -2,6 +2,7 @@ package org.owntracks.android.ui.waypoint
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -147,6 +148,7 @@ class WaypointViewModelTest {
 
         assertTrue(saved)
         val stored = repo.getAll().single()
+        assertEquals(Instant.ofEpochSecond(stored.tst.epochSecond), stored.tst)
         assertEquals("Office", stored.description)
         assertEquals(51.123, stored.geofenceLatitude.value, 1e-9)
         assertEquals(-0.456, stored.geofenceLongitude.value, 1e-9)

@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import org.owntracks.android.location.geofencing.Geofence
 import org.owntracks.android.location.geofencing.Latitude
 import org.owntracks.android.location.geofencing.Longitude
@@ -19,7 +20,7 @@ data class WaypointModel(
     var geofenceRadius: Int = 0,
     var lastTriggered: Instant? = null,
     var lastTransition: Int = 0,
-    val tst: Instant = Instant.now(),
+    val tst: Instant = Instant.now().truncatedTo(ChronoUnit.SECONDS),
 ) {
   fun getLocation(): Location =
       Location("waypoint").apply {
