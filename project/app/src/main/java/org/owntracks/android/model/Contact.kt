@@ -1,10 +1,8 @@
 package org.owntracks.android.model
 
-import androidx.databinding.BaseObservable
-import androidx.databinding.Bindable
+import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.owntracks.android.BR
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.toLatLng
@@ -13,10 +11,48 @@ import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageTransition
 import timber.log.Timber
 
-class Contact(id: String) : BaseObservable() {
-  @get:Bindable val id: String = id.ifEmpty { "NOID" }
+/**
+ * A contact, as the app last heard of it. Its properties change as messages arrive: follow them
+ * with [addChangeListener].
+ */
+class Contact(id: String) {
+  /** The properties of a contact that change, as told to its [ChangeListener]s. */
+  enum class Property {
+    DISPLAY_NAME,
+    LAT_LNG,
+    LOCATION_TIMESTAMP,
+    FACE,
+    LOCATION_ACCURACY,
+    ALTITUDE,
+    VELOCITY,
+    BATTERY,
+    GEOCODED_LOCATION,
+    INREGIONS,
+    IN_REGIONS_DISPLAY,
+    TRACKER_ID,
+  }
 
-  @get:Bindable
+  /** Told when one of [contact]'s properties has changed. Called on the thread that changed it. */
+  fun interface ChangeListener {
+    fun onChanged(contact: Contact, property: Property)
+  }
+
+  private val changeListeners = CopyOnWriteArraySet<ChangeListener>()
+
+  fun addChangeListener(listener: ChangeListener) {
+    changeListeners.add(listener)
+  }
+
+  fun removeChangeListener(listener: ChangeListener) {
+    changeListeners.remove(listener)
+  }
+
+  private fun changed(property: Property) {
+    changeListeners.forEach { it.onChanged(this, property) }
+  }
+
+  val id: String = id.ifEmpty { "NOID" }
+
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
 
@@ -24,28 +60,25 @@ class Contact(id: String) : BaseObservable() {
   var name: String? = null
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.displayName)
+      changed(Property.DISPLAY_NAME)
     }
 
-  @get:Bindable
   var latLng: LatLng? = null
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.latLng)
+      changed(Property.LAT_LNG)
     }
 
-  @get:Bindable
   var locationTimestamp: Long = 0
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.locationTimestamp)
+      changed(Property.LOCATION_TIMESTAMP)
     }
 
-  @get:Bindable
   var face: String? = null
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.face)
+      changed(Property.FACE)
     }
 
   fun setMessageCard(messageCard: MessageCard) {
@@ -81,60 +114,52 @@ class Contact(id: String) : BaseObservable() {
     return true
   }
 
-  @get:Bindable
   var locationAccuracy: Int = 0
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.locationAccuracy)
+      changed(Property.LOCATION_ACCURACY)
     }
 
-  @get:Bindable
   var altitude: Int = 0
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.altitude)
+      changed(Property.ALTITUDE)
     }
 
-  @get:Bindable
   var velocity: Int = 0
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.velocity)
+      changed(Property.VELOCITY)
     }
 
-  @get:Bindable
   var battery: Int? = null
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.battery)
+      changed(Property.BATTERY)
     }
 
-  @get:Bindable
   var geocodedLocation: String? = null
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.geocodedLocation)
+      changed(Property.GEOCODED_LOCATION)
     }
 
-  @get:Bindable
   var inregions: List<String> = emptyList()
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.inregions)
-      notifyPropertyChanged(BR.inRegionsDisplay)
+      changed(Property.INREGIONS)
+      changed(Property.IN_REGIONS_DISPLAY)
     }
 
   /** Comma-separated region names the contact is currently in, or null if not in any. */
-  @get:Bindable
   val inRegionsDisplay: String?
     get() = inregions.takeIf { it.isNotEmpty() }?.joinToString(", ")
 
-  @get:Bindable
   var trackerId: String = id.takeLast(2)
     private set(value) {
       field = value
-      notifyPropertyChanged(BR.trackerId)
-      notifyPropertyChanged(BR.displayName)
+      changed(Property.TRACKER_ID)
+      changed(Property.DISPLAY_NAME)
     }
 
   fun geocodeLocation(geocoderProvider: GeocoderProvider, scope: CoroutineScope) {

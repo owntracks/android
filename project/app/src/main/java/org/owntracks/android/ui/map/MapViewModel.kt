@@ -6,7 +6,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.location.Location
 import androidx.annotation.MainThread
-import androidx.databinding.Observable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.owntracks.android.BR
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.data.repos.LocationRepo
@@ -89,15 +87,10 @@ constructor(
               flowOf<ContactSheetDetails?>(null)
             } else {
               callbackFlow<ContactSheetDetails?> {
-                val callback =
-                    object : Observable.OnPropertyChangedCallback() {
-                      override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
-                        trySend(contact.toSheetDetails())
-                      }
-                    }
+                val listener = Contact.ChangeListener { _, _ -> trySend(contact.toSheetDetails()) }
                 send(contact.toSheetDetails())
-                contact.addOnPropertyChangedCallback(callback)
-                awaitClose { contact.removeOnPropertyChangedCallback(callback) }
+                contact.addChangeListener(listener)
+                awaitClose { contact.removeChangeListener(listener) }
               }
             }
           }
@@ -260,30 +253,19 @@ constructor(
    *
    * @constructor Create empty Fused contact property changed callback
    */
-  inner class ContactPropertyChangedCallback : Observable.OnPropertyChangedCallback() {
-    override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
-      sender?.run {
-        if (this is Contact) {
-          when (propertyId) {
-            BR.latLng -> {
-              updateActiveContactDistanceAndBearing(this)
-            }
-            BR.trackerId -> {
-              mutableCurrentContact.value = this
-            }
-          }
-        }
-      }
+  private val contactPropertyChangedCallback = Contact.ChangeListener { contact, property ->
+    when (property) {
+      Contact.Property.LAT_LNG -> updateActiveContactDistanceAndBearing(contact)
+      Contact.Property.TRACKER_ID -> mutableCurrentContact.value = contact
+      else -> {}
     }
   }
-
-  private val contactPropertyChangedCallback = ContactPropertyChangedCallback()
 
   private fun setViewModeContact(contact: Contact, center: Boolean) {
     Timber.d("setting view mode: VIEW_CONTACT for $contact, center=$center")
     locationRepo.viewMode = ViewMode.Contact(center)
     mutableCurrentContact.value = contact
-    contact.addOnPropertyChangedCallback(contactPropertyChangedCallback)
+    contact.addChangeListener(contactPropertyChangedCallback)
     mutableBottomSheetHidden.value = false
     refreshGeocodeForContact(contact)
     updateActiveContactDistanceAndBearing(contact)
@@ -333,7 +315,7 @@ constructor(
   }
 
   private fun clearActiveContact() {
-    mutableCurrentContact.value?.removeOnPropertyChangedCallback(contactPropertyChangedCallback)
+    mutableCurrentContact.value?.removeChangeListener(contactPropertyChangedCallback)
     mutableCurrentContact.value = null
     mutableBottomSheetHidden.value = true
   }

@@ -46,12 +46,11 @@ import org.osmdroid.views.overlay.mylocation.IMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import org.owntracks.android.R
 import org.owntracks.android.data.waypoints.WaypointModel
-import org.owntracks.android.databinding.OsmMapFragmentBinding
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.toGeoPoint
 import org.owntracks.android.location.toLatLng
 import org.owntracks.android.preferences.Preferences
-import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.support.ContactImages
 import org.owntracks.android.ui.map.MapFragment
 import org.owntracks.android.ui.map.MapLayerStyle
 import org.owntracks.android.ui.map.MapLocationZoomLevelAndRotation
@@ -60,10 +59,11 @@ import timber.log.Timber
 class OSMMapFragment
 internal constructor(
     private val preferences: Preferences,
-    contactImageBindingAdapter: ContactImageBindingAdapter,
-) : MapFragment<OsmMapFragmentBinding>(contactImageBindingAdapter, preferences) {
-  override val layout: Int
-    get() = R.layout.osm_map_fragment
+    contactImages: ContactImages,
+) : MapFragment(contactImages, preferences) {
+  private lateinit var osmMapView: MapView
+
+  override fun createMapView(context: Context): View = MapView(context).also { osmMapView = it }
 
   private val osmMapLocationSource: IMyLocationProvider =
       object : IMyLocationProvider {
@@ -222,80 +222,79 @@ internal constructor(
   override fun initMap() {
     val myLocationEnabled = viewModel.hasLocationPermission()
     Timber.d("OSMMapFragment initMap locationEnabled=$myLocationEnabled")
-    mapView =
-        this.binding.osmMapView.apply {
-          minZoomLevel = MIN_ZOOM_LEVEL
-          maxZoomLevel = MAX_ZOOM_LEVEL
-          viewModel.mapLayerStyle.value.run { setMapLayerType(this) }
-          zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
-          addMapListener(mapListener)
-          zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-          // Make sure we don't add to the mylocation overlay
-          if (
-              !overlays.any {
-                it is MyLocationNewOverlay && it.mMyLocationProvider == osmMapLocationSource
+    mapView = osmMapView.apply {
+      minZoomLevel = MIN_ZOOM_LEVEL
+      maxZoomLevel = MAX_ZOOM_LEVEL
+      viewModel.mapLayerStyle.value.run { setMapLayerType(this) }
+      zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
+      addMapListener(mapListener)
+      zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+      // Make sure we don't add to the mylocation overlay
+      if (
+          !overlays.any {
+            it is MyLocationNewOverlay && it.mMyLocationProvider == osmMapLocationSource
+          }
+      ) {
+        overlays.add(
+            MyLocationNewOverlay(osmMapLocationSource, this).apply {
+              setOnClickListener { onMapClick() }
+              setOnTouchListener { v, event ->
+                if (event.action == ACTION_BUTTON_RELEASE) {
+                  v.performClick()
+                }
+                onMapClick()
+                false
               }
-          ) {
-            overlays.add(
-                MyLocationNewOverlay(osmMapLocationSource, this).apply {
-                  setOnClickListener { onMapClick() }
-                  setOnTouchListener { v, event ->
-                    if (event.action == ACTION_BUTTON_RELEASE) {
-                      v.performClick()
-                    }
-                    onMapClick()
-                    false
-                  }
-                  val bitmapDimension = resources.displayMetrics.density * 24
-                  val dot =
-                      ResourcesCompat.getDrawable(resources, R.drawable.location_dot, null)
-                          ?.toBitmap(bitmapDimension.roundToInt(), bitmapDimension.roundToInt())
-                  val arrow =
-                      ResourcesCompat.getDrawable(resources, R.drawable.location_dot_arrow, null)
-                          ?.toBitmap(bitmapDimension.roundToInt(), bitmapDimension.roundToInt())
-                  setDirectionIcon(arrow)
-                  setPersonIcon(dot)
-                  setPersonAnchor(0.5f, 0.5f)
-                  setDirectionAnchor(0.5f, 0.5f)
+              val bitmapDimension = resources.displayMetrics.density * 24
+              val dot =
+                  ResourcesCompat.getDrawable(resources, R.drawable.location_dot, null)
+                      ?.toBitmap(bitmapDimension.roundToInt(), bitmapDimension.roundToInt())
+              val arrow =
+                  ResourcesCompat.getDrawable(resources, R.drawable.location_dot_arrow, null)
+                      ?.toBitmap(bitmapDimension.roundToInt(), bitmapDimension.roundToInt())
+              setDirectionIcon(arrow)
+              setPersonIcon(dot)
+              setPersonAnchor(0.5f, 0.5f)
+              setDirectionAnchor(0.5f, 0.5f)
+            },
+        )
+      }
+
+      if (
+          !overlays.any { it is RotationGestureOverlayWithDeadZone } &&
+              preferences.enableMapRotation
+      ) {
+        overlays.add(RotationGestureOverlayWithDeadZone(this))
+      }
+      if (!overlays.any { it is CopyrightOverlay }) {
+        overlays.add(CopyrightOverlay(context).apply { setAlignBottom(true) })
+      }
+      if (!overlays.any { it is CompassOverlay } && preferences.enableMapRotation) {
+        addMapListener(compassOrientationMapListener)
+
+        overlays.add(
+            ClickableCompassOverlay(
+                    requireContext().applicationContext,
+                    orientationProvider,
+                    this,
+                )
+                .apply {
+                  isPointerMode = false
+                  enableCompass()
                 },
-            )
-          }
-
-          if (
-              !overlays.any { it is RotationGestureOverlayWithDeadZone } &&
-                  preferences.enableMapRotation
-          ) {
-            overlays.add(RotationGestureOverlayWithDeadZone(this))
-          }
-          if (!overlays.any { it is CopyrightOverlay }) {
-            overlays.add(CopyrightOverlay(context).apply { setAlignBottom(true) })
-          }
-          if (!overlays.any { it is CompassOverlay } && preferences.enableMapRotation) {
-            addMapListener(compassOrientationMapListener)
-
-            overlays.add(
-                ClickableCompassOverlay(
-                        requireContext().applicationContext,
-                        orientationProvider,
-                        this,
-                    )
-                    .apply {
-                      isPointerMode = false
-                      enableCompass()
-                    },
-            )
-          }
-          if (!overlays.any { it is ScaleBarOverlay }) {
-            overlays.add(ScaleBarOverlay(this))
-          }
-          setMultiTouchControls(true)
-          isTilesScaledToDpi = true
-          tilesScaleFactor = preferences.osmTileScaleFactor
-          viewModel.initMapStartingLocation().run {
-            controller.animateTo(latLng.toGeoPoint(), zoom, 0, rotation)
-          }
-          applyMapViewportPadding()
-        }
+        )
+      }
+      if (!overlays.any { it is ScaleBarOverlay }) {
+        overlays.add(ScaleBarOverlay(this))
+      }
+      setMultiTouchControls(true)
+      isTilesScaledToDpi = true
+      tilesScaleFactor = preferences.osmTileScaleFactor
+      viewModel.initMapStartingLocation().run {
+        controller.animateTo(latLng.toGeoPoint(), zoom, 0, rotation)
+      }
+      applyMapViewportPadding()
+    }
     setMapStyle()
     drawAllContactsAndRegions()
   }
@@ -482,10 +481,8 @@ internal constructor(
 
   override fun setMapLayerType(mapLayerStyle: MapLayerStyle) {
     when (mapLayerStyle) {
-      MapLayerStyle.OpenStreetMapNormal ->
-          binding.osmMapView.setTileSource(TileSourceFactory.MAPNIK)
-      MapLayerStyle.OpenStreetMapWikimedia ->
-          binding.osmMapView.setTileSource(TileSourceFactory.WIKIMEDIA)
+      MapLayerStyle.OpenStreetMapNormal -> osmMapView.setTileSource(TileSourceFactory.MAPNIK)
+      MapLayerStyle.OpenStreetMapWikimedia -> osmMapView.setTileSource(TileSourceFactory.WIKIMEDIA)
       else -> Timber.w("Unsupported map layer type $mapLayerStyle")
     }
   }

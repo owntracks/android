@@ -56,7 +56,7 @@ import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.BackgroundService
 import org.owntracks.android.services.BackgroundService.Companion.BACKGROUND_LOCATION_RESTRICTION_NOTIFICATION_TAG
-import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.support.ContactImages
 import org.owntracks.android.support.RequirementsChecker
 import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
@@ -100,7 +100,7 @@ class MapActivity :
 
   @Inject lateinit var notificationsStash: NotificationsStash
 
-  @Inject lateinit var contactImageBindingAdapter: ContactImageBindingAdapter
+  @Inject lateinit var contactImages: ContactImages
 
   @Inject
   @Named("outgoingQueueIdlingResource")
@@ -228,7 +228,7 @@ class MapActivity :
             loadContactImage = { details ->
               viewModel.currentContact.value
                   ?.takeIf { it.id == details.id }
-                  ?.let { contactImageBindingAdapter.getBitmapFromCache(it).asImageBitmap() }
+                  ?.let { contactImages.getBitmapFromCache(it).asImageBitmap() }
             },
         ) { viewportPadding ->
           val density = LocalDensity.current

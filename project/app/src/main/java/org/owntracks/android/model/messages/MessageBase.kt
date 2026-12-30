@@ -1,6 +1,5 @@
 package org.owntracks.android.model.messages
 
-import androidx.databinding.BaseObservable
 import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -12,7 +11,7 @@ import org.owntracks.android.preferences.types.ConnectionMode
 @Serializable
 @Polymorphic
 @SerialName("_type")
-abstract class MessageBase : BaseObservable(), MessageWithId {
+abstract class MessageBase : MessageWithId {
   @Transient open val numberOfRetries: Int = 10
 
   @Transient

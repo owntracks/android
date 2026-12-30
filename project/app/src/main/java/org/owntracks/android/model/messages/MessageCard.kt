@@ -1,6 +1,5 @@
 package org.owntracks.android.model.messages
 
-import androidx.databinding.Bindable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -13,7 +12,7 @@ class MessageCard(@Transient private val messageWithId: MessageWithId = MessageW
   @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.ALWAYS)
   @SerialName("_id")
   override var messageId: MessageId = messageWithId.messageId
-  @get:Bindable @SerialName("name") var name: String? = null
+  @SerialName("name") var name: String? = null
 
   @SerialName("face") var face: String? = null
 
