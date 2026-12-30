@@ -1,13 +1,8 @@
 package org.owntracks.android.ui.preferences
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -40,6 +34,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
 import org.owntracks.android.preferences.Preferences
@@ -106,9 +102,7 @@ fun PreferencesScreen(
           if (start != PreferenceScreen.ROOT) add(start)
         }
       }
-  val current = stack.last()
-  val goBack = { stack.removeAt(stack.lastIndex) }
-  BackHandler(enabled = stack.size > 1) { goBack() }
+  val goBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
 
   val drawerState = rememberDrawerState(DrawerValue.Closed)
   val scope = rememberCoroutineScope()
@@ -135,93 +129,57 @@ fun PreferencesScreen(
       current = DrawerDestination.PREFERENCES,
       onNavigate = onNavigate,
   ) {
-    Scaffold(
+    // Each screen has its own top bar, so the whole screen follows a back gesture, the one under
+    // it showing through. Each also keeps its scroll position and dialogs while another is over it.
+    NavDisplay(
+        backStack = stack,
+        onBack = goBack,
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-          TopAppBar(
-              title = { Text(stringResource(current.title)) },
-              navigationIcon = {
-                if (stack.size > 1) {
-                  IconButton(onClick = { goBack() }) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription =
-                            stringResource(
-                                androidx.appcompat.R.string.abc_action_bar_up_description,
-                            ),
+        entryProvider = { screen ->
+          NavEntry(screen) {
+            PreferenceScaffold(
+                screen = screen,
+                isTopLevel = screen == PreferenceScreen.ROOT,
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                onBack = goBack,
+                onReconnect = reconnect,
+                onOpenStatus = onOpenStatus,
+                snackbarHostState = snackbarHostState,
+            ) { padding ->
+              val screenModifier = Modifier.padding(padding)
+              val preferences = dependencies.preferences
+              when (screen) {
+                PreferenceScreen.ROOT ->
+                    RootPreferences(
+                        preferences,
+                        onOpen = { stack.add(it) },
+                        onOpenConfiguration = onOpenConfiguration,
+                        modifier = screenModifier,
                     )
-                  }
-                } else {
-                  IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                    Icon(
-                        Icons.Filled.Menu,
-                        contentDescription = stringResource(R.string.navigation_drawer_open),
+                PreferenceScreen.CONNECTION -> ConnectionPreferences(preferences, screenModifier)
+                PreferenceScreen.MAP -> MapPreferences(preferences, screenModifier)
+                PreferenceScreen.REPORTING -> ReportingPreferences(preferences, screenModifier)
+                PreferenceScreen.NOTIFICATIONS ->
+                    NotificationPreferences(
+                        preferences,
+                        dependencies.requirementsChecker,
+                        screenModifier,
                     )
-                  }
-                }
-              },
-              actions = {
-                if (current == PreferenceScreen.CONNECTION) {
-                  IconButton(onClick = reconnect) {
-                    Icon(
-                        painterResource(R.drawable.ic_baseline_autorenew_24),
-                        contentDescription = stringResource(R.string.reconnect),
+                PreferenceScreen.REMOTE_CONTROL ->
+                    RemoteControlPreferences(preferences, screenModifier)
+                PreferenceScreen.ADVANCED ->
+                    AdvancedPreferences(
+                        preferences,
+                        dependencies.requirementsChecker,
+                        screenModifier,
                     )
-                  }
-                  IconButton(onClick = onOpenStatus) {
-                    Icon(
-                        painterResource(R.drawable.ic_outline_info_24),
-                        contentDescription = stringResource(R.string.title_activity_status),
-                    )
-                  }
-                }
-              },
-              colors = ownTracksTopAppBarColors(),
-          )
-        },
-    ) { padding ->
-      // Each screen keeps its scroll position and dialogs while another is shown over it
-      val saveableStateHolder = rememberSaveableStateHolder()
-      AnimatedContent(
-          targetState = current,
-          transitionSpec = {
-            val direction =
-                if (targetState == PreferenceScreen.ROOT) SlideDirection.End
-                else SlideDirection.Start
-            (slideIntoContainer(direction) + fadeIn()) togetherWith
-                (slideOutOfContainer(direction) + fadeOut())
-          },
-          label = "preferenceScreen",
-      ) { screen ->
-        saveableStateHolder.SaveableStateProvider(screen.name) {
-          val screenModifier = Modifier.padding(padding)
-          val preferences = dependencies.preferences
-          when (screen) {
-            PreferenceScreen.ROOT ->
-                RootPreferences(
-                    preferences,
-                    onOpen = { stack.add(it) },
-                    onOpenConfiguration = onOpenConfiguration,
-                    modifier = screenModifier,
-                )
-            PreferenceScreen.CONNECTION -> ConnectionPreferences(preferences, screenModifier)
-            PreferenceScreen.MAP -> MapPreferences(preferences, screenModifier)
-            PreferenceScreen.REPORTING -> ReportingPreferences(preferences, screenModifier)
-            PreferenceScreen.NOTIFICATIONS ->
-                NotificationPreferences(
-                    preferences,
-                    dependencies.requirementsChecker,
-                    screenModifier,
-                )
-            PreferenceScreen.REMOTE_CONTROL -> RemoteControlPreferences(preferences, screenModifier)
-            PreferenceScreen.ADVANCED ->
-                AdvancedPreferences(preferences, dependencies.requirementsChecker, screenModifier)
-            PreferenceScreen.EXPERIMENTAL -> ExperimentalPreferences(preferences, screenModifier)
+                PreferenceScreen.EXPERIMENTAL ->
+                    ExperimentalPreferences(preferences, screenModifier)
+              }
+            }
           }
-        }
-      }
-    }
+        },
+    )
   }
 
   reconnectError?.let { error ->
@@ -246,6 +204,68 @@ fun PreferencesScreen(
         },
     )
   }
+}
+
+/**
+ * A preferences screen with its top bar: the drawer's button at the top level, and a back arrow
+ * below it. The connection's also has buttons to reconnect and to show the status.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PreferenceScaffold(
+    screen: PreferenceScreen,
+    isTopLevel: Boolean,
+    onOpenDrawer: () -> Unit,
+    onBack: () -> Unit,
+    onReconnect: () -> Unit,
+    onOpenStatus: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+  Scaffold(
+      snackbarHost = { SnackbarHost(snackbarHostState) },
+      topBar = {
+        TopAppBar(
+            title = { Text(stringResource(screen.title)) },
+            navigationIcon = {
+              if (isTopLevel) {
+                IconButton(onClick = onOpenDrawer) {
+                  Icon(
+                      Icons.Filled.Menu,
+                      contentDescription = stringResource(R.string.navigation_drawer_open),
+                  )
+                }
+              } else {
+                IconButton(onClick = onBack) {
+                  Icon(
+                      Icons.AutoMirrored.Filled.ArrowBack,
+                      contentDescription =
+                          stringResource(androidx.appcompat.R.string.abc_action_bar_up_description),
+                  )
+                }
+              }
+            },
+            actions = {
+              if (screen == PreferenceScreen.CONNECTION) {
+                IconButton(onClick = onReconnect) {
+                  Icon(
+                      painterResource(R.drawable.ic_baseline_autorenew_24),
+                      contentDescription = stringResource(R.string.reconnect),
+                  )
+                }
+                IconButton(onClick = onOpenStatus) {
+                  Icon(
+                      painterResource(R.drawable.ic_outline_info_24),
+                      contentDescription = stringResource(R.string.title_activity_status),
+                  )
+                }
+              }
+            },
+            colors = ownTracksTopAppBarColors(),
+        )
+      },
+      content = content,
+  )
 }
 
 /** The top-level list: the theme, and the groups of preferences. */
