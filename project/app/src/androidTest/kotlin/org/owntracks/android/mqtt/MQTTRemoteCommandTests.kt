@@ -7,8 +7,6 @@ import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.Qos
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
@@ -28,6 +26,7 @@ import org.owntracks.android.model.messages.MessageUnknown
 import org.owntracks.android.model.messages.MessageWaypoint
 import org.owntracks.android.model.messages.MessageWaypoints
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.support.MessageWaypointCollection
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
@@ -36,11 +35,11 @@ import org.owntracks.android.testutils.addWaypoint
 import org.owntracks.android.testutils.di.setLocation
 import org.owntracks.android.testutils.getPreferences
 import org.owntracks.android.testutils.use
-import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 import org.owntracks.android.testutils.waitUntilTrue
 import org.owntracks.android.testutils.waitUntilWaypointShows
 import org.owntracks.android.testutils.waitUntilWaypointsShown
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.map.MapTestTags
 import org.owntracks.android.ui.waypoints.WaypointsTestTags
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -77,7 +76,7 @@ class MQTTRemoteCommandTests :
         }
     messageReceivedIdlingResource.use {
       Espresso.onIdle()
-      assertDisplayed(R.id.fabMyLocation)
+      mapNode(MapTestTags.MY_LOCATION).assertIsDisplayed()
     }
   }
 
@@ -90,8 +89,7 @@ class MQTTRemoteCommandTests :
     reportLocationFromMap(mockLocationIdlingResource) {
       mockLocationProviderClient.setLocation(52.0, 1.0)
     }
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
     listOf(MessageCmd().apply { action = CommandAction.REPORT_LOCATION })
@@ -111,7 +109,7 @@ class MQTTRemoteCommandTests :
         }
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.use {
-      clickOn(R.id.fabMyLocation)
+      clickOnMyLocation()
     }
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use {
       waitUntilTrue {
@@ -129,8 +127,7 @@ class MQTTRemoteCommandTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     navigateViaDrawer(R.string.title_activity_waypoints)
 
@@ -158,7 +155,7 @@ class MQTTRemoteCommandTests :
         }
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.use {
-      clickOn(R.id.fabMyLocation)
+      clickOnMyLocation()
     }
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use {
       waitUntilTrue {
@@ -176,8 +173,7 @@ class MQTTRemoteCommandTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     navigateViaDrawer(R.string.title_activity_waypoints)
 
@@ -244,8 +240,7 @@ class MQTTRemoteCommandTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     navigateViaDrawer(R.string.title_activity_waypoints)
 
@@ -282,8 +277,7 @@ class MQTTRemoteCommandTests :
       configureMQTTConnectionToLocalWithGeneratedPassword(saveConfigurationIdlingResource)
     }
 
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     navigateViaDrawer(R.string.title_activity_waypoints)
 
@@ -349,7 +343,7 @@ class MQTTRemoteCommandTests :
           )
         }
     baristaRule.activityTestRule.activity.importConfigurationIdlingResource.use {
-      clickOn(R.id.fabMyLocation)
+      clickOnMyLocation()
     }
     val configuredPreference = getPreferences().getString(Preferences::opencageApiKey.name, "")
     assertEquals(testPreference, configuredPreference)
@@ -390,7 +384,7 @@ class MQTTRemoteCommandTests :
           )
         }
     baristaRule.activityTestRule.activity.importConfigurationIdlingResource.use {
-      clickOn(R.id.fabMyLocation)
+      clickOnMyLocation()
     }
     val configuredPreference = getPreferences().getString(Preferences::opencageApiKey.name, "")
 
@@ -405,8 +399,7 @@ class MQTTRemoteCommandTests :
     reportLocationFromMap(mockLocationIdlingResource) {
       mockLocationProviderClient.setLocation(52.0, 1.0)
     }
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
+    selectMonitoringMode(MonitoringMode.Significant)
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.setIdleState(false)
     listOf(MessageCmd().apply { action = CommandAction.STATUS })
@@ -426,7 +419,7 @@ class MQTTRemoteCommandTests :
         }
 
     baristaRule.activityTestRule.activity.publishResponseMessageIdlingResource.use {
-      clickOn(R.id.fabMyLocation)
+      clickOnMyLocation()
     }
     baristaRule.activityTestRule.activity.outgoingQueueIdlingResource.use {
       assertTrue(

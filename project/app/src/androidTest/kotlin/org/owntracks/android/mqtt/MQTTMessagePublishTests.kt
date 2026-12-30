@@ -1,15 +1,15 @@
 package org.owntracks.android.mqtt
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTConnect
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
@@ -31,25 +31,22 @@ import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageWaypoints
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
-import org.owntracks.android.testutils.BottomSheetSetStateAction
 import org.owntracks.android.testutils.OWNTRACKS_ICON_BASE64
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
 import org.owntracks.android.testutils.addWaypoint
 import org.owntracks.android.testutils.di.setLocation
-import org.owntracks.android.testutils.getCurrentActivity
 import org.owntracks.android.testutils.grantMapActivityPermissions
-import org.owntracks.android.testutils.idlingresources.BottomSheetResource
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
-import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 import org.owntracks.android.testutils.waitUntilContactShows
 import org.owntracks.android.testutils.waitUntilContactsShown
 import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.testutils.waitUntilTextShown
 import org.owntracks.android.ui.contacts.ContactsTestTags
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.map.MapTestTags
 import org.owntracks.android.ui.status.StatusTestTags
 
 @ExperimentalUnsignedTypes
@@ -190,16 +187,11 @@ class MQTTMessagePublishTests :
 
     contactsActivityIdlingResource.use { composeRule.onNodeWithText(contactName).performClick() }
 
-    Espresso.onView(withId(R.id.bottomSheetLayout))
-        .perform(BottomSheetSetStateAction(BottomSheetBehavior.STATE_EXPANDED))
-    BottomSheetResource.BottomSheetStateResource(
-            BottomSheetBehavior.from(getCurrentActivity()!!.findViewById(R.id.bottomSheetLayout)),
-            BottomSheetBehavior.STATE_EXPANDED,
-        )
-        .use {
-          assertDisplayed(R.id.contactClearButton)
-          waitAndClickWithMinVisibility(R.id.contactClearButton)
-        }
+    mapNode(MapTestTags.CONTACT_ROW).performClick()
+    composeRule
+        .onNode(hasText(app.getString(R.string.menuClear)) and hasClickAction())
+        .assertIsDisplayed()
+        .performClick()
 
     navigateViaDrawer(R.string.title_activity_contacts)
     composeRule.waitUntilTextShown(R.string.contactsListPlaceholder)

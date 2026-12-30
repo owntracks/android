@@ -2,26 +2,22 @@ package org.owntracks.android.ui.map
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.filters.MediumTest
-import com.adevinta.android.barista.assertion.BaristaDrawerAssertions.assertDrawerIsClosed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
 import org.owntracks.android.R
+import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.addWaypoint
 import org.owntracks.android.testutils.clickOnDialogOption
 import org.owntracks.android.testutils.clickOnPreference
 import org.owntracks.android.testutils.di.setLocation
 import org.owntracks.android.testutils.grantMapActivityPermissions
-import org.owntracks.android.testutils.matchers.withActionIconDrawable
 import org.owntracks.android.testutils.setNotFirstStartPreferences
-import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 
 @MediumTest
 @HiltAndroidTest
@@ -33,16 +29,13 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     setNotFirstStartPreferences()
     launchActivity()
     grantMapActivityPermissions()
-    assertDisplayed(R.id.menu_monitoring)
-    clickOn(R.id.menu_monitoring)
+    mapNode(MapTestTags.MONITORING_MODE).performClick()
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeQuiet)
-    onView(withId(R.id.menu_monitoring))
-        .check(matches(withActionIconDrawable(R.drawable.ic_baseline_stop_36)))
+    MonitoringMode.entries.forEach {
+      composeRule.onNodeWithText(app.getString(it.optionTitle)).assertIsDisplayed()
+    }
+    composeRule.onNodeWithText(app.getString(MonitoringMode.Quiet.optionTitle)).performClick()
+    assertMonitoringMode(MonitoringMode.Quiet)
   }
 
   @Test
@@ -50,16 +43,13 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     setNotFirstStartPreferences()
     launchActivity()
     grantMapActivityPermissions()
-    assertDisplayed(R.id.menu_monitoring)
-    clickOn(R.id.menu_monitoring)
+    mapNode(MapTestTags.MONITORING_MODE).performClick()
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeManual)
-    onView(withId(R.id.menu_monitoring))
-        .check(matches(withActionIconDrawable(R.drawable.ic_baseline_pause_36)))
+    MonitoringMode.entries.forEach {
+      composeRule.onNodeWithText(app.getString(it.optionTitle)).assertIsDisplayed()
+    }
+    composeRule.onNodeWithText(app.getString(MonitoringMode.Manual.optionTitle)).performClick()
+    assertMonitoringMode(MonitoringMode.Manual)
   }
 
   @Test
@@ -67,16 +57,13 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     setNotFirstStartPreferences()
     launchActivity()
     grantMapActivityPermissions()
-    assertDisplayed(R.id.menu_monitoring)
-    clickOn(R.id.menu_monitoring)
+    mapNode(MapTestTags.MONITORING_MODE).performClick()
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeSignificantChanges)
-    onView(withId(R.id.menu_monitoring))
-        .check(matches(withActionIconDrawable(R.drawable.ic_baseline_play_arrow_36)))
+    MonitoringMode.entries.forEach {
+      composeRule.onNodeWithText(app.getString(it.optionTitle)).assertIsDisplayed()
+    }
+    composeRule.onNodeWithText(app.getString(MonitoringMode.Significant.optionTitle)).performClick()
+    assertMonitoringMode(MonitoringMode.Significant)
   }
 
   @Test
@@ -84,16 +71,13 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     setNotFirstStartPreferences()
     launchActivity()
     grantMapActivityPermissions()
-    assertDisplayed(R.id.menu_monitoring)
-    clickOn(R.id.menu_monitoring)
+    mapNode(MapTestTags.MONITORING_MODE).performClick()
 
-    assertDisplayed(R.id.fabMonitoringModeManual)
-    assertDisplayed(R.id.fabMonitoringModeQuiet)
-    assertDisplayed(R.id.fabMonitoringModeSignificantChanges)
-    assertDisplayed(R.id.fabMonitoringModeMove)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
-    onView(withId(R.id.menu_monitoring))
-        .check(matches(withActionIconDrawable(R.drawable.ic_step_forward_2)))
+    MonitoringMode.entries.forEach {
+      composeRule.onNodeWithText(app.getString(it.optionTitle)).assertIsDisplayed()
+    }
+    composeRule.onNodeWithText(app.getString(MonitoringMode.Move.optionTitle)).performClick()
+    assertMonitoringMode(MonitoringMode.Move)
   }
 
   @Test
@@ -101,7 +85,7 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     setNotFirstStartPreferences()
     launchActivity()
     grantMapActivityPermissions()
-    assertDrawerIsClosed()
+    drawerItem(R.string.title_activity_preferences).assertIsNotDisplayed()
 
     openNavigationDrawer()
 
@@ -114,7 +98,7 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     composeRule.clickOnDialogOption("Always in dark theme")
 
     navigateViaDrawer(R.string.title_activity_map)
-    assertDisplayed(R.id.mapCoordinatorLayout)
+    mapNode(MapTestTags.MAP).assertIsDisplayed()
   }
 
   @Test
@@ -137,6 +121,6 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     // The drawer is on the top-level preferences
     clickBack()
     navigateViaDrawer(R.string.title_activity_map)
-    assertDisplayed(R.id.mapCoordinatorLayout)
+    mapNode(MapTestTags.MAP).assertIsDisplayed()
   }
 }

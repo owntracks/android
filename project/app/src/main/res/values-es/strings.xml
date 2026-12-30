@@ -126,7 +126,6 @@ Para permitir esto, por favor habilite la Ubicación en la configuración del di
     <string name="monitoringModeDialogSignificantTitle">"Cambios Significativos"</string>
     <string name="monitoringModeDialogTitle">"Modo de Seguimiento"</string>
     <string name="na">"No disponible"</string>
-    <string name="navigation_drawer_close">"Cerrar menú de navegación"</string>
     <string name="navigation_drawer_open">"Abrir menú de navegación"</string>
     <string name="next">"Siguiente"</string>
     <string name="noBrowserInstalled">"No hay navegador compatible instalado"</string>

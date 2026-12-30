@@ -122,7 +122,6 @@ Um dies zu ermöglichen, aktivieren Sie bitte den Standort in den Geräteeinstel
     <string name="monitoringModeDialogSignificantTitle">"Wesentliche Änderungen"</string>
     <string name="monitoringModeDialogTitle">"Monitoring-Modus"</string>
     <string name="na">"Nicht verfügbar"</string>
-    <string name="navigation_drawer_close">"Navigationsmenü schließen"</string>
     <string name="navigation_drawer_open">"Navigationsmenü öffnen"</string>
     <string name="next">"Nächste"</string>
     <string name="noBrowserInstalled">"Kein geeigneter Browser installiert"</string>

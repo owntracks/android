@@ -1,13 +1,11 @@
 package org.owntracks.android.ui.map
 
 import android.Manifest.permission.POST_NOTIFICATIONS
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.content.res.ColorStateList
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.hardware.SensorManager.SENSOR_DELAY_UI
@@ -17,42 +15,32 @@ import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-import android.util.TypedValue
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
-import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.addCallback
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.RequiresPermission
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.LinearLayoutCompat
-import androidx.appcompat.widget.TooltipCompat
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.Insets
 import androidx.core.net.toUri
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
-import androidx.core.widget.ImageViewCompat
-import androidx.core.widget.NestedScrollView
-import androidx.databinding.BindingAdapter
-import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.commit
+import androidx.fragment.compose.AndroidFragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import java.time.Instant
@@ -63,9 +51,7 @@ import javax.inject.Named
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
-import org.owntracks.android.databinding.UiMapBinding
 import org.owntracks.android.location.roundForDisplay
-import org.owntracks.android.model.Contact
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.BackgroundService
@@ -76,32 +62,23 @@ import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.ui.DrawerProvider
 import org.owntracks.android.ui.NotificationsStash
-import org.owntracks.android.ui.mixins.AppBarInsetHandler
 import org.owntracks.android.ui.mixins.BackgroundLocationPermissionRequester
 import org.owntracks.android.ui.mixins.LocationPermissionRequester
 import org.owntracks.android.ui.mixins.NotificationPermissionRequester
 import org.owntracks.android.ui.mixins.ServiceStarter
 import org.owntracks.android.ui.mixins.WorkManagerInitExceptionNotifier
+import org.owntracks.android.ui.theme.OwnTracksTheme
 import org.owntracks.android.ui.welcome.WelcomeActivity
 import timber.log.Timber
 
-private data class Edges(
-    val left: Int = 0,
-    val top: Int = 0,
-    val right: Int = 0,
-    val bottom: Int = 0,
-)
-
+// An AppCompatActivity rather than a ComponentActivity, so AppCompatDelegate applies the app's
+// light/dark preference to the configuration that OwnTracksTheme reads.
 @AndroidEntryPoint
 class MapActivity :
     AppCompatActivity(),
-    View.OnClickListener,
-    View.OnLongClickListener,
     WorkManagerInitExceptionNotifier by WorkManagerInitExceptionNotifier.Impl(),
-    ServiceStarter by ServiceStarter.Impl(),
-    AppBarInsetHandler by AppBarInsetHandler.Impl() {
-  private var bottom: Int = 0
-  private val viewModel: MapViewModel by viewModels()
+    ServiceStarter by ServiceStarter.Impl() {
+  internal val viewModel: MapViewModel by viewModels()
   private val notificationPermissionRequester =
       NotificationPermissionRequester(
           this,
@@ -117,20 +94,9 @@ class MapActivity :
           ::backgroundLocationPermissionDenied,
       )
   private var service: BackgroundService? = null
-  private var bottomSheetBehavior: BottomSheetBehavior<LinearLayoutCompat>? = null
-  private var systemBarInsets: Insets = Insets.NONE
-  private var mapViewportPadding: Insets = Insets.NONE
-  private var bottomSheetBasePeekHeight: Int = 0
-  private var bottomSheetBasePadding = Edges()
-  private var mapFragmentBaseMargins = Edges()
-  private var fabMapLayersBaseMargins = Edges()
-  private var fabMyLocationBaseMargins = Edges()
-  private var menu: Menu? = null
   private var sensorManager: SensorManager? = null
   private var orientationSensor: Sensor? = null
-  private lateinit var binding: UiMapBinding
-
-  private lateinit var backPressedCallback: OnBackPressedCallback
+  private val snackbarHostState = SnackbarHostState()
 
   @Inject lateinit var notificationsStash: NotificationsStash
 
@@ -170,6 +136,53 @@ class MapActivity :
         }
       }
 
+  private val actions =
+      object : MapActions {
+        override fun onReport() = viewModel.sendLocation()
+
+        override fun onMyLocation() {
+          if (checkAndRequestLocationPermissions(true) == CheckPermissionsResult.HAS_PERMISSIONS) {
+            checkAndRequestLocationServicesEnabled(true)
+          }
+          if (viewModel.myLocationStatus.value != MyLocationStatus.DISABLED) {
+            viewModel.onMyLocationClicked()
+          }
+        }
+
+        override fun onMonitoringModeSelected(mode: MonitoringMode) =
+            viewModel.setMonitoringMode(mode)
+
+        override fun onMapLayerStyleSelected(style: MapLayerStyle) =
+            viewModel.setMapLayerStyle(style)
+
+        override fun onSheetDismissed() = viewModel.onBottomSheetDismissed()
+
+        override fun onSheetExpanded(expanded: Boolean) {
+          // The bearing to the contact follows the way the device faces while it's shown
+          if (expanded) {
+            orientationSensor?.let {
+              sensorManager?.registerListener(
+                  viewModel.orientationSensorEventListener,
+                  it,
+                  SENSOR_DELAY_UI,
+              )
+            }
+          } else {
+            sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
+          }
+        }
+
+        override fun onFollowContact() = viewModel.onBottomSheetLongClick()
+
+        override fun onRequestLocation() = viewModel.sendLocationRequestToCurrentContact()
+
+        override fun onOpenInAnotherApp() = openContactCoordsInApp()
+
+        override fun onShareContact() = shareContact()
+
+        override fun onClearContact() = viewModel.onClearContactClicked()
+      }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     EntryPointAccessors.fromActivity(this, MapActivityEntryPoint::class.java).let {
@@ -184,203 +197,72 @@ class MapActivity :
       return
     }
 
-    binding =
-        DataBindingUtil.setContentView<UiMapBinding>(this, R.layout.ui_map).apply {
-          vm = viewModel
-          lifecycleOwner = this@MapActivity
-          appbar.toolbar.run {
-            setSupportActionBar(this)
-            drawerProvider.attach(this, drawerLayout, navigationView)
-          }
-
-          supportActionBar?.setDisplayShowTitleEnabled(false)
-
-          bottomSheetBehavior =
-              BottomSheetBehavior.from(bottomSheetLayout).apply {
-                addBottomSheetCallback(
-                    object : BottomSheetBehavior.BottomSheetCallback() {
-                      override fun onStateChanged(bottomSheet: View, newState: Int) {
-                        updateMapLayoutForInsets(newState)
-                      }
-
-                      override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                        // No-op
-                      }
-                    },
+    setContent {
+      OwnTracksTheme {
+        val monitoringMode by viewModel.currentMonitoringMode.collectAsStateWithLifecycle()
+        val currentLocation by viewModel.currentLocation.collectAsStateWithLifecycle()
+        val myLocationStatus by viewModel.myLocationStatus.collectAsStateWithLifecycle()
+        val mapLayerStyle by viewModel.mapLayerStyle.collectAsStateWithLifecycle()
+        val contact by viewModel.currentContactDetails.collectAsStateWithLifecycle()
+        val sheetHidden by viewModel.bottomSheetHidden.collectAsStateWithLifecycle()
+        val distance by viewModel.contactDistance.collectAsStateWithLifecycle()
+        val bearing by viewModel.contactBearing.collectAsStateWithLifecycle()
+        val relativeBearing by viewModel.relativeContactBearing.collectAsStateWithLifecycle()
+        MapScreen(
+            state =
+                MapUiState(
+                    monitoringMode = monitoringMode,
+                    canReport = currentLocation != null,
+                    myLocationStatus = myLocationStatus,
+                    mapLayerStyle = mapLayerStyle,
+                    contact = contact,
+                    contactRelation =
+                        currentLocation?.let {
+                          ContactRelation(distance, bearing, relativeBearing)
+                        },
+                    sheetHidden = sheetHidden,
+                ),
+            actions = actions,
+            snackbarHostState = snackbarHostState,
+            onNavigate = drawerProvider::navigate,
+            loadContactImage = { details ->
+              viewModel.currentContact.value
+                  ?.takeIf { it.id == details.id }
+                  ?.let { contactImageBindingAdapter.getBitmapFromCache(it).asImageBitmap() }
+            },
+        ) { viewportPadding ->
+          val density = LocalDensity.current
+          val layoutDirection = LocalLayoutDirection.current
+          val padding =
+              with(density) {
+                Insets.of(
+                    viewportPadding.calculateStartPadding(layoutDirection).roundToPx(),
+                    viewportPadding.calculateTopPadding().roundToPx(),
+                    viewportPadding.calculateEndPadding(layoutDirection).roundToPx(),
+                    viewportPadding.calculateBottomPadding().roundToPx(),
                 )
               }
-          contactPeek.contactRow.setOnClickListener(this@MapActivity)
-          contactPeek.contactRow.setOnLongClickListener(this@MapActivity)
-          contactClearButton.setOnClickListener { viewModel.onClearContactClicked() }
-          requestLocationReportButton.setOnClickListener {
-            viewModel.sendLocationRequestToCurrentContact()
-          }
-
-          contactShareButton.setOnClickListener {
-            startActivity(
-                Intent.createChooser(
-                    Intent().apply {
-                      action = Intent.ACTION_SEND
-                      type = "text/plain"
-                      putExtra(
-                          Intent.EXTRA_TEXT,
-                          viewModel.currentContact.value?.run {
-                            getString(
-                                R.string.shareContactBody,
-                                this.displayName,
-                                this.geocodedLocation,
-                                this.latLng?.toDisplayString() ?: "",
-                                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-                                    .withZone(ZoneId.systemDefault())
-                                    .format(Instant.ofEpochSecond(this.locationTimestamp)),
-                            )
-                          } ?: R.string.na,
-                      )
-                    },
-                    "Share Location",
-                ),
-            )
-          }
-
-          contactOpenInAnotherAppButton.setOnClickListener { openContactCoordsInApp() }
-
-          fabMyLocation.apply {
-            TooltipCompat.setTooltipText(this, getString(R.string.currentLocationButtonLabel))
-
-            setOnClickListener {
-              if (
-                  checkAndRequestLocationPermissions(true) == CheckPermissionsResult.HAS_PERMISSIONS
-              ) {
-                checkAndRequestLocationServicesEnabled(true)
-              }
-              if (viewModel.myLocationStatus.value != MyLocationStatus.DISABLED) {
-                viewModel.onMyLocationClicked()
-              }
-            }
-          }
-
-          fabMapLayers.apply {
-            TooltipCompat.setTooltipText(this, getString(R.string.mapLayerDialogTitle))
-            setOnClickListener {
-              MapLayerBottomSheetDialog().show(supportFragmentManager, "layerBottomSheetDialog")
-            }
-          }
-
-          val labels =
-              listOf(
-                      R.id.contactDetailsAccuracy,
-                      R.id.contactDetailsAltitude,
-                      R.id.contactDetailsBattery,
-                      R.id.contactDetailsBearing,
-                      R.id.contactDetailsSpeed,
-                      R.id.contactDetailsDistance,
-                  )
-                  .map { bottomSheetLayout.findViewById<View>(it) }
-                  .map { it.findViewById<AutoResizingTextViewWithListener>(R.id.label) }
-
-          object : AutoResizingTextViewWithListener.OnTextSizeChangedListener {
-                @SuppressLint("RestrictedApi")
-                override fun onTextSizeChanged(view: View, newSize: Float) {
-                  labels
-                      .filter { it != view }
-                      .filter { it.textSize > newSize || it.configurationChangedFlag }
-                      .forEach {
-                        it.setAutoSizeTextTypeUniformWithPresetSizes(
-                            intArrayOf(newSize.toInt()),
-                            TypedValue.COMPLEX_UNIT_PX,
-                        )
-                        it.configurationChangedFlag = false
-                      }
-                }
-              }
-              .also { listener -> labels.forEach { it.withListener(listener) } }
-
-          applyAppBarEdgeToEdgeInsets(drawerLayout, appbar.root)
-
-          ViewCompat.setOnApplyWindowInsetsListener(mapCoordinatorLayout) { _, windowInsets ->
-            systemBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            updateMapLayoutForInsets()
-            windowInsets
-          }
-        }
-    captureMapBaseSpacing()
-
-    backPressedCallback =
-        onBackPressedDispatcher.addCallback(this, false) {
-          when (bottomSheetBehavior?.state) {
-            BottomSheetBehavior.STATE_COLLAPSED -> {
-              setBottomSheetHidden()
-            }
-            BottomSheetBehavior.STATE_EXPANDED -> {
-              setBottomSheetCollapsed()
-            }
-            else -> {
-              // If the bottom sheet is hidden, we can just finish the activity
-              if (bottomSheetBehavior?.state == BottomSheetBehavior.STATE_HIDDEN) {
-                finish()
-              } else {
-                setBottomSheetHidden()
-              }
-            }
-          }
-        }
-    setBottomSheetHidden()
-
-    viewModel.apply {
-      lifecycleScope.launch {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          launch {
-            locationRequestContactCommandFlow.collect { contact ->
-              Snackbar.make(
-                      binding.root,
-                      getString(R.string.requestLocationSent, contact.displayName),
-                      Snackbar.LENGTH_SHORT,
-                  )
-                  .show()
-            }
+          // A new map for a new provider: the factory gives the one the preferences say
+          key(mapLayerStyle.name.startsWith("OpenStreetMap")) {
+            AndroidFragment(MapFragment::class.java) { it.setMapViewportPadding(padding) }
           }
         }
       }
-      lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-          currentContact.collect { contact: Contact? ->
-            contact?.let {
-              binding.contactPeek.run {
-                image.setImageResource(0) // Remove old image before async loading the new one
-                lifecycleScope.launch {
-                  contactImageBindingAdapter.run { image.setImageBitmap(getBitmapFromCache(it)) }
-                }
-              }
-            }
-          }
+    }
+
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        viewModel.locationRequestContactCommandFlow.collect { contact ->
+          snackbarHostState.showSnackbar(
+              getString(R.string.requestLocationSent, contact.displayName),
+          )
         }
       }
-      lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-          bottomSheetHidden.collect { hidden ->
-            if (hidden) {
-              setBottomSheetHidden()
-            } else {
-              setBottomSheetCollapsed()
-            }
-          }
-        }
-      }
-      lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-          currentLocation.collect { location ->
-            if (location == null) {
-              disableLocationMenus()
-            } else {
-              enableLocationMenus()
-              binding.vm?.run { updateActiveContactDistanceAndBearing(location) }
-            }
-          }
-        }
-      }
-      lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-          currentMonitoringMode.collect { updateMonitoringModeMenu() }
+    }
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.currentLocation.collect { location ->
+          location?.let { viewModel.updateActiveContactDistanceAndBearing(it) }
         }
       }
     }
@@ -393,45 +275,57 @@ class MapActivity :
     notifyOnWorkManagerInitFailure(this)
   }
 
-  private fun openContactCoordsInApp() {
-    viewModel.currentContact.value?.latLng?.apply {
-      try {
-        val builder =
-            Uri.Builder()
-                .scheme("geo")
-                .authority("")
-                .appendPath(
-                    "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}",
-                )
-        viewModel.zoomLevel?.let { builder.appendQueryParameter("z", it.roundToInt().toString()) }
-        builder.appendQueryParameter(
-            "q",
-            "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}",
-        )
-        val intent =
-            Intent(
-                Intent.ACTION_VIEW,
-                builder.build(),
-            )
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
-      } catch (_: ActivityNotFoundException) {
-        Snackbar.make(
-                binding.mapCoordinatorLayout,
-                getString(R.string.noNavigationApp),
-                Snackbar.LENGTH_SHORT,
-            )
-            .show()
-      }
-    }
-        ?: run {
-          Snackbar.make(
-                  binding.mapCoordinatorLayout,
-                  getString(R.string.contactLocationUnknown),
-                  Snackbar.LENGTH_SHORT,
+  internal fun shareContact() {
+    startActivity(
+        Intent.createChooser(
+            Intent().apply {
+              action = Intent.ACTION_SEND
+              type = "text/plain"
+              putExtra(
+                  Intent.EXTRA_TEXT,
+                  viewModel.currentContact.value?.run {
+                    getString(
+                        R.string.shareContactBody,
+                        this.displayName,
+                        this.geocodedLocation,
+                        this.latLng?.toDisplayString() ?: "",
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                            .withZone(ZoneId.systemDefault())
+                            .format(Instant.ofEpochSecond(this.locationTimestamp)),
+                    )
+                  } ?: getString(R.string.na),
               )
-              .show()
-        }
+            },
+            "Share Location",
+        ),
+    )
+  }
+
+  internal fun openContactCoordsInApp() {
+    val message =
+        viewModel.currentContact.value?.latLng?.run {
+          val builder =
+              Uri.Builder()
+                  .scheme("geo")
+                  .authority("")
+                  .appendPath(
+                      "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}",
+                  )
+          viewModel.zoomLevel?.let { builder.appendQueryParameter("z", it.roundToInt().toString()) }
+          builder.appendQueryParameter(
+              "q",
+              "${latitude.value.roundForDisplay()},${longitude.value.roundForDisplay()}",
+          )
+          try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, builder.build()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            null
+          } catch (_: ActivityNotFoundException) {
+            R.string.noNavigationApp
+          }
+        } ?: R.string.contactLocationUnknown
+    message?.let { lifecycleScope.launch { snackbarHostState.showSnackbar(getString(it)) } }
   }
 
   private val locationServicesLauncher =
@@ -459,7 +353,7 @@ class MapActivity :
    * @return indication as to whether location services are enabled. This will return false
    *   immediately if a prompt to enable to raised, even if the user says "yes" to the prompt.
    */
-  private fun checkAndRequestLocationServicesEnabled(explicitUserAction: Boolean): Boolean {
+  internal fun checkAndRequestLocationServicesEnabled(explicitUserAction: Boolean): Boolean {
     Timber.d("Check and request location services")
     return if (!requirementsChecker.isLocationServiceEnabled()) {
       Timber.d("Location Services disabled")
@@ -532,19 +426,21 @@ class MapActivity :
   private fun locationPermissionDenied(@Suppress("UNUSED_PARAMETER") code: Int) {
     Timber.d("Location Permission denied. Showing snackbar")
     preferences.userDeclinedEnableLocationPermissions = true
-    Snackbar.make(
-            binding.mapCoordinatorLayout,
-            getString(R.string.locationPermissionNotGrantedNotification),
-            Snackbar.LENGTH_LONG,
-        )
-        .setAction(getString(R.string.fixProblemLabel)) {
-          startActivity(
-              Intent(ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = "package:$packageName".toUri()
-              },
+    lifecycleScope.launch {
+      val result =
+          snackbarHostState.showSnackbar(
+              getString(R.string.locationPermissionNotGrantedNotification),
+              actionLabel = getString(R.string.fixProblemLabel),
+              duration = SnackbarDuration.Long,
           )
-        }
-        .show()
+      if (result == SnackbarResult.ActionPerformed) {
+        startActivity(
+            Intent(ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+              data = "package:$packageName".toUri()
+            },
+        )
+      }
+    }
   }
 
   /**
@@ -612,7 +508,7 @@ class MapActivity :
    * @return indication as to whether location permissions have been granted. This will return false
    *   immediately if a prompt to enable to raised, even if the user says "yes" to the prompt.
    */
-  private fun checkAndRequestLocationPermissions(
+  internal fun checkAndRequestLocationPermissions(
       explicitUserAction: Boolean,
   ): CheckPermissionsResult {
     Timber.d("Checking and requesting location permissions")
@@ -666,21 +562,12 @@ class MapActivity :
   }
 
   override fun onResume() {
-    if (supportFragmentManager.findFragmentByTag("map") == null) {
-      val mapFragment =
-          supportFragmentManager.fragmentFactory.instantiate(
-              this.classLoader,
-              MapFragment::class.java.name,
-          )
-      supportFragmentManager.commit(true) { replace(R.id.mapFragment, mapFragment, "map") }
-    }
     sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
     sensorManager?.let {
       orientationSensor = it.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
       orientationSensor?.run { Timber.d("Got a rotation vector sensor") }
     }
     super.onResume()
-    updateMonitoringModeMenu()
     viewModel.updateMyLocationStatus()
 
     if (
@@ -709,6 +596,11 @@ class MapActivity :
     }
   }
 
+  override fun onPause() {
+    sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
+    super.onPause()
+  }
+
   private fun handleIntentExtras(intent: Intent) {
     Timber.v("handleIntentExtras")
     val b = if (intent.hasExtra("_args")) intent.getBundleExtra("_args") else Bundle()
@@ -725,195 +617,6 @@ class MapActivity :
     super.onNewIntent(intent)
     service?.clearEventStackNotification()
     handleIntentExtras(intent)
-  }
-
-  override fun onCreateOptionsMenu(menu: Menu): Boolean {
-    val inflater = menuInflater
-    inflater.inflate(R.menu.activity_map, menu)
-    this.menu = menu
-    updateMonitoringModeMenu()
-    viewModel.updateMyLocationStatus()
-    return true
-  }
-
-  private fun updateMonitoringModeMenu() {
-    menu?.findItem(R.id.menu_monitoring)?.run {
-      when (preferences.monitoring) {
-        MonitoringMode.Quiet -> {
-          setIcon(R.drawable.ic_baseline_stop_36)
-          setTitle(R.string.monitoring_quiet)
-        }
-        MonitoringMode.Manual -> {
-          setIcon(R.drawable.ic_baseline_pause_36)
-          setTitle(R.string.monitoring_manual)
-        }
-        MonitoringMode.Significant -> {
-          setIcon(R.drawable.ic_baseline_play_arrow_36)
-          setTitle(R.string.monitoring_significant)
-        }
-        MonitoringMode.Move -> {
-          setIcon(R.drawable.ic_step_forward_2)
-          setTitle(R.string.monitoring_move)
-        }
-      }
-    }
-  }
-
-  override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    return when (item.itemId) {
-      R.id.menu_report -> {
-        viewModel.sendLocation()
-        true
-      }
-      android.R.id.home -> {
-        finish()
-        true
-      }
-      R.id.menu_monitoring -> {
-        MonitoringModeBottomSheetDialog().show(supportFragmentManager, "modeBottomSheetDialog")
-        true
-      }
-      else -> false
-    }
-  }
-
-  private fun disableLocationMenus() {
-    // fabMyLocation is left enabled - its icon already reflects MyLocationStatus.DISABLED via
-    // the locationIcon binding, and disabling it here made it render fully invisible rather
-    // than just dimmed, hiding the button entirely whenever there's no location fix yet.
-    menu?.run { findItem(R.id.menu_report).setEnabled(false).icon?.alpha = 128 }
-  }
-
-  private fun enableLocationMenus() {
-    menu?.run { findItem(R.id.menu_report).setEnabled(true).icon?.alpha = 255 }
-  }
-
-  override fun onLongClick(view: View): Boolean {
-    viewModel.onBottomSheetLongClick()
-    return true
-  }
-
-  @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-  override fun onAttachFragment(fragment: Fragment) {
-    super.onAttachFragment(fragment)
-    if (fragment is MapFragment<*>) {
-      fragment.setMapViewportPadding(mapViewportPadding)
-    }
-  }
-
-  private fun captureMapBaseSpacing() {
-    bottomSheetBasePadding = binding.bottomSheetLayout.paddingEdges()
-    mapFragmentBaseMargins = binding.mapFragment.marginEdges()
-    fabMapLayersBaseMargins = binding.fabMapLayersContainer.marginEdges()
-    fabMyLocationBaseMargins = binding.fabMyLocationContainer.marginEdges()
-    bottomSheetBasePeekHeight = bottomSheetBehavior?.peekHeight ?: 0
-  }
-
-  private fun updateMapLayoutForInsets(
-      bottomSheetState: Int = bottomSheetBehavior?.state ?: BottomSheetBehavior.STATE_HIDDEN,
-  ) {
-    val fabMargin = resources.getDimensionPixelSize(R.dimen.fab_margin)
-
-    binding.mapFragment.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-      topMargin = mapFragmentBaseMargins.top + systemBarInsets.top
-      leftMargin = mapFragmentBaseMargins.left
-      rightMargin = mapFragmentBaseMargins.right
-      bottomMargin = mapFragmentBaseMargins.bottom
-    }
-
-    bottomSheetBehavior?.peekHeight = bottomSheetBasePeekHeight + systemBarInsets.bottom
-    updatePersistentBottomSheetPadding(bottomSheetState)
-
-    // The wrapper carries fab_shadow_room padding on every side, so its margins are inset by
-    // that much to leave the FAB itself sitting where fabMargin says it should.
-    val shadowRoom = resources.getDimensionPixelSize(R.dimen.fab_shadow_room)
-
-    binding.fabMapLayersContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-      marginEnd = fabMapLayersBaseMargins.right + systemBarInsets.right + fabMargin - shadowRoom
-      topMargin = mapFragmentBaseMargins.top + systemBarInsets.top + fabMargin - shadowRoom
-    }
-
-    updateFabMyLocationPosition(bottomSheetState, fabMargin)
-    updateMapPaddingForBottomSheet(bottomSheetState)
-  }
-
-  private fun updatePersistentBottomSheetPadding(bottomSheetState: Int) {
-    val topPadding =
-        when (bottomSheetState) {
-          BottomSheetBehavior.STATE_EXPANDED,
-          BottomSheetBehavior.STATE_SETTLING -> bottomSheetBasePadding.top + systemBarInsets.top
-          else -> bottomSheetBasePadding.top
-        }
-    binding.bottomSheetLayout.updatePadding(
-        left = bottomSheetBasePadding.left + systemBarInsets.left,
-        top = topPadding,
-        right = bottomSheetBasePadding.right + systemBarInsets.right,
-        bottom = bottomSheetBasePadding.bottom + systemBarInsets.bottom,
-    )
-  }
-
-  private fun updateMapPaddingForBottomSheet(bottomSheetState: Int) {
-    val bottomSheetPadding =
-        when (bottomSheetState) {
-          BottomSheetBehavior.STATE_EXPANDED,
-          BottomSheetBehavior.STATE_SETTLING -> binding.bottomSheetLayout.height
-          BottomSheetBehavior.STATE_COLLAPSED -> bottomSheetBehavior?.peekHeight ?: 0
-          else -> 0
-        }
-    mapViewportPadding =
-        Insets.of(
-            systemBarInsets.left,
-            0,
-            systemBarInsets.right,
-            bottomSheetPadding.takeIf { it > 0 } ?: systemBarInsets.bottom,
-        )
-    (supportFragmentManager.findFragmentById(R.id.mapFragment) as? MapFragment<*>)
-        ?.setMapViewportPadding(mapViewportPadding)
-  }
-
-  private fun setBottomSheetExpanded() {
-    bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_EXPANDED
-    updateMapLayoutForInsets(BottomSheetBehavior.STATE_EXPANDED)
-    orientationSensor?.let {
-      sensorManager?.registerListener(viewModel.orientationSensorEventListener, it, SENSOR_DELAY_UI)
-    }
-    backPressedCallback.isEnabled = true
-  }
-
-  // BOTTOM SHEET CALLBACKS
-  override fun onClick(view: View) {
-    setBottomSheetExpanded()
-  }
-
-  private fun setBottomSheetCollapsed() {
-    bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_COLLAPSED
-    updateMapLayoutForInsets(BottomSheetBehavior.STATE_COLLAPSED)
-    sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
-    backPressedCallback.isEnabled = true
-  }
-
-  private fun setBottomSheetHidden() {
-    bottomSheetBehavior!!.state = BottomSheetBehavior.STATE_HIDDEN
-    updateMapLayoutForInsets(BottomSheetBehavior.STATE_HIDDEN)
-    menu?.run { close() }
-    sensorManager?.unregisterListener(viewModel.orientationSensorEventListener)
-    backPressedCallback.isEnabled = false
-  }
-
-  private fun updateFabMyLocationPosition(bottomSheetState: Int, fabMargin: Int) {
-    val shadowRoom = resources.getDimensionPixelSize(R.dimen.fab_shadow_room)
-    val computedBottomMargin =
-        fabMyLocationBaseMargins.bottom + fabMargin - shadowRoom +
-            when (bottomSheetState) {
-              BottomSheetBehavior.STATE_COLLAPSED -> {
-                bottomSheetBehavior?.peekHeight ?: 0
-              }
-              else -> systemBarInsets.bottom
-            }
-    binding.fabMyLocationContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-      marginEnd = fabMyLocationBaseMargins.right + systemBarInsets.right + fabMargin - shadowRoom
-      bottomMargin = computedBottomMargin
-    }
   }
 
   override fun onStart() {
@@ -934,56 +637,5 @@ class MapActivity :
     const val BUNDLE_KEY_CONTACT_ID = "BUNDLE_KEY_CONTACT_ID"
     const val IMPLICIT_LOCATION_PERMISSION_REQUEST = 1
     const val EXPLICIT_LOCATION_PERMISSION_REQUEST = 2
-
-    @JvmStatic
-    @BindingAdapter("locationIcon")
-    fun FloatingActionButton.setIcon(status: MyLocationStatus) {
-      val tint =
-          when (status) {
-            MyLocationStatus.FOLLOWING ->
-                resources.getColor(R.color.fabMyLocationForegroundActiveTint, null)
-            else -> resources.getColor(R.color.fabMyLocationForegroundInActiveTint, null)
-          }
-      when (status) {
-        MyLocationStatus.DISABLED -> setImageResource(R.drawable.ic_baseline_location_disabled_24)
-        MyLocationStatus.AVAILABLE -> setImageResource(R.drawable.ic_baseline_location_searching_24)
-        MyLocationStatus.FOLLOWING -> setImageResource(R.drawable.ic_baseline_my_location_24)
-      }
-      ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(tint))
-    }
   }
-}
-
-private fun View.paddingEdges() = Edges(paddingLeft, paddingTop, paddingRight, paddingBottom)
-
-private fun View.marginEdges(): Edges =
-    (layoutParams as ViewGroup.MarginLayoutParams).run {
-      Edges(leftMargin, topMargin, rightMargin, bottomMargin)
-    }
-
-internal fun BottomSheetDialogFragment.insetAwareMapBottomSheetContent(content: View): View {
-  val scrollView =
-      NestedScrollView(content.context).apply {
-        clipToPadding = false
-        isFillViewport = false
-        addView(
-            content,
-            ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ),
-        )
-      }
-  val basePadding = scrollView.paddingEdges()
-  ViewCompat.setOnApplyWindowInsetsListener(scrollView) { view, windowInsets ->
-    val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-    view.updatePadding(
-        left = basePadding.left + insets.left,
-        top = basePadding.top,
-        right = basePadding.right + insets.right,
-        bottom = basePadding.bottom + insets.bottom,
-    )
-    windowInsets
-  }
-  return scrollView
 }

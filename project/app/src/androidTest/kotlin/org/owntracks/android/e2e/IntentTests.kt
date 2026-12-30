@@ -4,21 +4,17 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions
-import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.packets.mqtt.MQTTPublish
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.owntracks.android.R
 import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.BackgroundService
 import org.owntracks.android.support.receiver.ExternalIntentReceiver
 import org.owntracks.android.testutils.JustThisTestPlease
@@ -26,9 +22,7 @@ import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.TestWithAnMQTTBroker
 import org.owntracks.android.testutils.TestWithAnMQTTBrokerImpl
 import org.owntracks.android.testutils.di.setLocation
-import org.owntracks.android.testutils.matchers.withActionIconDrawable
 import org.owntracks.android.testutils.use
-import org.owntracks.android.testutils.waitAndClickWithMinVisibility
 import org.owntracks.android.ui.map.MapActivity
 import timber.log.Timber
 
@@ -46,11 +40,10 @@ class IntentTests :
     }
 
     waitUntilActivityVisible()
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    selectMonitoringMode(MonitoringMode.Move)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
-    mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }
+    mockLocationIdlingResource.use(15.seconds) { clickOnMyLocation() }
 
     packetReceivedIdlingResource.latch("\"t\":\"u\"")
     ContextCompat.startForegroundService(
@@ -88,12 +81,7 @@ class IntentTests :
         },
     )
 
-    onView(ViewMatchers.withId(R.id.menu_monitoring))
-        .check(
-            ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_pause_36),
-            ),
-        )
+    assertMonitoringMode(MonitoringMode.Manual)
   }
 
   @Test
@@ -110,12 +98,7 @@ class IntentTests :
         },
     )
 
-    onView(ViewMatchers.withId(R.id.menu_monitoring))
-        .check(
-            ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_stop_36),
-            ),
-        )
+    assertMonitoringMode(MonitoringMode.Quiet)
   }
 
   @Test
@@ -141,12 +124,7 @@ class IntentTests :
     // Allow time for broadcast delivery → receiver → service → UI update
     Thread.sleep(500)
 
-    onView(ViewMatchers.withId(R.id.menu_monitoring))
-        .check(
-            ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_pause_36),
-            ),
-        )
+    assertMonitoringMode(MonitoringMode.Manual)
   }
 
   @Test
@@ -170,12 +148,7 @@ class IntentTests :
     Thread.sleep(500)
 
     // Monitoring should remain Quiet (stop icon) — wrong key rejected
-    onView(ViewMatchers.withId(R.id.menu_monitoring))
-        .check(
-            ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_stop_36),
-            ),
-        )
+    assertMonitoringMode(MonitoringMode.Quiet)
   }
 
   @Test
@@ -195,12 +168,7 @@ class IntentTests :
     Thread.sleep(500)
 
     // Monitoring should remain Quiet (stop icon)
-    onView(ViewMatchers.withId(R.id.menu_monitoring))
-        .check(
-            ViewAssertions.matches(
-                withActionIconDrawable(R.drawable.ic_baseline_stop_36),
-            ),
-        )
+    assertMonitoringMode(MonitoringMode.Quiet)
   }
 
   @Test
@@ -216,11 +184,10 @@ class IntentTests :
             ?: throw IllegalStateException("intentAuthKey not set")
 
     waitUntilActivityVisible()
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    selectMonitoringMode(MonitoringMode.Move)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
-    mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }
+    mockLocationIdlingResource.use(15.seconds) { clickOnMyLocation() }
 
     packetReceivedIdlingResource.latch("\"t\":\"u\"")
     app.sendBroadcast(
@@ -251,11 +218,10 @@ class IntentTests :
     }
 
     waitUntilActivityVisible()
-    clickOn(R.id.menu_monitoring)
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    selectMonitoringMode(MonitoringMode.Move)
     mockLocationProviderClient.setLocation(51.0, 1.0)
 
-    mockLocationIdlingResource.use(15.seconds) { clickOn(R.id.fabMyLocation) }
+    mockLocationIdlingResource.use(15.seconds) { clickOnMyLocation() }
 
     val packetsBeforeBroadcast = mqttPacketsReceived.size
 

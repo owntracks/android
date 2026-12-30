@@ -332,6 +332,7 @@ To allow this, please enable Location in the device settings."</string>
     <string name="requestLocationSent">"Request location command sent to %s"</string>
     <string name="save">"Save"</string>
     <string name="select">"Select"</string>
+    <string name="shareContact">"Share"</string>
     <string name="shareContactBody">"%1$s last location: %2$s (%3$s) at %4$s"</string>
     <string name="statusJustNow">"Just now"</string>
     <string name="statusSectionPermissions">"Permissions"</string>
@@ -432,5 +433,4 @@ Please check the logs for more details."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Open Application Settings"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialization Error"</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
-    <string name="navigation_drawer_close">Close navigation drawer</string>
 </resources>

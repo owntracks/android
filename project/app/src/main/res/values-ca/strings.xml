@@ -142,7 +142,6 @@ Per permetre-ho, activeu la ubicació a la configuració del dispositiu."</strin
     <string name="monitoringModeDialogSignificantTitle">"Canvis significatius"</string>
     <string name="monitoringModeDialogTitle">"Mode de seguiment"</string>
     <string name="na">"No disponible"</string>
-    <string name="navigation_drawer_close">"Tanca el calaix de navegació"</string>
     <string name="navigation_drawer_open">"Obre el calaix de navegació"</string>
     <string name="next">"Següent"</string>
     <string name="noBrowserInstalled">"Cap navegador adequat instal·lat"</string>

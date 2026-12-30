@@ -136,7 +136,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="monitoringModeDialogSignificantTitle">"Significant Changes"</string>
     <string name="monitoringModeDialogTitle">"Monitoring Mode"</string>
     <string name="na">"Not available"</string>
-    <string name="navigation_drawer_close">"Close navigation drawer"</string>
     <string name="navigation_drawer_open">"Open navigation drawer"</string>
     <string name="next">"Next"</string>
     <string name="noBrowserInstalled">"No suitable browser installed"</string>

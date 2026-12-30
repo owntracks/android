@@ -19,8 +19,16 @@ enum class MapLayerStyle {
   }
 }
 
-val mapLayerSelectorButtonsToStyles =
-    mapOf(
-        R.id.fabMapLayerOpenStreetMap to MapLayerStyle.OpenStreetMapNormal,
-        R.id.fabMapLayerOpenStreetMapWikimedia to MapLayerStyle.OpenStreetMapWikimedia,
+val mapLayerOptions =
+    listOf(
+        MapLayerOption(
+            MapLayerStyle.OpenStreetMapNormal,
+            R.drawable.ic_osm_logo_simple,
+            R.string.mapLayerOpenStreetMapLabel,
+        ),
+        MapLayerOption(
+            MapLayerStyle.OpenStreetMapWikimedia,
+            R.drawable.ic_wikimedia_logo,
+            R.string.mapLayerOpenStreetMapWikimediaLabel,
+        ),
     )
