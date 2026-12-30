@@ -92,7 +92,6 @@
     <string name="mapLayerOpenStreetMapWikimediaLabel">"위키미디어 공용"</string>
     <string name="menuClear">"클리어"</string>
     <string name="menuContactNavigate">"네비게이션"</string>
-    <string name="mode_heading">"모드"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"수동 모니터링 모드"</string>

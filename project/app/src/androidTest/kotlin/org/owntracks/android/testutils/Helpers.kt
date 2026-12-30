@@ -15,8 +15,18 @@ import android.view.View
 import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.IdlingPolicies
@@ -26,11 +36,8 @@ import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions
-import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
@@ -38,8 +45,6 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaDialogInteractions.clickDialogNegativeButton
-import com.adevinta.android.barista.interaction.BaristaDialogInteractions.clickDialogPositiveButton
-import com.adevinta.android.barista.interaction.BaristaEditTextInteractions.writeTo
 import com.adevinta.android.barista.interaction.PermissionGranter
 import java.io.BufferedInputStream
 import java.io.FileInputStream
@@ -57,38 +62,37 @@ import org.hamcrest.CoreMatchers.not
 import org.hamcrest.Matcher
 import org.owntracks.android.R
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.ui.preferences.PreferenceTestTags
 import timber.log.Timber
 
-fun scrollToPreferenceWithText(textResource: Int) {
-  onView(withId(androidx.preference.R.id.recycler_view))
-      .perform(
-          RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
-              hasDescendant(withText(textResource)),
-              ViewActions.scrollTo(),
-          ),
-      )
+/** The row of a preference with this title, scrolled to on the preferences screen showing. */
+fun ComposeTestRule.preference(@StringRes title: Int): SemanticsNodeInteraction {
+  val text = getInstrumentation().targetContext.getString(title)
+  val row =
+      hasText(text) and hasClickAction() and hasAnyAncestor(hasTestTag(PreferenceTestTags.LIST))
+  onNodeWithTag(PreferenceTestTags.LIST).performScrollToNode(row)
+  return onNode(row)
 }
 
-fun clickOnPreference(textResource: Int) {
-  onView(withId(androidx.preference.R.id.recycler_view))
-      .perform(
-          RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
-              hasDescendant(withText(textResource)),
-              click(),
-          ),
-      )
+fun ComposeTestRule.clickOnPreference(@StringRes title: Int) {
+  preference(title).performClick()
 }
 
-fun writeToPreference(textResource: Int, value: String) {
-  onView(withId(androidx.preference.R.id.recycler_view))
-      .perform(
-          RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
-              hasDescendant(withText(textResource)),
-              click(),
-          ),
+/** Chooses an option in the dialog showing, such as a list preference's. */
+fun ComposeTestRule.clickOnDialogOption(text: String) {
+  onNode(hasText(text) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+}
+
+/** Edits a text preference: opens its dialog, replaces its text, and saves it. */
+fun ComposeTestRule.writeToPreference(@StringRes title: Int, value: String) {
+  clickOnPreference(title)
+  onNodeWithTag(PreferenceTestTags.TEXT_FIELD).performTextReplacement(value)
+  onNode(
+          hasText(getInstrumentation().targetContext.getString(android.R.string.ok)) and
+              hasAnyAncestor(isDialog()),
       )
-  writeTo(android.R.id.edit, value)
-  clickDialogPositiveButton()
+      .performClick()
+  waitForIdle()
 }
 
 fun getPreferences(): SharedPreferences =

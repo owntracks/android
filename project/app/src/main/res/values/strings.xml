@@ -139,7 +139,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="menuClear">"Clear"</string>
     <string name="menuContactNavigate">"Navigate"</string>
     <string name="menuContactRequestLocation">"Request Location"</string>
-    <string name="mode_heading">"Mode"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Manual monitoring mode"</string>
@@ -183,7 +182,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesAllowIntentControl">"Allow intent control"</string>
     <string name="preferencesAllowIntentControlSummary">"Allow external apps (e.g. Tasker) to trigger location publishes and change monitoring mode via intents. Make sure to send the intent auth key (below) in the intent extra data."</string>
     <string name="preferencesIntentAuthKey">"Intent auth key"</string>
-    <string name="preferencesIntentAuthKeySummary">"Include this value in the intent extras of apps you want to allow intent control"</string>
     <string name="intentAuthKeyCopied">"Intent auth key copied to clipboard"</string>
     <string name="preferencesAllowConfigurationByURIAndConfigFile">"Allow external configuration"</string>
     <string name="preferencesAllowConfigurationByURIAndConfigFileSummary">"Allow loading configuration from owntracks: scheme URIs and config files"</string>
@@ -291,6 +289,7 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesNotificationPermissionRequestSummary">"Tap here to request notification permission"</string>
     <string name="preferencesNotificationPermissionRequest">"Notification permission disabled"</string>
     <string name="preferencesNotSet">"Not set"</string>
+    <string name="preferencesNumberValidationError">"Must be a whole number"</string>
     <string name="preferencesOpencageGeocoderApiKey">"OpenCage API Key"</string>
     <string name="preferencesOpencageGeocoderApiKeyDialog">"If set OpenCage is used to resolve location adresses instead of Google. Requires restart."</string>
     <string name="preferencesOpencageGeocoderApiKeySummary">"API key for OpenCage Reverse Geocoder"</string>

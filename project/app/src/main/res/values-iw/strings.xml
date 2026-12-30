@@ -98,7 +98,6 @@
     <string name="mapLayerOpenStreetMapWikimediaLabel">"ויקימדיה"</string>
     <string name="menuClear">"נקה"</string>
     <string name="menuContactNavigate">"נווט"</string>
-    <string name="mode_heading">"מצב"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"מצב ניטור ידני"</string>

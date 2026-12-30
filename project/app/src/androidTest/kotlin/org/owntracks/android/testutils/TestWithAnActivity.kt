@@ -3,7 +3,9 @@ package org.owntracks.android.testutils
 import android.app.Activity
 import android.content.Intent
 import androidx.annotation.StringRes
-import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -48,7 +50,6 @@ import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.rules.ScreenshotTakingOnTestEndRule
 import org.owntracks.android.ui.map.MapActivity
-import org.owntracks.android.ui.preferences.PreferencesActivity
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import shark.AndroidReferenceMatchers
 import timber.log.Timber
@@ -240,13 +241,12 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
   }
 
   /**
-   * Opens the navigation drawer: with Espresso on the View screens (map and preferences), where
-   * it's in a DrawerLayout, and through Compose on the rest.
+   * Opens the navigation drawer: with Espresso on the map, the one View screen, where it's in a
+   * DrawerLayout, and through Compose on the rest.
    */
   fun openNavigationDrawer() {
     when (getCurrentActivity()) {
-      is MapActivity,
-      is PreferencesActivity -> openDrawer()
+      is MapActivity -> openDrawer()
       else ->
           composeRule
               .onNodeWithContentDescription(
@@ -262,10 +262,14 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
     composeRule.waitForIdle()
   }
 
-  /** The navigation drawer item titled [title], told apart from a screen title by its click. */
+  /**
+   * The navigation drawer item titled [title], told apart from a screen title or a preference of
+   * the same name by being a tab.
+   */
   fun drawerItem(@StringRes title: Int) =
       composeRule.onNode(
-          hasText(getInstrumentation().targetContext.getString(title)) and hasClickAction(),
+          hasText(getInstrumentation().targetContext.getString(title)) and
+              SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab),
       )
 
   fun navigateViaDrawer(@StringRes title: Int) {

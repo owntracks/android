@@ -2,20 +2,21 @@ package org.owntracks.android.ui.map
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import com.adevinta.android.barista.assertion.BaristaDrawerAssertions.assertDrawerIsClosed
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
+import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
 import org.owntracks.android.R
 import org.owntracks.android.testutils.TestWithAnActivity
 import org.owntracks.android.testutils.addWaypoint
+import org.owntracks.android.testutils.clickOnDialogOption
+import org.owntracks.android.testutils.clickOnPreference
 import org.owntracks.android.testutils.di.setLocation
 import org.owntracks.android.testutils.grantMapActivityPermissions
 import org.owntracks.android.testutils.matchers.withActionIconDrawable
@@ -108,9 +109,9 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
 
     clickOnDrawerItem(R.string.title_activity_preferences)
 
-    clickOn(R.string.preferencesTheme)
+    composeRule.clickOnPreference(R.string.preferencesTheme)
 
-    clickOn("Always in dark theme")
+    composeRule.clickOnDialogOption("Always in dark theme")
 
     navigateViaDrawer(R.string.title_activity_map)
     assertDisplayed(R.id.mapCoordinatorLayout)
@@ -131,8 +132,10 @@ class CommonMapActivityTests : TestWithAnActivity<MapActivity>(false) {
     composeRule.addWaypoint("testwaypoint", "51.0", "0", "250")
 
     navigateViaDrawer(R.string.title_activity_preferences)
-    clickOn(R.string.title_activity_map)
-    composeRule.onNodeWithText(app.getString(R.string.preferencesShowWaypointsOnMap)).performClick()
+    composeRule.clickOnPreference(R.string.preferencesMap)
+    composeRule.clickOnPreference(R.string.preferencesShowWaypointsOnMap)
+    // The drawer is on the top-level preferences
+    clickBack()
     navigateViaDrawer(R.string.title_activity_map)
     assertDisplayed(R.id.mapCoordinatorLayout)
   }

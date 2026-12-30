@@ -110,7 +110,6 @@ Para permitir esto, por favor habilite la Ubicación en la configuración del di
     <string name="menuClear">"Borrar"</string>
     <string name="menuContactNavigate">"Navegar"</string>
     <string name="menuContactRequestLocation">"Solicitar ubicación"</string>
-    <string name="mode_heading">"Modo"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Modo manual"</string>

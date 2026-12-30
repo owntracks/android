@@ -109,7 +109,6 @@
     <string name="mapLayerOpenStreetMapWikimediaLabel">"维基媒体"</string>
     <string name="menuClear">"清除"</string>
     <string name="menuContactNavigate">"导航"</string>
-    <string name="mode_heading">"模式"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"手动监控模式"</string>

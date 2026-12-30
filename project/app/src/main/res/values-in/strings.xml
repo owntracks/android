@@ -99,7 +99,6 @@ Untuk memperbolehkannya, silakan aktifkan Lokasi dalam pengaturan perangkat."</s
     <string name="mapLayerOpenStreetMapWikimediaLabel">"Wikimedia"</string>
     <string name="menuClear">"Hapus"</string>
     <string name="menuContactNavigate">"Navigasi"</string>
-    <string name="mode_heading">"Mode"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Mode pemantauan manual"</string>

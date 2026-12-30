@@ -97,7 +97,6 @@
     <string name="menuClear">"Limpar"</string>
     <string name="menuContactNavigate">"Navegar"</string>
     <string name="menuContactRequestLocation">"Solicitar Localização"</string>
-    <string name="mode_heading">"Modo"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Modo de atualização manual"</string>
