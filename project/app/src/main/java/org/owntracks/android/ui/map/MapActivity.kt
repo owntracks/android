@@ -373,6 +373,7 @@ class MapActivity :
               disableLocationMenus()
             } else {
               enableLocationMenus()
+              centerOnFirstLocationIfAwaited(location)
               binding.vm?.run { updateActiveContactDistanceAndBearing(location) }
             }
           }
