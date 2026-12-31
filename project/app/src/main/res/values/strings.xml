@@ -433,4 +433,34 @@ Please check the logs for more details."</string>
     <string name="workmanagerInitializationErrorDialogOpenSettingsLabel">"Open Application Settings"</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialization Error"</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
+    <!-- Tours -->
+    <string name="title_activity_tours">"Tours"</string>
+    <string name="toursExplanation">"A tour shares where this device is between two times, on a map, with anyone you give its link to. Your server makes them: the OwnTracks Recorder does, for one."</string>
+    <string name="toursEmpty">"No tours yet"</string>
+    <string name="toursAsking">"Asking your server for this device's tours…"</string>
+    <string name="toursNotListed">"Your server hasn't listed this device's tours"</string>
+    <string name="toursNoReply">"No reply from your server. Tours need one that makes them, such as the OwnTracks Recorder."</string>
+    <string name="toursRetry">"Try again"</string>
+    <string name="toursRefresh">"Refresh"</string>
+    <string name="toursNew">"New tour"</string>
+    <string name="toursCreate">"Create"</string>
+    <string name="toursStarts">"Starts"</string>
+    <string name="toursEnds">"Ends"</string>
+    <string name="toursEndsBeforeStart">"It has to end after it starts"</string>
+    <string name="toursForAnHour">"An hour"</string>
+    <string name="toursForADay">"A day"</string>
+    <string name="toursForAWeek">"A week"</string>
+    <string name="toursCreated">"Tour created"</string>
+    <string name="toursCreationFailed">"Your server couldn't make the tour: %1$s"</string>
+    <string name="toursCreationFailedNoReason">"Your server couldn't make the tour"</string>
+    <string name="toursOpen">"Open"</string>
+    <string name="toursCopyLink">"Copy link"</string>
+    <string name="toursLinkCopied">"Link copied"</string>
+    <string name="toursDeleteTitle">"Delete this tour?"</string>
+    <string name="toursDeleteMessage">"Its link will stop working."</string>
+    <string name="toursUntitled">"Untitled tour"</string>
+    <string name="toursNow">"Now"</string>
+    <string name="toursUpcoming">"Upcoming"</string>
+    <string name="toursEnded">"Ended"</string>
+    <string name="toursMoreOptions">"More options for %1$s"</string>
 </resources>

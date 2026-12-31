@@ -17,7 +17,10 @@ enum class CommandAction(val value: String) {
   CLEAR_WAYPOINTS("clearWaypoints"),
   SET_CONFIGURATION("setConfiguration"),
   WAYPOINTS("waypoints"),
-  STATUS("status");
+  STATUS("status"),
+
+  /** A server's reply to one of this device's requests, such as for a tour. */
+  RESPONSE("response");
 
   object CommandActionSerializer : KSerializer<CommandAction> {
     override val descriptor: SerialDescriptor =

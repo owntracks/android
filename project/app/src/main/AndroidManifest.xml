@@ -87,6 +87,10 @@
             android:label="@string/title_activity_waypoints"
             android:launchMode="singleTop" />
         <activity
+            android:name=".ui.tours.ToursActivity"
+            android:label="@string/title_activity_tours"
+            android:launchMode="singleTop" />
+        <activity
             android:name=".ui.waypoint.WaypointActivity"
             android:label="@string/title_activity_waypoint"
             android:launchMode="singleTop">

@@ -23,6 +23,7 @@ import org.owntracks.android.model.messages.MessageEncrypted
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.model.messages.MessageLocationDeserializer
 import org.owntracks.android.model.messages.MessageLwt
+import org.owntracks.android.model.messages.MessageRequest
 import org.owntracks.android.model.messages.MessageStatus
 import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.model.messages.MessageUnknown
@@ -45,6 +46,7 @@ class Parser @Inject constructor(private val encryptionProvider: EncryptionProvi
       subclass(MessageEncrypted::class)
       subclass(MessageLocation::class, MessageLocationDeserializer)
       subclass(MessageLwt::class)
+      subclass(MessageRequest::class)
       subclass(MessageStatus::class)
       subclass(MessageTransition::class)
       subclass(MessageWaypoint::class)

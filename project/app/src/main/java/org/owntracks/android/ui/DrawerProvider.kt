@@ -15,6 +15,7 @@ import org.owntracks.android.ui.map.MapActivity
 import org.owntracks.android.ui.preferences.PreferencesActivity
 import org.owntracks.android.ui.preferences.about.AboutActivity
 import org.owntracks.android.ui.status.StatusActivity
+import org.owntracks.android.ui.tours.ToursActivity
 import org.owntracks.android.ui.waypoints.WaypointsActivity
 
 @ActivityScoped
@@ -29,6 +30,7 @@ constructor(@ActivityContext activity: Context?, private val scheduler: Schedule
       DrawerDestination.MAP -> navigateToActivity(MapActivity::class.java)
       DrawerDestination.CONTACTS -> navigateToActivity(ContactsActivity::class.java)
       DrawerDestination.WAYPOINTS -> navigateToActivity(WaypointsActivity::class.java)
+      DrawerDestination.TOURS -> navigateToActivity(ToursActivity::class.java)
       DrawerDestination.STATUS -> navigateToActivity(StatusActivity::class.java)
       DrawerDestination.PREFERENCES -> navigateToActivity(PreferencesActivity::class.java)
       DrawerDestination.ABOUT -> navigateToActivity(AboutActivity::class.java)

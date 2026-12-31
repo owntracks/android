@@ -17,6 +17,13 @@ class MessageCmd(@Transient private val messageWithId: MessageWithId = MessageWi
   var waypoints: MessageWaypoints? = null
   var configuration: MessageConfiguration? = null
 
+  // For a RESPONSE: which request it answers, and the answer
+  var request: String? = null
+  var status: Int? = null
+  var tour: Tour? = null
+  var tours: List<Tour>? = null
+  var error: String? = null
+
   override fun isValidMessage(): Boolean {
     return super.isValidMessage() && action != null
   }

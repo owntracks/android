@@ -25,6 +25,7 @@ enum class DrawerDestination(
       R.drawable.ic_baseline_adjust_24,
       false,
   ),
+  TOURS(R.string.title_activity_tours, R.drawable.baseline_share_location_24, false),
   STATUS(R.string.title_activity_status, R.drawable.ic_baseline_beenhere_24, true),
   PREFERENCES(
       R.string.title_activity_preferences,
