@@ -233,7 +233,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
             location?.run {
               if (lastLocation == null || lastLocation!!.time < location.time) {
                 lastLocation = location
-                Timber.v("New published location: $location. Doing a geocode reverse")
+                Timber.v("New published location: $location")
                 geocoderProvider.resolve(location.toLatLng(), this@BackgroundService)
               }
             }
