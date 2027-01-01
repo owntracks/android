@@ -41,7 +41,12 @@ class AsyncPingSender(private val scope: CoroutineScope) : MqttPingSender {
       delay(delayInMilliseconds)
       Timber.v("Sending keepalive")
       try {
-        comms.checkForActivity()?.waitForCompletion() ?: Timber.d("MQTT keepalive token was null")
+        // Send the PINGREQ and return. The *next* checkForActivity detects an unanswered
+        // ping (CLIENT_TIMEOUT) and shuts the connection down, firing connectionLost.
+        // Never waitForCompletion() here: on a dead link it never returns, and its
+        // uninterruptible wait permanently loses one of Dispatchers.Default's
+        // CPU-count threads - a few unanswered pings exhaust the pool entirely.
+        comms.checkForActivity()
       } catch (e: Exception) {
         Timber.w(e, "Unable to send MQTT ping")
       }
