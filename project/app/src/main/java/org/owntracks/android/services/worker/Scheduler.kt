@@ -36,29 +36,39 @@ constructor(
       Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
   private val workManager = WorkManager.getInstance(context)
 
-  /** Used by the background service to periodically ping a location */
+  /**
+   * Used by the background service to periodically ping a location.
+   *
+   * The service calls this every time it starts. WorkManager runs a newly-enqueued periodic job
+   * straight away, so [ExistingPeriodicWorkPolicy.UPDATE] is needed to keep the current schedule
+   * rather than ping and restart the interval on each call. It still applies a changed interval.
+   */
   fun scheduleLocationPing() {
-    val pingWorkRequest: WorkRequest =
+    val pingWorkRequest =
         PeriodicWorkRequest.Builder(
                 SendLocationPingWorker::class.java,
                 preferences.ping.toLong(),
                 TimeUnit.MINUTES,
             )
-            .addTag(PERIODIC_TASK_SEND_LOCATION_PING)
             .setConstraints(anyNetworkConstraint)
             .build()
     Timber.d(
         "WorkManager queue task $PERIODIC_TASK_SEND_LOCATION_PING as ${pingWorkRequest.id} " +
             "with interval ${preferences.ping} minutes",
     )
+    // Versions up to 2.6.0 enqueued the ping with this tag and no unique name
     workManager.cancelAllWorkByTag(PERIODIC_TASK_SEND_LOCATION_PING)
-    workManager.enqueue(pingWorkRequest)
+    workManager.enqueueUniquePeriodicWork(
+        PERIODIC_TASK_SEND_LOCATION_PING,
+        ExistingPeriodicWorkPolicy.UPDATE,
+        pingWorkRequest,
+    )
   }
 
   /** Cancels all WorkManager tasks. Called on app exit */
   fun cancelAllTasks() {
     cancelMqttTasks()
-    workManager.cancelAllWorkByTag(PERIODIC_TASK_SEND_LOCATION_PING)
+    workManager.cancelUniqueWork(PERIODIC_TASK_SEND_LOCATION_PING)
   }
 
   /**
@@ -196,7 +206,6 @@ constructor(
 
   override fun onPreferenceChanged(properties: Set<String>) {
     if (properties.contains(Preferences::ping.name)) {
-      workManager.cancelAllWorkByTag(PERIODIC_TASK_SEND_LOCATION_PING)
       scheduleLocationPing()
     }
   }
