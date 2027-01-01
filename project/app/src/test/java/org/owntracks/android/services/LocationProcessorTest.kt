@@ -569,4 +569,60 @@ class LocationProcessorTest {
         assertEquals(MessageLocation.ReportType.USER, locations.single().trigger)
         assertEquals(listOf("Home"), locations.single().inregions)
       }
+
+  private suspend fun TestScope.publishConcurrently(
+      vararg updates: Pair<Long, MessageLocation.ReportType>,
+      locationRepo: LocationRepo = LocationRepo(),
+  ): List<MessageLocation> {
+    val queuedMessages = mutableListOf<MessageBase>()
+    val locationProcessor =
+        buildSoftwareGeofenceLocationProcessor(
+            queuedMessages = queuedMessages,
+            waypointsRepo = CopyingWaypointsRepo(emptyList()),
+            locationRepo = locationRepo,
+        )
+    updates
+        .map { (timeMillis, reportType) ->
+          val fix = mockFix(timeMillis = timeMillis, distanceMeters = 0f)
+          launch { locationProcessor.onLocationChanged(fix, reportType) }
+        }
+        .forEach { it.join() }
+    return queuedMessages.filterIsInstance<MessageLocation>()
+  }
+
+  @Test
+  fun `the same fix delivered twice concurrently is only published once`() = runTest {
+    val published =
+        publishConcurrently(
+            1_000_000L to MessageLocation.ReportType.DEFAULT,
+            1_000_000L to MessageLocation.ReportType.DEFAULT,
+        )
+    assertEquals(1, published.size)
+  }
+
+  @Test
+  fun `an older fix arriving while a newer one is being published is dropped`() = runTest {
+    val locationRepo = LocationRepo()
+    val published =
+        publishConcurrently(
+            1_001_000L to MessageLocation.ReportType.DEFAULT,
+            1_000_000L to MessageLocation.ReportType.DEFAULT,
+            locationRepo = locationRepo,
+        )
+    assertEquals(1, published.size)
+    assertEquals(1_001_000L, locationRepo.currentLocationTime)
+  }
+
+  @Test
+  fun `a user report of a fix that is already being published is still sent`() = runTest {
+    val published =
+        publishConcurrently(
+            1_000_000L to MessageLocation.ReportType.DEFAULT,
+            1_000_000L to MessageLocation.ReportType.USER,
+        )
+    assertEquals(
+        listOf(MessageLocation.ReportType.DEFAULT, MessageLocation.ReportType.USER),
+        published.map { it.trigger },
+    )
+  }
 }
