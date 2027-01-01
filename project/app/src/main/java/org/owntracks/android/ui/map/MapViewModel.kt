@@ -218,6 +218,9 @@ constructor(
   val enableMapRotation: Boolean
     get() = preferences.enableMapRotation
 
+  val osmTileScaleFactor: Float
+    get() = preferences.osmTileScaleFactor
+
   private val preferenceChangeListener =
       object : Preferences.OnPreferenceChangeListener {
         override fun onPreferenceChanged(properties: Set<String>) {

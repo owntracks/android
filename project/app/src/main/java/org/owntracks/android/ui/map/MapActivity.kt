@@ -36,7 +36,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.EntryPointAccessors
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -179,10 +178,6 @@ class MapActivity :
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
-    EntryPointAccessors.fromActivity(this, MapActivityEntryPoint::class.java).let {
-      supportFragmentManager.fragmentFactory = it.fragmentFactory
-    }
-
     super.onCreate(savedInstanceState)
 
     if (!preferences.setupCompleted) {

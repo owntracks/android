@@ -1,6 +1,6 @@
 package org.owntracks.android.ui.map
 
-import org.owntracks.android.ui.map.osm.OSMMapFragment
+import org.owntracks.android.ui.map.osm.OsmMap
 
 internal const val GOOGLE_MIN_ZOOM_LEVEL: Double = 1.0
 internal const val GOOGLE_MAX_ZOOM_LEVEL: Double = 20.0
@@ -23,7 +23,7 @@ internal fun convertBetweenStandardRotationAndBearing(input: Float): Float = -in
  */
 internal fun convertStandardZoomToGoogleZoom(inputZoom: Double): Double =
     linearConversion(
-        OSMMapFragment.MIN_ZOOM_LEVEL..OSMMapFragment.MAX_ZOOM_LEVEL,
+        OsmMap.MIN_ZOOM_LEVEL..OsmMap.MAX_ZOOM_LEVEL,
         GOOGLE_MIN_ZOOM_LEVEL..GOOGLE_MAX_ZOOM_LEVEL,
         inputZoom,
     )
@@ -37,7 +37,7 @@ internal fun convertStandardZoomToGoogleZoom(inputZoom: Double): Double =
 internal fun convertGoogleZoomToStandardZoom(inputZoom: Double): Double =
     linearConversion(
         GOOGLE_MIN_ZOOM_LEVEL..GOOGLE_MAX_ZOOM_LEVEL,
-        OSMMapFragment.MIN_ZOOM_LEVEL..OSMMapFragment.MAX_ZOOM_LEVEL,
+        OsmMap.MIN_ZOOM_LEVEL..OsmMap.MAX_ZOOM_LEVEL,
         inputZoom,
     )
 
