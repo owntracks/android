@@ -22,20 +22,14 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresPermission
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.graphics.Insets
 import androidx.core.net.toUri
-import androidx.fragment.compose.AndroidFragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -231,20 +225,9 @@ class MapActivity :
                   ?.let { contactImages.getBitmapFromCache(it).asImageBitmap() }
             },
         ) { viewportPadding ->
-          val density = LocalDensity.current
-          val layoutDirection = LocalLayoutDirection.current
-          val padding =
-              with(density) {
-                Insets.of(
-                    viewportPadding.calculateStartPadding(layoutDirection).roundToPx(),
-                    viewportPadding.calculateTopPadding().roundToPx(),
-                    viewportPadding.calculateEndPadding(layoutDirection).roundToPx(),
-                    viewportPadding.calculateBottomPadding().roundToPx(),
-                )
-              }
-          // A new map for a new provider: the factory gives the one the preferences say
+          // A new map for a new provider
           key(mapLayerStyle.name.startsWith("OpenStreetMap")) {
-            AndroidFragment(MapFragment::class.java) { it.setMapViewportPadding(padding) }
+            MapLayer(viewModel, mapLayerStyle, viewportPadding)
           }
         }
       }
@@ -325,7 +308,7 @@ class MapActivity :
             R.string.noNavigationApp
           }
         } ?: R.string.contactLocationUnknown
-    message?.let { lifecycleScope.launch { snackbarHostState.showSnackbar(getString(it)) } }
+    message.let { lifecycleScope.launch { snackbarHostState.showSnackbar(getString(it)) } }
   }
 
   private val locationServicesLauncher =
@@ -420,8 +403,9 @@ class MapActivity :
   }
 
   /**
-   * User has declined to enable location permissions. [Snackbar] the user with the option of trying
-   * again (in case they didn't mean to).
+   * User has declined to enable location permissions.
+   * [com.google.android.material.snackbar.Snackbar] the user with the option of trying again (in
+   * case they didn't mean to).
    */
   private fun locationPermissionDenied(@Suppress("UNUSED_PARAMETER") code: Int) {
     Timber.d("Location Permission denied. Showing snackbar")

@@ -27,6 +27,7 @@ desguar-jdk = "2.1.5"
 flatbuffers = "23.5.26"
 google-material = "1.14.0"
 google-play-services-maps = "20.1.0"
+google-maps-compose = "8.3.1"
 guava = "33.7.2-jre"
 hilt = "2.61"
 hilt-work = "1.4.0"
@@ -121,6 +122,7 @@ flatbuffers = { module = "com.google.flatbuffers:flatbuffers-java", version.ref 
 
 # GMS
 gms-play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "google-play-services-maps" }
+google-maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "google-maps-compose" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "play-services-location" }
 
 # Others

@@ -3,7 +3,6 @@ package org.owntracks.android.ui.map
 import kotlinx.serialization.Serializable
 import org.owntracks.android.R
 import org.owntracks.android.preferences.types.FromConfiguration
-import org.owntracks.android.ui.map.osm.OSMMapFragment
 
 @Serializable
 enum class MapLayerStyle {
@@ -17,17 +16,6 @@ enum class MapLayerStyle {
   fun isSameProviderAs(mapLayerStyle: MapLayerStyle): Boolean {
     return setOf("GoogleMap", "OpenStreetMap").any {
       name.startsWith(it) && mapLayerStyle.name.startsWith(it)
-    }
-  }
-
-  fun getFragmentClass(): Class<out MapFragment> {
-    return when (this) {
-      GoogleMapDefault,
-      GoogleMapHybrid,
-      GoogleMapSatellite,
-      GoogleMapTerrain -> GoogleMapFragment::class.java
-      OpenStreetMapNormal,
-      OpenStreetMapWikimedia -> OSMMapFragment::class.java
     }
   }
 

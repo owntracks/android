@@ -7,17 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import org.mockito.kotlin.mock
 
 @RunWith(Parameterized::class)
-class GoogleMapFragmentConversionTests(
+class GoogleMapConversionTests(
     private val range1: ClosedRange<Double>,
     private val range2: ClosedRange<Double>,
     private val startingPoint: Double,
 ) {
   @Test
   fun `given a starting point in a range, when running a linear conversion twice, then we should end up back in the same place`() {
-    val fn = GoogleMapFragment(mock {}, mock {})::linearConversion
+    val fn = ::linearConversion
     assertEquals(
         startingPoint,
         fn(range1, range2, startingPoint).run { fn(range2, range1, this) },

@@ -50,17 +50,12 @@ import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.toGeoPoint
 import org.owntracks.android.location.toLatLng
 import org.owntracks.android.preferences.Preferences
-import org.owntracks.android.support.ContactImages
 import org.owntracks.android.ui.map.MapFragment
 import org.owntracks.android.ui.map.MapLayerStyle
 import org.owntracks.android.ui.map.MapLocationZoomLevelAndRotation
 import timber.log.Timber
 
-class OSMMapFragment
-internal constructor(
-    private val preferences: Preferences,
-    contactImages: ContactImages,
-) : MapFragment(contactImages, preferences) {
+class OSMMapFragment internal constructor(private val preferences: Preferences) : MapFragment() {
   private lateinit var osmMapView: MapView
 
   override fun createMapView(context: Context): View = MapView(context).also { osmMapView = it }
@@ -78,7 +73,7 @@ internal constructor(
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                   viewModel.currentLocation.collect { location ->
                     if (location != null) {
-                      onLocationObserved(location) {
+                      if (viewModel.onBlueDotLocation(location)) {
                         myLocationConsumer?.onLocationChanged(location, locationProvider)
                       }
                     }
@@ -401,81 +396,27 @@ internal constructor(
     compassOrientationMapListener.onScroll(null)
   }
 
-  override fun addRegion(waypoint: WaypointModel) {
-    if (preferences.showRegionsOnMap) {
-      mapView?.run {
-        Timber.d("Adding region ${waypoint.id} to map")
-        val regionPolygon = createPolygon(this, waypoint)
-        val regionMarker = createMarker(this, waypoint)
-        overlays.addAll(0, listOf(regionPolygon, regionMarker))
-      }
-    }
-  }
-
-  override fun deleteRegion(waypoint: WaypointModel) {
-    if (preferences.showRegionsOnMap) {
-      mapView?.run {
-        Timber.d("Removing region ${waypoint.id} from map")
-        overlays
-            .filterIsInstance<Marker>()
-            .firstOrNull { it.id == "regionmarker-${waypoint.id}" }
-            ?.let(overlays::remove)
-        overlays
-            .filterIsInstance<Polygon>()
-            .firstOrNull { it.id == "regionpolygon-${waypoint.id}" }
-            ?.let(overlays::remove)
-      }
-    }
-  }
-
-  override fun updateRegion(waypoint: WaypointModel) {
-    if (preferences.showRegionsOnMap) {
-      mapView?.run {
-        Timber.d("Updating region ${waypoint.id} on map")
-        overlays
-            .filterIsInstance<Polygon>()
-            .firstOrNull { it.id == "regionpolygon-${waypoint.id}" }
-            ?.apply {
-              points =
-                  Polygon.pointsAsCircle(
-                      waypoint.getLocation().toLatLng().toGeoPoint(),
-                      waypoint.geofenceRadius.toDouble(),
-                  )
-              fillPaint.color = getRegionColor()
-            }
-        overlays
-            .filterIsInstance<Marker>()
-            .firstOrNull { it.id == "regionmarker-${waypoint.id}" }
-            ?.apply {
-              position = waypoint.getLocation().toLatLng().toGeoPoint()
-              title = waypoint.description
-            }
-      }
-    }
-  }
-
   override fun reDrawRegions(regions: Set<WaypointModel>) {
-    if (preferences.showRegionsOnMap) {
-      mapView?.run {
-        Timber.d("Drawing ${regions.size} regions on map")
-        overlays
-            .filterIsInstance<Marker>()
-            .filter { it.id.startsWith("regionmarker-") }
-            .forEach(overlays::remove)
-        overlays
-            .filterIsInstance<Polygon>()
-            .filter { it.id.startsWith("regionpolygon-") }
-            .forEach(overlays::remove)
+    mapView?.run {
+      Timber.d("Drawing ${regions.size} regions on map")
+      overlays
+          .filterIsInstance<Marker>()
+          .filter { it.id.startsWith("regionmarker-") }
+          .forEach(overlays::remove)
+      overlays
+          .filterIsInstance<Polygon>()
+          .filter { it.id.startsWith("regionpolygon-") }
+          .forEach(overlays::remove)
 
-        regions
-            .flatMap { region ->
-              listOf(
-                  createPolygon(this, region),
-                  createMarker(this, region),
-              )
-            }
-            .let { overlays.addAll(0, it) }
-      }
+      regions
+          .flatMap { region ->
+            listOf(
+                createPolygon(this, region),
+                createMarker(this, region),
+            )
+          }
+          .let { overlays.addAll(0, it) }
+      invalidate()
     }
   }
 

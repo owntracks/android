@@ -1,6 +1,7 @@
 package org.owntracks.android.ui.map
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -28,10 +29,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.owntracks.android.data.repos.ContactsRepo
-import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
@@ -47,6 +50,7 @@ import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.services.LocationProcessor
 import org.owntracks.android.services.MessageProcessor
+import org.owntracks.android.support.ContactImages
 import org.owntracks.android.support.RequirementsChecker
 import timber.log.Timber
 
@@ -63,6 +67,7 @@ constructor(
     private val waypointsRepo: WaypointsRepo,
     application: Application,
     private val requirementsChecker: RequirementsChecker,
+    private val contactImages: ContactImages,
 ) : AndroidViewModel(application) {
   // Reused buffers for Location.distanceBetween() calls. Two separate instances are required
   // because the two call-sites run on different threads (main thread vs sensor callback thread).
@@ -86,7 +91,7 @@ constructor(
             if (contact == null) {
               flowOf<ContactSheetDetails?>(null)
             } else {
-              callbackFlow<ContactSheetDetails?> {
+              callbackFlow {
                 val listener = Contact.ChangeListener { _, _ -> trySend(contact.toSheetDetails()) }
                 send(contact.toSheetDetails())
                 contact.addChangeListener(listener)
@@ -133,20 +138,46 @@ constructor(
   private val locationUpdatesRequested = MutableStateFlow(false)
 
   @Suppress("MissingPermission") // Permission is checked in requestLocationUpdatesForBlueDot
-  @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+  @OptIn(ExperimentalCoroutinesApi::class)
   val currentLocation: StateFlow<Location?> =
       locationUpdatesRequested
           .flatMapLatest { if (it) locationCallbackFlow(application) else emptyFlow() }
           .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-  val waypointUpdatedEvent = waypointsRepo.repoChangedEvent
+  /** The contacts the map shows, with their pictures: all of them again whenever any changes. */
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val contactMarkers: StateFlow<List<ContactMarker>> =
+      contactsRepo.repoChangedEvent
+          .map {}
+          .onStart { emit(Unit) }
+          .mapLatest {
+            contactsRepo.all.values
+                .mapNotNull { contact ->
+                  contact.latLng?.let {
+                    ContactMarker(contact.id, it, contactImages.getBitmapFromCache(contact))
+                  }
+                }
+                .sortedBy { it.id }
+          }
+          .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-  suspend fun getAllWaypoints(): List<WaypointModel> {
-    return waypointsRepo.getAll()
-  }
+  private val showRegionsOnMap = MutableStateFlow(preferences.showRegionsOnMap)
 
-  val allContacts = contactsRepo.all
-  val contactUpdatedEvent: Flow<ContactsRepoChange> = contactsRepo.repoChangedEvent
+  /** The regions the map shows, if it's to show them: all of them again whenever any changes. */
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val regions: StateFlow<List<WaypointModel>> =
+      showRegionsOnMap
+          .flatMapLatest { show ->
+            if (show) {
+              waypointsRepo.repoChangedEvent
+                  .map {}
+                  .onStart { emit(Unit) }
+                  .mapLatest { waypointsRepo.getAll() }
+            } else {
+              flowOf(emptyList())
+            }
+          }
+          .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val scope: CoroutineScope
     get() = viewModelScope
@@ -163,7 +194,7 @@ constructor(
 
   /**
    * Sets the status of the "My Location" button based on whether the location permissions are
-   * granted and what the current viewmode is. Whenever these things change, we should call this to
+   * granted and what the current view mode is. Whenever these things change, we should call this to
    * update
    */
   fun updateMyLocationStatus() {
@@ -184,6 +215,9 @@ constructor(
 
   fun hasLocationPermission() = requirementsChecker.hasLocationPermissions()
 
+  val enableMapRotation: Boolean
+    get() = preferences.enableMapRotation
+
   private val preferenceChangeListener =
       object : Preferences.OnPreferenceChangeListener {
         override fun onPreferenceChanged(properties: Set<String>) {
@@ -192,6 +226,9 @@ constructor(
           }
           if (properties.contains("mode")) {
             clearActiveContact()
+          }
+          if (properties.contains("showRegionsOnMap")) {
+            showRegionsOnMap.value = preferences.showRegionsOnMap
           }
         }
       }
@@ -255,7 +292,11 @@ constructor(
    */
   private val contactPropertyChangedCallback = Contact.ChangeListener { contact, property ->
     when (property) {
-      Contact.Property.LAT_LNG -> updateActiveContactDistanceAndBearing(contact)
+      Contact.Property.LAT_LNG -> {
+        updateActiveContactDistanceAndBearing(contact)
+        refreshGeocodeForContact(contact)
+        if (viewMode == ViewMode.Contact(true)) contact.latLng?.let { mutableMapCenter.tryEmit(it) }
+      }
       Contact.Property.TRACKER_ID -> mutableCurrentContact.value = contact
       else -> {}
     }
@@ -405,17 +446,25 @@ constructor(
   }
 
   /**
-   * Moves the blue dot on the map to the given location
+   * The device has a new location for the blue dot. The map follows it when it's following the
+   * device.
    *
-   * @param latLng location to move the blue dot to
+   * @return whether to show it: not if it's less accurate than the preferences allow
    */
-  fun setCurrentBlueDotLocation(latLng: LatLng) {
-    locationRepo.currentBlueDotOnMapLocation = latLng
+  fun onBlueDotLocation(location: Location): Boolean {
+    val ignoreInaccurateLocations = preferences.ignoreInaccurateLocations
+    if (ignoreInaccurateLocations > 0 && location.accuracy >= ignoreInaccurateLocations) {
+      Timber.d("Ignoring location with accuracy ${location.accuracy} >= $ignoreInaccurateLocations")
+      return false
+    }
+    locationRepo.currentBlueDotOnMapLocation = location.toLatLng()
+    if (viewMode == ViewMode.Device) mutableMapCenter.tryEmit(location.toLatLng())
+    return true
   }
 
   /**
    * Updates the stored mapView to the given location zoom and rotation. Triggered when the map is
-   * moved from the [MapFragment]
+   * moved by the user
    *
    * @param mapLocationZoomLevelAndRotation the current map location, zoom and rotation values
    */
@@ -446,24 +495,30 @@ constructor(
       }
 
   /**
-   * Returns a sensible map starting location for when the map is resumed, but only when in Device
-   * view mode. In Device mode, prefers the current blue dot location, then the most recently
-   * published location, then falls back to the Paris default. Returns null for other view modes so
-   * that the camera is left where the user last positioned it.
+   * Where the map should look when it's resumed, if anywhere. Following a contact, at them: the
+   * contact may have been picked from another screen, whose request to center the map came while
+   * the map wasn't listening. Following the device, at the current blue dot location, then the most
+   * recently published location, then the Paris default. Otherwise null, so that the camera is left
+   * where the user last positioned it.
    */
   fun mapStartingLocationOnResume(): MapLocationZoomLevelAndRotation? {
-    if (viewMode != ViewMode.Device) return null
     val currentZoom = locationRepo.mapViewWindowLocationAndZoom?.zoom ?: STARTING_ZOOM
-    return locationRepo.currentBlueDotOnMapLocation?.let {
-      MapLocationZoomLevelAndRotation(it, currentZoom)
+    return when (viewMode) {
+      ViewMode.Contact(true) ->
+          currentContact.value?.latLng?.let { MapLocationZoomLevelAndRotation(it, currentZoom) }
+      ViewMode.Device ->
+          locationRepo.currentBlueDotOnMapLocation?.let {
+            MapLocationZoomLevelAndRotation(it, currentZoom)
+          }
+              ?: locationRepo.currentPublishedLocation.value?.let {
+                MapLocationZoomLevelAndRotation(it.toLatLng(), currentZoom)
+              }
+              ?: MapLocationZoomLevelAndRotation(
+                  LatLng(STARTING_LATITUDE, STARTING_LONGITUDE),
+                  currentZoom,
+              )
+      else -> null
     }
-        ?: locationRepo.currentPublishedLocation.value?.let {
-          MapLocationZoomLevelAndRotation(it.toLatLng(), currentZoom)
-        }
-        ?: MapLocationZoomLevelAndRotation(
-            LatLng(STARTING_LATITUDE, STARTING_LONGITUDE),
-            currentZoom,
-        )
   }
 
   val orientationSensorEventListener =
@@ -518,6 +573,9 @@ constructor(
     data class Contact(val follow: Boolean) : ViewMode()
   }
 }
+
+/** A contact's marker on the map. */
+data class ContactMarker(val id: String, val latLng: LatLng, val image: Bitmap)
 
 internal fun Contact.toSheetDetails() =
     ContactSheetDetails(

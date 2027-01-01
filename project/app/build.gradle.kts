@@ -260,6 +260,7 @@ android {
       dimension = "locationProvider"
       dependencies {
         gmsImplementation(libs.gms.play.services.maps)
+        gmsImplementation(libs.google.maps.compose)
         gmsImplementation(libs.play.services.location)
       }
     }
