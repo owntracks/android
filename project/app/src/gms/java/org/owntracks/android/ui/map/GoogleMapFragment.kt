@@ -1,6 +1,7 @@
 package org.owntracks.android.ui.map
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -20,6 +21,7 @@ import com.google.android.gms.maps.GoogleMap.MAP_TYPE_SATELLITE
 import com.google.android.gms.maps.GoogleMap.MAP_TYPE_TERRAIN
 import com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE
 import com.google.android.gms.maps.LocationSource
+import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.OnMapsSdkInitializedCallback
@@ -34,30 +36,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
 import org.owntracks.android.data.waypoints.WaypointModel
-import org.owntracks.android.databinding.GoogleMapFragmentBinding
 import org.owntracks.android.gms.location.toGMSLatLng
 import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.geofencing.Latitude
 import org.owntracks.android.location.geofencing.Longitude
 import org.owntracks.android.location.toLatLng
 import org.owntracks.android.preferences.Preferences
-import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.support.ContactImages
 import org.owntracks.android.ui.map.osm.OSMMapFragment
 import timber.log.Timber
 
 class GoogleMapFragment
 internal constructor(
     private val preferences: Preferences,
-    contactImageBindingAdapter: ContactImageBindingAdapter,
-) :
-    MapFragment<GoogleMapFragmentBinding>(contactImageBindingAdapter, preferences),
-    OnMapReadyCallback,
-    OnMapsSdkInitializedCallback {
+    contactImages: ContactImages,
+) : MapFragment(contactImages, preferences), OnMapReadyCallback, OnMapsSdkInitializedCallback {
 
   data class WaypointOnMap(val marker: Marker, val circle: Circle)
 
-  override val layout: Int
-    get() = R.layout.google_map_fragment
+  private lateinit var googleMapView: MapView
+
+  override fun createMapView(context: Context): View = MapView(context).also { googleMapView = it }
 
   private val googleMapLocationSource: LocationSource by lazy {
     object : LocationSource {
@@ -99,8 +98,8 @@ internal constructor(
       savedInstanceState: Bundle?,
   ): View {
     val root = super.onCreateView(inflater, container, savedInstanceState)
-    binding.googleMapView.onCreate(savedInstanceState)
-    binding.googleMapView.getMapAsync(this)
+    googleMapView.onCreate(savedInstanceState)
+    googleMapView.getMapAsync(this)
     return root
   }
 
@@ -242,38 +241,38 @@ internal constructor(
 
   override fun onResume() {
     super.onResume()
-    binding.googleMapView.onResume()
+    googleMapView.onResume()
     setMapStyle()
     viewModel.mapStartingLocationOnResume()?.run { googleMap?.animateCamera(toCameraUpdate()) }
   }
 
   override fun onLowMemory() {
-    binding.googleMapView.onLowMemory()
+    googleMapView.onLowMemory()
     super.onLowMemory()
   }
 
   override fun onPause() {
-    binding.googleMapView.onPause()
+    googleMapView.onPause()
     super.onPause()
   }
 
   override fun onDestroy() {
-    binding.googleMapView.onDestroy()
+    googleMapView.onDestroy()
     super.onDestroy()
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
-    binding.googleMapView.onSaveInstanceState(outState)
+    googleMapView.onSaveInstanceState(outState)
     super.onSaveInstanceState(outState)
   }
 
   override fun onStart() {
     super.onStart()
-    binding.googleMapView.onStart()
+    googleMapView.onStart()
   }
 
   override fun onStop() {
-    binding.googleMapView.onStop()
+    googleMapView.onStop()
     super.onStop()
   }
 

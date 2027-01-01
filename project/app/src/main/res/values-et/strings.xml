@@ -118,7 +118,6 @@ Selle kasutamiseks lülita seadistustest asukoha tuvastamine sisse."</string>
     <string name="menuClear">"Eemalda"</string>
     <string name="menuContactNavigate">"Liigu"</string>
     <string name="menuContactRequestLocation">"Tuvasta asukoht"</string>
-    <string name="mode_heading">"Töörežiim"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Käsitsi monitooringurežiim"</string>
@@ -135,7 +134,6 @@ Selle kasutamiseks lülita seadistustest asukoha tuvastamine sisse."</string>
     <string name="monitoringModeDialogSignificantTitle">"Olulised muudatused"</string>
     <string name="monitoringModeDialogTitle">"Monitooringu režiim"</string>
     <string name="na">"Pole saadaval"</string>
-    <string name="navigation_drawer_close">"Sulge menüü"</string>
     <string name="navigation_drawer_open">"Ava menüü"</string>
     <string name="next">"Edasi"</string>
     <string name="noBrowserInstalled">"Ühtegi sobivat veebibrauserit pole paigaldatud"</string>
@@ -222,7 +220,6 @@ OpenCage'i andmekautsereeglid leiduvad &lt;a href=\"https://opencagedata.com/api
     <string name="preferencesImportNoURIGiven">"Seadistuste importimiseks vajalik võrguaadress või URI on puudu"</string>
     <string name="preferencesInfo">"MQTT teave"</string>
     <string name="preferencesIntentAuthKey">"Rakendustevahelise suhtluse autentimisvõti"</string>
-    <string name="preferencesIntentAuthKeySummary">"Kui tahad juhtida rakendustevahelist suhtlust, siis kaasa see väärtus vastavate rakenduste päringute lisaväljale"</string>
     <string name="preferencesKeepalive">"Elumärksõnumid"</string>
     <string name="preferencesKeepaliveDialogMessage">"Kui sageli peaks klient edastama serverile elumärksõnumeid (sekundites)"</string>
     <string name="preferencesKeepaliveValidationError">"Elumärksõnumite välp peaks olema vähemalt %d"</string>

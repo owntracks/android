@@ -4,6 +4,7 @@ import android.app.Activity.RESULT_OK
 import android.app.Instrumentation
 import android.content.Intent
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.espresso.intent.Intents.intended
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -87,7 +89,8 @@ class AboutActivityTests : TestWithAnActivity<AboutActivity>() {
     val matcher =
         allOf(hasAction(Intent.ACTION_VIEW), hasData("https://github.com/JakeWharton/timber"))
     intending(matcher).respondWith(Instrumentation.ActivityResult(RESULT_OK, null))
-    composeRule.onNodeWithText("Timber").performClick()
+    // Its click, rather than a tap, which can land on the navigation bar at the screen's bottom
+    composeRule.onNodeWithText("Timber").performSemanticsAction(SemanticsActions.OnClick)
     intended(matcher)
   }
 }

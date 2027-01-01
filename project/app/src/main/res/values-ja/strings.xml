@@ -92,7 +92,6 @@
     <string name="mapLayerOpenStreetMapWikimediaLabel">"ウィキメディア"</string>
     <string name="menuClear">"クリア"</string>
     <string name="menuContactNavigate">"ナビゲーション"</string>
-    <string name="mode_heading">"モード"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"手動モニタリングモード"</string>

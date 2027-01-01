@@ -120,7 +120,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="menuClear">"Clear"</string>
     <string name="menuContactNavigate">"Navigate"</string>
     <string name="menuContactRequestLocation">"Request Location"</string>
-    <string name="mode_heading">"Mode"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Manual monitoring mode"</string>
@@ -137,7 +136,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="monitoringModeDialogSignificantTitle">"Significant Changes"</string>
     <string name="monitoringModeDialogTitle">"Monitoring Mode"</string>
     <string name="na">"Not available"</string>
-    <string name="navigation_drawer_close">"Close navigation drawer"</string>
     <string name="navigation_drawer_open">"Open navigation drawer"</string>
     <string name="next">"Next"</string>
     <string name="noBrowserInstalled">"No suitable browser installed"</string>
@@ -224,7 +222,6 @@ The OpenCage privacy policy can be found &lt;a href=\"https://opencagedata.com/a
     <string name="preferencesImportNoURIGiven">"No URI given for importing configuration"</string>
     <string name="preferencesInfo">"MQTT info"</string>
     <string name="preferencesIntentAuthKey">"Intent auth key"</string>
-    <string name="preferencesIntentAuthKeySummary">"Include this value in the intent extras of apps you want to allow intent control"</string>
     <string name="preferencesKeepalive">"Keepalive"</string>
     <string name="preferencesKeepaliveDialogMessage">"How often should the client send a keepalive message to the broker (seconds)"</string>
     <string name="preferencesKeepaliveValidationError">"Keepalive should be a minimum of %d"</string>

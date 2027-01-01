@@ -18,6 +18,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
@@ -35,10 +36,15 @@ import org.mockito.kotlin.verify
 import org.owntracks.android.data.repos.AsyncDeQueue
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
+import org.owntracks.android.data.repos.ToursRepo
+import org.owntracks.android.model.CommandAction
 import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageBase
+import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.model.messages.MessageRequest
 import org.owntracks.android.model.messages.MessageTransition
+import org.owntracks.android.model.messages.Tour
 import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.services.worker.Scheduler
 import org.owntracks.android.test.IdlingResourceWithData
@@ -125,6 +131,7 @@ class MessageProcessorTest {
       CoroutineScope(SupervisorJob() + testDispatcher + CoroutineExceptionHandler { _, _ -> })
 
   private lateinit var queue: LoopDetectingQueue
+  private val toursRepo = ToursRepo()
   private lateinit var applicationContext: Context
   private lateinit var messageProcessor: MessageProcessor
 
@@ -141,6 +148,7 @@ class MessageProcessorTest {
           contactsRepo = contactsRepo,
           preferences = mock { on { mode } doReturn ConnectionMode.HTTP },
           waypointsRepo = mock {},
+          toursRepo = toursRepo,
           parser = mock<Parser> {},
           scheduler = mock<Scheduler> {},
           endpointStateRepo = EndpointStateRepo(),
@@ -342,5 +350,36 @@ class MessageProcessorTest {
 
     runBlocking { withTimeoutOrNull(TIMEOUT) { while (processed.size < 2) delay(10) } }
     assertEquals(listOf("location", "transition"), processed.toList())
+  }
+
+  private fun toursResponse(mode: ConnectionMode, topic: String) =
+      MessageCmd().apply {
+        action = CommandAction.RESPONSE
+        request = MessageRequest.TOURS
+        tours =
+            listOf(Tour(label = "Trip", from = "2026-01-01T00:00:00Z", to = "2026-01-02T00:00:00Z"))
+        modeId = mode
+        this.topic = topic
+      }
+
+  @Test
+  fun `a server's response is taken even with remote commands off`() {
+    // The mocked preferences have remote commands off
+    messageProcessor.processIncomingMessage(toursResponse(ConnectionMode.HTTP, ""))
+
+    val tours = runBlocking {
+      withTimeoutOrNull(TIMEOUT) { toursRepo.tours.first { it != null } }
+    }
+    assertEquals(listOf("Trip"), tours?.map { it.label })
+  }
+
+  @Test
+  fun `a response on another topic than the device's commands topic is ignored`() {
+    messageProcessor.processIncomingMessage(
+        toursResponse(ConnectionMode.MQTT, "owntracks/someone/else/cmd"),
+    )
+
+    runBlocking { delay(SETTLE) }
+    assertNull(toursRepo.tours.value)
   }
 }

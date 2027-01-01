@@ -124,7 +124,6 @@ Per permetre-ho, activeu la ubicació a la configuració del dispositiu."</strin
     <string name="menuClear">"Esborrar"</string>
     <string name="menuContactNavigate">"Navegar"</string>
     <string name="menuContactRequestLocation">"Sol·licita la ubicació"</string>
-    <string name="mode_heading">"Mode"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Mode de control manual"</string>
@@ -143,7 +142,6 @@ Per permetre-ho, activeu la ubicació a la configuració del dispositiu."</strin
     <string name="monitoringModeDialogSignificantTitle">"Canvis significatius"</string>
     <string name="monitoringModeDialogTitle">"Mode de seguiment"</string>
     <string name="na">"No disponible"</string>
-    <string name="navigation_drawer_close">"Tanca el calaix de navegació"</string>
     <string name="navigation_drawer_open">"Obre el calaix de navegació"</string>
     <string name="next">"Següent"</string>
     <string name="noBrowserInstalled">"Cap navegador adequat instal·lat"</string>
@@ -232,7 +230,6 @@ La política de privadesa d'OpenCage es pot trobar &lt;a href=\"https://opencage
     <string name="preferencesImportNoURIGiven">"No s'ha indicat cap URI per importar la configuració"</string>
     <string name="preferencesInfo">"Informació MQTT"</string>
     <string name="preferencesIntentAuthKey">"Clau d'autorització d'intent"</string>
-    <string name="preferencesIntentAuthKeySummary">"Inclou aquest valor als extres d'intents de les aplicacions que vols permetre el control d'intents."</string>
     <string name="preferencesKeepalive">"Keepalive"</string>
     <string name="preferencesKeepaliveDialogMessage">"Amb quina freqüència hauria d'enviar el client un missatge de manteniment al broker (segons)"</string>
     <string name="preferencesKeepaliveValidationError">"Keepalive hauria de ser mínim %d"</string>

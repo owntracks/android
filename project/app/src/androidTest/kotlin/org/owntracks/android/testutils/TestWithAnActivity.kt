@@ -3,10 +3,18 @@ package org.owntracks.android.testutils
 import android.app.Activity
 import android.content.Intent
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
@@ -16,8 +24,6 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import androidx.work.WorkManager
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
-import com.adevinta.android.barista.interaction.BaristaDrawerInteractions.openDrawer
 import com.adevinta.android.barista.rule.BaristaRule
 import com.adevinta.android.barista.rule.cleardata.ClearDatabaseRule
 import com.adevinta.android.barista.rule.cleardata.ClearFilesRule
@@ -48,7 +54,9 @@ import org.owntracks.android.test.SimpleIdlingResource
 import org.owntracks.android.test.ThresholdIdlingResourceInterface
 import org.owntracks.android.testutils.rules.ScreenshotTakingOnTestEndRule
 import org.owntracks.android.ui.map.MapActivity
-import org.owntracks.android.ui.preferences.PreferencesActivity
+import org.owntracks.android.ui.map.MapTestTags
+import org.owntracks.android.ui.map.label
+import org.owntracks.android.ui.map.optionTitle
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import shark.AndroidReferenceMatchers
 import timber.log.Timber
@@ -239,21 +247,49 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
     Timber.d("${activityClass.simpleName} is now visible")
   }
 
-  /**
-   * Opens the navigation drawer: with Espresso on the View screens (map and preferences), where
-   * it's in a DrawerLayout, and through Compose on the rest.
-   */
+  /** Opens the navigation drawer, from the screen's top bar. */
   fun openNavigationDrawer() {
-    when (getCurrentActivity()) {
-      is MapActivity,
-      is PreferencesActivity -> openDrawer()
-      else ->
-          composeRule
-              .onNodeWithContentDescription(
-                  getInstrumentation().targetContext.getString(R.string.navigation_drawer_open),
-              )
-              .performClick()
+    composeRule
+        .onNodeWithContentDescription(
+            getInstrumentation().targetContext.getString(R.string.navigation_drawer_open),
+        )
+        .performClick()
+  }
+
+  /** The map's control tagged [tag], once it's on the screen. */
+  fun mapNode(tag: String): SemanticsNodeInteraction {
+    composeRule.waitUntil(10.seconds.inWholeMilliseconds) {
+      runCatching { composeRule.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess
     }
+    return composeRule.onNodeWithTag(tag)
+  }
+
+  /** Chooses [mode] from the map's monitoring mode sheet. */
+  fun selectMonitoringMode(mode: MonitoringMode) {
+    mapNode(MapTestTags.MONITORING_MODE).performClick()
+    val option = hasText(app.getString(mode.optionTitle)) and hasClickAction()
+    composeRule.waitUntil(5.seconds.inWholeMilliseconds) {
+      composeRule.onAllNodes(option).fetchSemanticsNodes().size == 1
+    }
+    composeRule.onNode(option).performClick()
+    composeRule.waitUntil(5.seconds.inWholeMilliseconds) {
+      composeRule.onAllNodes(option).fetchSemanticsNodes().isEmpty()
+    }
+  }
+
+  /** That the map's monitoring mode button shows [mode]. */
+  fun assertMonitoringMode(mode: MonitoringMode) {
+    composeRule.waitUntil(5.seconds.inWholeMilliseconds) {
+      runCatching {
+        mapNode(MapTestTags.MONITORING_MODE)
+            .assertContentDescriptionEquals(app.getString(mode.label))
+      }
+          .isSuccess
+    }
+  }
+
+  fun clickOnMyLocation() {
+    mapNode(MapTestTags.MY_LOCATION).performClick()
   }
 
   /** Clicks the navigation drawer item titled [title]; the drawer must be open. */
@@ -262,10 +298,14 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
     composeRule.waitForIdle()
   }
 
-  /** The navigation drawer item titled [title], told apart from a screen title by its click. */
+  /**
+   * The navigation drawer item titled [title], told apart from a screen title or a preference of
+   * the same name by being a tab.
+   */
   fun drawerItem(@StringRes title: Int) =
       composeRule.onNode(
-          hasText(getInstrumentation().targetContext.getString(title)) and hasClickAction(),
+          hasText(getInstrumentation().targetContext.getString(title)) and
+              SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab),
       )
 
   fun navigateViaDrawer(@StringRes title: Int) {
@@ -281,19 +321,16 @@ abstract class TestWithAnActivity<T : Activity>(private val startActivity: Boole
       navigateViaDrawer(R.string.title_activity_map)
     }
     waitUntilActivityVisible()
-    clickOn(R.id.menu_monitoring)
-    // If dialog didn't open (e.g., tap became long press under GC pressure), retry once
-    try {
-      waitUntilViewDisplayed(R.id.fabMonitoringModeMove, timeout = 2.seconds)
-    } catch (_: Throwable) {
-      clickOn(R.id.menu_monitoring)
-    }
-    waitAndClickWithMinVisibility(R.id.fabMonitoringModeMove)
+    selectMonitoringMode(MonitoringMode.Move)
     mockLocationFunction()
 
     locationIdlingResource.use(5.seconds) {
-      clickOn(R.id.fabMyLocation)
-      clickOn(R.id.menu_report)
+      clickOnMyLocation()
+      val report = mapNode(MapTestTags.REPORT)
+      composeRule.waitUntil(5.seconds.inWholeMilliseconds) {
+        runCatching { report.assertIsEnabled() }.isSuccess
+      }
+      report.performClick()
     }
   }
 }

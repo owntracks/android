@@ -7,7 +7,6 @@
         <item name="colorOnSecondary">@color/md_white_1000</item>
         <item name="colorAccent">@color/OTPrimaryBlue</item>
 
-        <item name="preferenceTheme">@style/Theme.Owntracks.Preferences</item>
         <item name="toolbarStyle">@style/Theme.Owntracks.Toolbar</item>
         <item name="toolbarNavigationButtonStyle">
             @style/Theme.Owntracks.ToolbarNavigationButton
@@ -46,18 +45,6 @@
          before it does. -->
     <style name="Theme.Owntracks.Welcome">
         <item name="android:windowBackground">@color/OTPrimaryBlue</item>
-    </style>
-
-    <style name="Theme.Owntracks.Preferences" parent="@style/PreferenceThemeOverlay">
-        <item name="android:tint">?attr/colorPrimary</item>
-    </style>
-
-    <style name="ListItemPrimary" parent="@style/TextAppearance.AppCompat.Subhead">
-        <item name="android:textSize">16sp</item>
-    </style>
-
-    <style name="ListItemSecondary" parent="@style/TextAppearance.AppCompat.Caption">
-        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="Theme.Owntracks.AlertDialog" parent="@style/ThemeOverlay.MaterialComponents.MaterialAlertDialog">

@@ -1,5 +1,6 @@
 package org.owntracks.android.ui.map
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.location.Location
 import android.os.Bundle
@@ -8,8 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.graphics.Insets
-import androidx.databinding.DataBindingUtil
-import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -24,16 +23,16 @@ import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.toLatLng
 import org.owntracks.android.model.Contact
 import org.owntracks.android.preferences.Preferences
-import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.support.ContactImages
 import timber.log.Timber
 
-abstract class MapFragment<V : ViewDataBinding>
+abstract class MapFragment
 internal constructor(
-    private val contactImageBindingAdapter: ContactImageBindingAdapter,
+    private val contactImages: ContactImages,
     preferences: Preferences,
 ) : Fragment() {
-  protected abstract val layout: Int
-  protected lateinit var binding: V
+  /** Makes the view of the map this fragment shows, when its view is created. */
+  protected abstract fun createMapView(context: Context): View
 
   abstract fun updateCamera(latLng: LatLng)
 
@@ -96,9 +95,13 @@ internal constructor(
       container: ViewGroup?,
       savedInstanceState: Bundle?,
   ): View {
-    binding =
-        DataBindingUtil.inflate<V>(inflater, layout, container, false).apply {
-          lifecycleOwner = this@MapFragment.viewLifecycleOwner
+    val mapView =
+        createMapView(inflater.context).apply {
+          layoutParams =
+              ViewGroup.LayoutParams(
+                  ViewGroup.LayoutParams.MATCH_PARENT,
+                  ViewGroup.LayoutParams.MATCH_PARENT,
+              )
         }
 
     // Here we set up all the flow collectors to react to the universe changing. Usually contacts
@@ -154,7 +157,7 @@ internal constructor(
 
       onMapReady()
     }
-    return binding.root
+    return mapView
   }
 
   private fun updateAllMarkers(contacts: Set<Contact>) {
@@ -169,7 +172,7 @@ internal constructor(
     }
     Timber.v("updating marker for contact: ${contact.id}")
     lifecycleScope.launch {
-      contactImageBindingAdapter.run {
+      contactImages.run {
         updateMarkerOnMap(contact.id, contact.latLng!!, getBitmapFromCache(contact))
       }
       if (contact == viewModel.currentContact.value) {

@@ -3,7 +3,4 @@
     <declare-styleable name="Theme">
         <attr name="colorRegion" format="color" />
     </declare-styleable>
-    <declare-styleable name="ValidatingEditTextPreference">
-        <attr name="validationError" format="reference" />
-    </declare-styleable>
 </resources>

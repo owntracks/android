@@ -11,16 +11,13 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.widget.ImageView
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
-import androidx.databinding.BindingAdapter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -28,17 +25,13 @@ import org.owntracks.android.model.Contact
 import org.owntracks.android.support.widgets.TextDrawable
 import timber.log.Timber
 
-class ContactImageBindingAdapter
+/** Contacts' pictures: from their cards, or made from their tracker IDs, and cached. */
+class ContactImages
 @Inject
 constructor(
     @ApplicationContext context: Context,
     private val memoryCache: ContactBitmapAndNameMemoryCache,
 ) {
-  @BindingAdapter(value = ["contact", "coroutineScope"])
-  fun ImageView.displayFaceInViewAsync(contact: Contact?, scope: CoroutineScope) {
-    contact?.also { scope.launch(Dispatchers.Main) { setImageBitmap(getBitmapFromCache(it)) } }
-  }
-
   private val faceDimensions = (48 * (context.resources.displayMetrics.densityDpi / 160f)).toInt()
   private val cacheMutex = Mutex()
 
@@ -118,7 +111,7 @@ constructor(
       )
 
   private fun getRoundedShape(bitmap: Bitmap): Bitmap {
-    val output = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+    val output = createBitmap(bitmap.width, bitmap.height)
     val canvas = Canvas(output)
     val color = -0xbdbdbe
     val paint = Paint()
@@ -142,7 +135,7 @@ constructor(
     width = if (width > 0) width else faceDimensions
     var height = drawable.intrinsicHeight
     height = if (height > 0) height else faceDimensions
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, height)
     val canvas = Canvas(bitmap)
     drawable.setBounds(0, 0, canvas.width, canvas.height)
     drawable.draw(canvas)

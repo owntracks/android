@@ -1,6 +1,5 @@
 package org.owntracks.android.ui.map
 
-import androidx.databinding.ViewDataBinding
 import kotlinx.serialization.Serializable
 import org.owntracks.android.R
 import org.owntracks.android.preferences.types.FromConfiguration
@@ -21,7 +20,7 @@ enum class MapLayerStyle {
     }
   }
 
-  fun getFragmentClass(): Class<out MapFragment<out ViewDataBinding>> {
+  fun getFragmentClass(): Class<out MapFragment> {
     return when (this) {
       GoogleMapDefault,
       GoogleMapHybrid,
@@ -40,11 +39,31 @@ enum class MapLayerStyle {
   }
 }
 
-val mapLayerSelectorButtonsToStyles =
-    mapOf(
-        R.id.fabMapLayerGoogleNormal to MapLayerStyle.GoogleMapDefault,
-        R.id.fabMapLayerGoogleHybrid to MapLayerStyle.GoogleMapHybrid,
-        R.id.fabMapLayerGoogleTerrain to MapLayerStyle.GoogleMapTerrain,
-        R.id.fabMapLayerOpenStreetMap to MapLayerStyle.OpenStreetMapNormal,
-        R.id.fabMapLayerOpenStreetMapWikimedia to MapLayerStyle.OpenStreetMapWikimedia,
+val mapLayerOptions =
+    listOf(
+        MapLayerOption(
+            MapLayerStyle.GoogleMapDefault,
+            R.drawable.ic_baseline_map_24,
+            R.string.mapLayerGoogleMapDefaultLabel,
+        ),
+        MapLayerOption(
+            MapLayerStyle.GoogleMapHybrid,
+            R.drawable.ic_baseline_satellite_alt_24,
+            R.string.mapLayerGoogleMapHybridLabel,
+        ),
+        MapLayerOption(
+            MapLayerStyle.GoogleMapTerrain,
+            R.drawable.ic_baseline_terrain_24,
+            R.string.mapLayerGoogleMapTerrainLabel,
+        ),
+        MapLayerOption(
+            MapLayerStyle.OpenStreetMapNormal,
+            R.drawable.ic_osm_logo_simple,
+            R.string.mapLayerOpenStreetMapLabel,
+        ),
+        MapLayerOption(
+            MapLayerStyle.OpenStreetMapWikimedia,
+            R.drawable.ic_wikimedia_logo,
+            R.string.mapLayerOpenStreetMapWikimediaLabel,
+        ),
     )

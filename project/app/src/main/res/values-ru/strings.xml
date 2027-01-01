@@ -108,7 +108,6 @@
     <string name="menuClear">"Очистить"</string>
     <string name="menuContactNavigate">"Показать на карте"</string>
     <string name="menuContactRequestLocation">"Обновить местоположение"</string>
-    <string name="mode_heading">"Режим"</string>
     <string name="mode_http_private_label">"HTTP"</string>
     <string name="mode_mqtt_private_label">"MQTT"</string>
     <string name="monitoring_manual">"Ручное отслеживание"</string>

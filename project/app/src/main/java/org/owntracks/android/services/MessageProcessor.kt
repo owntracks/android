@@ -31,6 +31,7 @@ import org.owntracks.android.data.EndpointState
 import org.owntracks.android.data.repos.AsyncDeQueue
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.EndpointStateRepo
+import org.owntracks.android.data.repos.ToursRepo
 import org.owntracks.android.data.waypoints.WaypointsRepo
 import org.owntracks.android.di.ApplicationScope
 import org.owntracks.android.di.CoroutineScopes.IoDispatcher
@@ -41,6 +42,7 @@ import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageClear
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
+import org.owntracks.android.model.messages.MessageRequest
 import org.owntracks.android.model.messages.MessageTransition
 import org.owntracks.android.model.messages.MessageUnknown
 import org.owntracks.android.model.messages.MessageWaypoint
@@ -67,6 +69,7 @@ constructor(
     private val contactsRepo: ContactsRepo,
     private val preferences: Preferences,
     private val waypointsRepo: WaypointsRepo,
+    private val toursRepo: ToursRepo,
     private val parser: Parser,
     private val scheduler: Scheduler,
     private val endpointStateRepo: EndpointStateRepo,
@@ -447,7 +450,8 @@ constructor(
                       ?: run {
                         Timber.d("Message sent successfully: $message")
                         lastMessageStatus = LastMessageStatus.Success
-                        if (message !is MessageWaypoint) {
+                        // Neither comes back on the device's subscription
+                        if (message !is MessageWaypoint && message !is MessageRequest) {
                           messageReceivedIdlingResource.add(message)
                         }
                       }
@@ -573,6 +577,11 @@ constructor(
         Timber.w("Unknown message type received")
         messageReceivedIdlingResource.remove(message)
       }
+      // Such as another device's request, with a subscription to all of owntracks/#
+      else -> {
+        Timber.d("Ignoring incoming ${message.javaClass.simpleName}")
+        messageReceivedIdlingResource.remove(message)
+      }
     }
   }
 
@@ -673,7 +682,9 @@ constructor(
   }
 
   private fun processIncomingMessage(message: MessageCmd) {
-    if (!preferences.cmd) {
+    if (message.action == CommandAction.RESPONSE) {
+      processIncomingResponse(message)
+    } else if (!preferences.cmd) {
       Timber.w("remote commands are disabled")
       messageReceivedIdlingResource.remove(message)
     } else if (
@@ -721,11 +732,29 @@ constructor(
             waypointsRepo.clearAll()
           }
           CommandAction.STATUS -> locationProcessorLazy.get().publishStatusMessage()
+          // Handled before, whether remote commands are allowed or not
+          CommandAction.RESPONSE,
           null -> {}
         }
         messageReceivedIdlingResource.remove(message)
       }
     }
+  }
+
+  /**
+   * A server's reply to one of this device's requests. Unlike a command it asks nothing of the
+   * device, so it's taken whether remote commands are allowed or not, as long as it came to the
+   * device's own commands topic.
+   */
+  private fun processIncomingResponse(message: MessageCmd) {
+    if (
+        message.modeId !== ConnectionMode.HTTP && preferences.receivedCommandsTopic != message.topic
+    ) {
+      Timber.e("response received on wrong topic: ${message.topic}")
+    } else {
+      processInOrder { toursRepo.onResponse(message) }
+    }
+    messageReceivedIdlingResource.remove(message)
   }
 
   suspend fun publishLocationMessage(trigger: MessageLocation.ReportType) {

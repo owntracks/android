@@ -18,9 +18,9 @@ import javax.inject.Singleton
 import org.owntracks.android.R
 import org.owntracks.android.geocoding.GeocoderProvider
 import org.owntracks.android.ui.NotificationsStash
-import org.owntracks.android.ui.preferences.ConnectionFragment
+import org.owntracks.android.ui.preferences.PreferenceScreen
 import org.owntracks.android.ui.preferences.PreferencesActivity
-import org.owntracks.android.ui.preferences.PreferencesActivity.Companion.START_FRAGMENT_KEY
+import org.owntracks.android.ui.preferences.PreferencesActivity.Companion.START_SCREEN_KEY
 import timber.log.Timber
 
 /** Implements a PreferencesStore that uses a SharedPreferecnces as a backend. */
@@ -74,7 +74,7 @@ constructor(
                   0,
                   Intent(context, PreferencesActivity::class.java)
                       .addFlags(FLAG_ACTIVITY_NEW_TASK)
-                      .putExtra(START_FRAGMENT_KEY, ConnectionFragment::class.java.name),
+                      .putExtra(START_SCREEN_KEY, PreferenceScreen.CONNECTION.name),
                   PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
               ),
           )

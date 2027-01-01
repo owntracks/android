@@ -6,27 +6,30 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.location.Location
 import androidx.annotation.MainThread
-import androidx.databinding.Observable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.asin
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.owntracks.android.BR
 import org.owntracks.android.data.repos.ContactsRepo
 import org.owntracks.android.data.repos.ContactsRepoChange
 import org.owntracks.android.data.repos.LocationRepo
@@ -72,6 +75,27 @@ constructor(
     get() = mutableCurrentContact
 
   // controls the state of the bottom sheet on the map
+  /**
+   * What the contact sheet shows of the current contact, updated whenever anything about the
+   * contact changes.
+   */
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val currentContactDetails: StateFlow<ContactSheetDetails?> =
+      mutableCurrentContact
+          .flatMapLatest { contact ->
+            if (contact == null) {
+              flowOf<ContactSheetDetails?>(null)
+            } else {
+              callbackFlow<ContactSheetDetails?> {
+                val listener = Contact.ChangeListener { _, _ -> trySend(contact.toSheetDetails()) }
+                send(contact.toSheetDetails())
+                contact.addChangeListener(listener)
+                awaitClose { contact.removeChangeListener(listener) }
+              }
+            }
+          }
+          .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
   private val mutableBottomSheetHidden = MutableStateFlow(true)
   val bottomSheetHidden: StateFlow<Boolean>
     get() = mutableBottomSheetHidden
@@ -229,30 +253,19 @@ constructor(
    *
    * @constructor Create empty Fused contact property changed callback
    */
-  inner class ContactPropertyChangedCallback : Observable.OnPropertyChangedCallback() {
-    override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
-      sender?.run {
-        if (this is Contact) {
-          when (propertyId) {
-            BR.latLng -> {
-              updateActiveContactDistanceAndBearing(this)
-            }
-            BR.trackerId -> {
-              mutableCurrentContact.value = this
-            }
-          }
-        }
-      }
+  private val contactPropertyChangedCallback = Contact.ChangeListener { contact, property ->
+    when (property) {
+      Contact.Property.LAT_LNG -> updateActiveContactDistanceAndBearing(contact)
+      Contact.Property.TRACKER_ID -> mutableCurrentContact.value = contact
+      else -> {}
     }
   }
-
-  private val contactPropertyChangedCallback = ContactPropertyChangedCallback()
 
   private fun setViewModeContact(contact: Contact, center: Boolean) {
     Timber.d("setting view mode: VIEW_CONTACT for $contact, center=$center")
     locationRepo.viewMode = ViewMode.Contact(center)
     mutableCurrentContact.value = contact
-    contact.addOnPropertyChangedCallback(contactPropertyChangedCallback)
+    contact.addChangeListener(contactPropertyChangedCallback)
     mutableBottomSheetHidden.value = false
     refreshGeocodeForContact(contact)
     updateActiveContactDistanceAndBearing(contact)
@@ -302,9 +315,14 @@ constructor(
   }
 
   private fun clearActiveContact() {
-    mutableCurrentContact.value?.removeOnPropertyChangedCallback(contactPropertyChangedCallback)
+    mutableCurrentContact.value?.removeChangeListener(contactPropertyChangedCallback)
     mutableCurrentContact.value = null
     mutableBottomSheetHidden.value = true
+  }
+
+  /** The contact sheet's been swiped away or backed out of: as when the map's tapped. */
+  fun onBottomSheetDismissed() {
+    setViewModeFree()
   }
 
   fun onClearContactClicked() {
@@ -463,7 +481,9 @@ constructor(
                     contactLatLng.longitude.value,
                     sensorDistanceResult,
                 )
-                mutableRelativeContactBearing.value = sensorDistanceResult[1] + azimuth.toFloat()
+                // In whole degrees, so the arrow's only redrawn when it turns
+                mutableRelativeContactBearing.value =
+                    (sensorDistanceResult[1] + azimuth.toFloat()).roundToInt().toFloat()
               }
             }
           }
@@ -498,3 +518,18 @@ constructor(
     data class Contact(val follow: Boolean) : ViewMode()
   }
 }
+
+internal fun Contact.toSheetDetails() =
+    ContactSheetDetails(
+        id = id,
+        displayName = displayName,
+        location = inRegionsDisplay ?: geocodedLocation,
+        locationTimestamp = locationTimestamp,
+        latLng = latLng,
+        accuracy = locationAccuracy,
+        altitude = altitude,
+        battery = battery,
+        velocity = velocity,
+        trackerId = trackerId,
+        face = face,
+    )

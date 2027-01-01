@@ -1,12 +1,13 @@
 package org.owntracks.android.e2e
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertDisplayed
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotDisplayed
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickBack
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
@@ -20,9 +21,8 @@ import org.owntracks.android.testutils.grantMapActivityPermissions
 import org.owntracks.android.testutils.setNotFirstStartPreferences
 import org.owntracks.android.testutils.use
 import org.owntracks.android.testutils.waitUntilContactsShown
-import org.owntracks.android.testutils.waitUntilViewDisplayed
-import org.owntracks.android.testutils.waitUntilViewNotDisplayed
 import org.owntracks.android.ui.map.MapActivity
+import org.owntracks.android.ui.map.MapTestTags
 
 @LargeTest
 @HiltAndroidTest
@@ -58,14 +58,15 @@ class ContactsAndMapTests :
     composeRule.onNodeWithText("aa").performClick()
     waitUntilActivityVisible(MapActivity::class.java)
 
-    waitUntilViewDisplayed(R.id.bottomSheetLayout)
-    assertDisplayed(R.id.bottomSheetLayout)
-    assertDisplayed(R.id.contactPeek)
-    assertContains(R.id.name, "aa")
+    mapNode(MapTestTags.CONTACT_ROW).assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(MapTestTags.CONTACT_NAME, useUnmergedTree = true)
+        .assertTextEquals("aa")
 
     clickBack()
 
-    waitUntilViewNotDisplayed(R.id.bottomSheetLayout)
-    assertNotDisplayed(R.id.contactPeek)
+    composeRule.waitUntil(5_000) {
+      composeRule.onAllNodes(hasTestTag(MapTestTags.CONTACT_ROW)).fetchSemanticsNodes().isEmpty()
+    }
   }
 }
