@@ -71,6 +71,44 @@ class LocationProcessorTest {
     assertFalse(isImplausibleSpeed(1000.0, -1000, 10))
   }
 
+  private fun TestScope.needsBackgroundLocationUpdates(
+      monitoringMode: MonitoringMode,
+      nativeGeofencingAvailable: Boolean,
+      regionDetection: Boolean,
+  ): Boolean =
+      LocationProcessor(
+              mock<MessageProcessor>(),
+              mock<Preferences> {
+                on { monitoring } doReturn monitoringMode
+                on { fusedRegionDetection } doReturn regionDetection
+              },
+              LocationRepo(),
+              mock<WaypointsRepo>(),
+              mock<DeviceMetricsProvider>(),
+              mock<WifiInfoProvider>(),
+              this,
+              Dispatchers.Unconfined,
+              SimpleIdlingResource("publishResponseMessageIdlingResource", false),
+              SimpleIdlingResource("mockLocationIdlingResource", false),
+              nativeGeofencingAvailable,
+          )
+          .needsBackgroundLocationUpdates()
+
+  @Test
+  fun `quiet mode only needs location updates when region detection depends on them`() = runTest {
+    assertFalse(needsBackgroundLocationUpdates(MonitoringMode.Quiet, true, true))
+    assertFalse(needsBackgroundLocationUpdates(MonitoringMode.Quiet, true, false))
+    assertFalse(needsBackgroundLocationUpdates(MonitoringMode.Quiet, false, false))
+    assertTrue(needsBackgroundLocationUpdates(MonitoringMode.Quiet, false, true))
+  }
+
+  @Test
+  fun `other monitoring modes always need location updates`() = runTest {
+    listOf(MonitoringMode.Manual, MonitoringMode.Significant, MonitoringMode.Move).forEach {
+      assertTrue("$it", needsBackgroundLocationUpdates(it, true, false))
+    }
+  }
+
   /** Regression test for https://github.com/owntracks/android/issues/2034 review follow-up. */
   @Test
   fun `RESPONSE trigger is not dropped by the implausible speed filter`() = runTest {

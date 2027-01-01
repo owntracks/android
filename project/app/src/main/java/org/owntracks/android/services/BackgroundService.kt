@@ -631,6 +631,13 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
   private fun setupLocationRequest(): Result<Unit> {
     Timber.v("setupLocationRequest")
     if (requirementsChecker.hasLocationPermissions()) {
+      if (!locationProcessor.needsBackgroundLocationUpdates()) {
+        Timber.d("Location updates aren't used in quiet mode. Removing location request.")
+        locationProviderClient.removeLocationUpdates(
+            callbackForReportType[MessageLocation.ReportType.DEFAULT]!!.value,
+        )
+        return Result.success(Unit)
+      }
       val monitoring = preferences.monitoring
       var interval: Duration? = null
       var smallestDisplacement: Float? = null
@@ -753,6 +760,7 @@ class BackgroundService : LifecycleService(), Preferences.OnPreferenceChangeList
             Preferences::notificationHigherPriority.name,
             Preferences::locatorPriority.name,
             Preferences::useGNSSInSignificantMonitoringMode.name,
+            Preferences::fusedRegionDetection.name,
         )
     if (
         propertiesWeCareAbout
