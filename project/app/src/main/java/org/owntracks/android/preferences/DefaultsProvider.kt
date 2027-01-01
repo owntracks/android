@@ -40,7 +40,11 @@ interface DefaultsProvider {
       Preferences::ignoreInaccurateLocations -> 0
       Preferences::ignoreStaleLocations -> 0f
       Preferences::info -> true
-      Preferences::keepalive -> 3600
+      // NATted networks (CGNAT/DS-Lite, hotel wifi, tethering, mobile data) drop idle TCP
+      // flows within minutes, silently killing the connection; detection then takes up to
+      // two keepalive intervals. A PINGREQ every 60s keeps the mapping warm and bounds
+      // detection at ~2 minutes, for a 2-byte message and a brief device wake per minute.
+      Preferences::keepalive -> 60
       Preferences::locatorDisplacement -> 500
       Preferences::locatorInterval -> 60
       Preferences::locatorPriority -> null
