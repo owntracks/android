@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -29,9 +30,11 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.owntracks.android.data.repos.LocationRepo
+import org.owntracks.android.data.repos.MotionActivityRepo
 import org.owntracks.android.data.waypoints.InMemoryWaypointsRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
+import org.owntracks.android.location.activity.MotionActivity
 import org.owntracks.android.location.geofencing.Geofence
 import org.owntracks.android.location.geofencing.Latitude
 import org.owntracks.android.location.geofencing.Longitude
@@ -89,6 +92,7 @@ class LocationProcessorTest {
             messageProcessor,
             preferences,
             LocationRepo(),
+            MotionActivityRepo(),
             InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
             mock<DeviceMetricsProvider>(),
             mock<WifiInfoProvider>(),
@@ -129,6 +133,7 @@ class LocationProcessorTest {
   private fun TestScope.buildLocationProcessor(
       messageProcessor: MessageProcessor,
       discardThresholdSeconds: Int,
+      motionActivityRepo: MotionActivityRepo = MotionActivityRepo(),
   ): LocationProcessor {
     val preferences =
         mock<Preferences> {
@@ -143,6 +148,7 @@ class LocationProcessorTest {
         messageProcessor,
         preferences,
         LocationRepo(),
+        motionActivityRepo,
         InMemoryWaypointsRepo(this, mock<Context>(), Dispatchers.Unconfined),
         mock<DeviceMetricsProvider>(),
         mock<WifiInfoProvider>(),
@@ -316,6 +322,7 @@ class LocationProcessorTest {
         messageProcessor,
         preferences,
         locationRepo,
+        MotionActivityRepo(),
         waypointsRepo,
         mock<DeviceMetricsProvider>(),
         mock<WifiInfoProvider>(),
@@ -569,4 +576,47 @@ class LocationProcessorTest {
         assertEquals(MessageLocation.ReportType.USER, locations.single().trigger)
         assertEquals(listOf("Home"), locations.single().inregions)
       }
+
+  private fun gpsLocationAt(time: Long): Location = mock {
+    on { this.time } doReturn time
+    on { provider } doReturn "gps"
+    on { accuracy } doReturn 5f
+  }
+
+  @Test
+  fun `the current motion activity is sent with the location`() = runTest {
+    val messageProcessor = mock<MessageProcessor>()
+    val motionActivityRepo =
+        MotionActivityRepo().apply { onActivityEntered(MotionActivity.AUTOMOTIVE) }
+    val locationProcessor = buildLocationProcessor(messageProcessor, 30, motionActivityRepo)
+
+    locationProcessor.onLocationChanged(
+        gpsLocationAt(1_000_000L),
+        MessageLocation.ReportType.DEFAULT,
+    )
+
+    val captor = argumentCaptor<MessageBase>()
+    verify(messageProcessor).queueMessageForSending(captor.capture())
+    assertEquals(listOf("automotive"), (captor.firstValue as MessageLocation).motionActivities)
+  }
+
+  @Test
+  fun `no motion activity is sent when it isn't known`() = runTest {
+    val messageProcessor = mock<MessageProcessor>()
+    val motionActivityRepo =
+        MotionActivityRepo().apply {
+          onActivityEntered(MotionActivity.WALKING)
+          onActivityExited(MotionActivity.WALKING)
+        }
+    val locationProcessor = buildLocationProcessor(messageProcessor, 30, motionActivityRepo)
+
+    locationProcessor.onLocationChanged(
+        gpsLocationAt(1_000_000L),
+        MessageLocation.ReportType.DEFAULT,
+    )
+
+    val captor = argumentCaptor<MessageBase>()
+    verify(messageProcessor).queueMessageForSending(captor.capture())
+    assertNull((captor.firstValue as MessageLocation).motionActivities)
+  }
 }

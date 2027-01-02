@@ -68,6 +68,7 @@ interface DefaultsProvider {
       Preferences::cmd -> true
       Preferences::regionTransitionDwellSeconds -> DEFAULT_REGION_TRANSITION_DWELL_SECONDS
       Preferences::remoteConfiguration -> false
+      Preferences::sendMotionActivity -> false
       Preferences::setupCompleted -> false
       Preferences::showRegionsOnMap -> false
       Preferences::sub -> true

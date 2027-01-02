@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- To access Google Play Services -->
     <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
+    <!-- To send the user's motion activity, if enabled. The gms one is for Android 9 and below -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" />
     <application>
         <!-- Maps SDK requires this as of API v28 -->
         <uses-library
@@ -8,6 +11,10 @@
             android:required="false" />
         <receiver
             android:name=".gms.location.geofencing.GeofencingBroadcastReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name=".gms.location.activity.ActivityTransitionBroadcastReceiver"
             android:enabled="true"
             android:exported="false" />
         <meta-data

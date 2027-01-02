@@ -118,6 +118,12 @@ open class MessageLocation(
 
   @SerialName("tid") var trackerId: String? = null
 
+  /**
+   * What the user is doing, e.g. `automotive` or `walking`, as OwnTracks iOS sends it. Android
+   * sends at most one value; iOS may send several, most likely first.
+   */
+  @SerialName("motionactivities") var motionActivities: List<String>? = null
+
   override fun isValidMessage(): Boolean {
     // The deserializer validates that required fields are present in JSON
     // Constraints: timestamp > 0 and (trackerId is not empty OR visibleTopic is not empty)

@@ -85,6 +85,7 @@ import java.time.Instant
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
 import org.owntracks.android.location.LatLng
+import org.owntracks.android.model.ContactActivity
 import org.owntracks.android.preferences.types.MonitoringMode
 import org.owntracks.android.support.relativeTimeSpanString
 import org.owntracks.android.ui.AppNavigationDrawer
@@ -117,6 +118,8 @@ data class ContactSheetDetails(
     val velocity: Int,
     val trackerId: String,
     val face: String?,
+    /** How it's moving, if that's known. */
+    val activity: ContactActivity?,
 )
 
 /** Where this device is relative to the contact, if this device's location is known. */
@@ -561,6 +564,9 @@ private fun ContactSheet(
               ),
           )
         }
+      }
+      contact.activity?.let {
+        add(Detail(it.icon, R.string.contactDetailsActivity, stringResource(it.label)))
       }
       add(
           Detail(

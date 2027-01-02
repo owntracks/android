@@ -301,6 +301,19 @@ These settings apply only when using HTTP mode (`mode=3`).
   - Altitude
   - Current geofence regions
 
+### `sendMotionActivity`
+- **Type**: Boolean
+- **Default**: `false`
+- **MQTT**: ✓ | **HTTP**: ✓
+- **Description**: Include what the user is doing in location messages, in the `motionactivities` field. The value is an array with one element, using the same values as the OwnTracks iOS app:
+  - `automotive`: in any vehicle (car, bus or train)
+  - `cycling`
+  - `running`
+  - `walking`
+  - `stationary`
+
+  The field is left out when the activity isn't known. The activity comes from Google Play services' Activity Recognition, so only GMS builds send it; on OSS builds without Google Play Services the setting is hidden. Switching it on in the app asks for the Physical activity permission (`ACTIVITY_RECOGNITION`) on Android 10 and later. If the setting is enabled through configuration import or remote configuration without that permission, no activity is sent.
+
 ### `publishLocationOnConnect`
 - **Type**: Boolean
 - **Default**: `true`

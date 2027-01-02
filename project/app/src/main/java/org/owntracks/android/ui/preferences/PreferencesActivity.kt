@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import javax.inject.Named
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.support.RequirementsChecker
@@ -32,6 +33,11 @@ class PreferencesActivity :
 
   @Inject lateinit var messageProcessor: MessageProcessor
 
+  @Inject
+  @Named("motionActivityRecognitionAvailable")
+  @JvmField
+  var motionActivityRecognitionAvailable: Boolean = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
@@ -44,6 +50,7 @@ class PreferencesActivity :
             requirementsChecker = requirementsChecker,
             isEndpointReady = { messageProcessor.isEndpointReady },
             reconnect = { messageProcessor.reconnect() },
+            motionActivityRecognitionAvailable = motionActivityRecognitionAvailable,
         )
     setContent {
       OwnTracksTheme {
