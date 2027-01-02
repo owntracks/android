@@ -22,14 +22,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.DelayedMapListener
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.util.TileSystemWebMercator
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Overlay
 import org.osmdroid.views.overlay.Polygon
@@ -61,6 +64,7 @@ internal class OsmMap(
     private val context: Context,
     private val viewModel: MapViewModel,
     private val lifecycleOwner: LifecycleOwner,
+    private val onLongClick: (LatLng) -> Unit,
 ) {
   init {
     // osmdroid reads its configuration when a MapView is made
@@ -135,6 +139,18 @@ internal class OsmMap(
 
                 override fun onZoom(event: ZoomEvent?): Boolean {
                   rememberWhereTheMapIs()
+                  return true
+                }
+              },
+          ),
+      )
+      overlays.add(
+          MapEventsOverlay(
+              object : MapEventsReceiver {
+                override fun singleTapConfirmedHelper(point: GeoPoint) = false
+
+                override fun longPressHelper(point: GeoPoint): Boolean {
+                  onLongClick(LatLng(point.latitude, point.longitude))
                   return true
                 }
               },

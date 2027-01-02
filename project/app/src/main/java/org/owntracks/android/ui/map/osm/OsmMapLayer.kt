@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -20,6 +22,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import org.owntracks.android.location.LatLng
 import org.owntracks.android.ui.map.MapLayerStyle
 import org.owntracks.android.ui.map.MapViewModel
 
@@ -32,10 +35,14 @@ fun OsmMapLayer(
     viewModel: MapViewModel,
     mapLayerStyle: MapLayerStyle,
     contentPadding: PaddingValues,
+    onMapLongClick: (LatLng) -> Unit,
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
-  val map = remember { OsmMap(context, viewModel, lifecycleOwner) }
+  val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
+  val map = remember {
+    OsmMap(context, viewModel, lifecycleOwner, onLongClick = { currentOnMapLongClick(it) })
+  }
   val dark = isSystemInDarkTheme()
 
   // The map view has its own lifecycle, which it's told of as the screen's goes by
