@@ -1,5 +1,6 @@
 package org.owntracks.android.data.repos
 
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.measureTime
@@ -22,7 +23,8 @@ constructor(
     private val contactBitmapAndNameMemoryCache: ContactBitmapAndNameMemoryCache,
 ) : ContactsRepo {
 
-  private val contacts = mutableMapOf<String, Contact>()
+  // Read, without the lock, on other threads than the one that changes it
+  private val contacts = ConcurrentHashMap<String, Contact>()
   private val repoLock = Mutex()
 
   private val mutableRepoChangedEvent = MutableSharedFlow<ContactsRepoChange>()
