@@ -246,6 +246,8 @@ fun MapScreen(
       drawerState = drawerState,
       current = DrawerDestination.MAP,
       onNavigate = onNavigate,
+      // Swiping moves the map
+      swipeToOpen = false,
   ) {
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
