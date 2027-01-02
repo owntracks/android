@@ -27,12 +27,15 @@ import kotlinx.coroutines.launch
  *
  * @param current the destination this screen is, highlighted in the drawer
  * @param onNavigate called with the chosen destination, once the drawer has started closing
+ * @param swipeToOpen whether swiping across the screen opens the drawer. An open drawer can always
+ *   be swiped closed.
  */
 @Composable
 fun AppNavigationDrawer(
     drawerState: DrawerState,
     current: DrawerDestination?,
     onNavigate: (DrawerDestination) -> Unit,
+    swipeToOpen: Boolean = true,
     content: @Composable () -> Unit,
 ) {
   val scope = rememberCoroutineScope()
@@ -53,6 +56,7 @@ fun AppNavigationDrawer(
             },
         )
       },
+      gesturesEnabled = swipeToOpen || drawerState.isOpen,
       content = content,
   )
 }
