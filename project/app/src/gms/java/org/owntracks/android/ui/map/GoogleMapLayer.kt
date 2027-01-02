@@ -53,6 +53,7 @@ fun GoogleMapLayer(
     viewModel: MapViewModel,
     mapLayerStyle: MapLayerStyle,
     contentPadding: PaddingValues,
+    onMapLongClick: (LatLng) -> Unit,
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -149,6 +150,7 @@ fun GoogleMapLayer(
               zoomControlsEnabled = false,
           ),
       onMapClick = { viewModel.onMapClick() },
+      onMapLongClick = { onMapLongClick(LatLng(it.latitude, it.longitude)) },
       onMapLoaded = { mapLoaded = true },
   ) {
     regions.forEach { region ->

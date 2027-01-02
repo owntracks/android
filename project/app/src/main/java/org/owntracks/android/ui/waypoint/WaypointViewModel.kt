@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import org.owntracks.android.data.repos.LocationRepo
 import org.owntracks.android.data.waypoints.WaypointModel
 import org.owntracks.android.data.waypoints.WaypointsRepo
+import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.geofencing.Latitude
 import org.owntracks.android.location.geofencing.Longitude
 import org.owntracks.android.location.roundForDisplay
@@ -79,7 +80,14 @@ constructor(
         }
       }
     } else {
-      val location = locationRepo.currentBlueDotOnMapLocation
+      val latitude = savedStateHandle.get<Double>(LATITUDE)
+      val longitude = savedStateHandle.get<Double>(LONGITUDE)
+      val location =
+          if (latitude != null && longitude != null) {
+            LatLng(latitude, longitude)
+          } else {
+            locationRepo.currentBlueDotOnMapLocation
+          }
       waypoint =
           WaypointModel(
               geofenceLatitude = location?.latitude ?: Latitude(0.0),
@@ -139,5 +147,12 @@ constructor(
   companion object {
     /** The intent extra holding the id of the waypoint to edit. Without it, a new one is made. */
     const val WAYPOINT_ID = "waypointId"
+
+    /**
+     * The intent extras holding where to put a new waypoint. Without them, it's where the device
+     * is.
+     */
+    const val LATITUDE = "latitude"
+    const val LONGITUDE = "longitude"
   }
 }

@@ -110,6 +110,30 @@ class WaypointViewModelTest {
       }
 
   @Test
+  fun `creating a new waypoint at a given place shows that place, not the device location`() =
+      runTest(testDispatcher) {
+        val viewModel =
+            WaypointViewModel(
+                repo(),
+                locationRepo,
+                SavedStateHandle(
+                    mapOf(
+                        WaypointViewModel.LATITUDE to 51.123,
+                        WaypointViewModel.LONGITUDE to -0.456,
+                    ),
+                ),
+            )
+
+        viewModel.uiState.value.run {
+          assertFalse(isLoading)
+          assertEquals("51.1230", latitude)
+          assertEquals("-0.4560", longitude)
+          assertEquals("20", radius)
+          assertFalse(canDelete)
+        }
+      }
+
+  @Test
   fun `given an invalid latitude, when checking, then it is invalid and can't be saved`() =
       runTest(testDispatcher) {
         val viewModel = viewModel(repo())

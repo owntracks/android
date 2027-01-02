@@ -44,6 +44,7 @@ import javax.inject.Named
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.owntracks.android.R
+import org.owntracks.android.location.LatLng
 import org.owntracks.android.location.roundForDisplay
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.MonitoringMode
@@ -61,6 +62,8 @@ import org.owntracks.android.ui.mixins.NotificationPermissionRequester
 import org.owntracks.android.ui.mixins.ServiceStarter
 import org.owntracks.android.ui.mixins.WorkManagerInitExceptionNotifier
 import org.owntracks.android.ui.theme.OwnTracksTheme
+import org.owntracks.android.ui.waypoint.WaypointActivity
+import org.owntracks.android.ui.waypoint.WaypointViewModel
 import org.owntracks.android.ui.welcome.WelcomeActivity
 import timber.log.Timber
 
@@ -222,7 +225,7 @@ class MapActivity :
         ) { viewportPadding ->
           // A new map for a new provider
           key(mapLayerStyle.name.startsWith("OpenStreetMap")) {
-            MapLayer(viewModel, mapLayerStyle, viewportPadding)
+            MapLayer(viewModel, mapLayerStyle, viewportPadding, ::addWaypointAt)
           }
         }
       }
@@ -251,6 +254,15 @@ class MapActivity :
     NotificationManagerCompat.from(this).cancel(BACKGROUND_LOCATION_RESTRICTION_NOTIFICATION_TAG, 0)
 
     notifyOnWorkManagerInitFailure(this)
+  }
+
+  /** Opens the form for a new waypoint, filled in with this place on the map. */
+  private fun addWaypointAt(latLng: LatLng) {
+    startActivity(
+        Intent(this, WaypointActivity::class.java)
+            .putExtra(WaypointViewModel.LATITUDE, latLng.latitude.value)
+            .putExtra(WaypointViewModel.LONGITUDE, latLng.longitude.value),
+    )
   }
 
   internal fun shareContact() {
