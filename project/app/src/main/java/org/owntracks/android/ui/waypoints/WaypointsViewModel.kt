@@ -53,7 +53,8 @@ constructor(
                     clear()
                   }
                   is WaypointOperation.InsertMany -> {
-                    addAll(operation.waypoints)
+                    clear()
+                    addAll(waypointsRepo.getAll())
                   }
                 }
               }
