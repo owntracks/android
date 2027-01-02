@@ -77,6 +77,21 @@ class MemoryContactsRepoTest {
   }
 
   @Test
+  fun `given contacts being read, when another contact arrives, then reading them carries on`() =
+      runTest {
+        contactsRepo!!.run {
+          listOf("a", "b", "c").forEach { update(it, messageLocation) }
+          val read =
+              all.values.map { contact ->
+                update("arrives meanwhile", messageLocation)
+                contact.id
+              }
+          assertTrue(read.containsAll(listOf("a", "b", "c")))
+          assertEquals(4, all.size)
+        }
+      }
+
+  @Test
   fun `given an empty repo, when updating a contact with a location, then the contact is created with the location`() =
       runTest {
         contactsRepo!!.run {
