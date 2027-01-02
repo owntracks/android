@@ -142,6 +142,14 @@ class MapActivity :
           }
         }
 
+        override fun onShowEveryone() {
+          if (!viewModel.onFitAllClicked()) {
+            lifecycleScope.launch {
+              snackbarHostState.showSnackbar(getString(R.string.fitAllNothingToShow))
+            }
+          }
+        }
+
         override fun onMonitoringModeSelected(mode: MonitoringMode) =
             viewModel.setMonitoringMode(mode)
 
